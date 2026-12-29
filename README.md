@@ -20,3 +20,13 @@ An interactive walkthrough of common probability distributions, told through a s
 7. Normal
 8. Uniform
 9. Lognormal
+
+## Contributing & Auto-Deploy
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch/PR workflow, local preview steps, and the pre-PR checklist.
+
+Merges to `main` that change `index.html` deploy automatically to https://hesaban.online/ after the JavaScript syntax check passes. Add these GitHub repository secrets to activate deploys:
+
+- `DEPLOY_SSH_KEY` — SSH private key (PEM) for the deploy user
+- `DEPLOY_HOST` — server IP or hostname
+- `DEPLOY_USER` — SSH user

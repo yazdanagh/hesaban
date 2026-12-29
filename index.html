@@ -190,6 +190,115 @@ html[dir="rtl"] header.top::after{right:auto;left:-40px}
   header.top{flex-wrap:wrap}
   .head-actions{flex-wrap:wrap}
 }
+
+/* ---------- mobile only (<= 768px): zero-scroll 100dvh layout ---------- */
+.m-only{display:none !important}
+@media (max-width: 768px){
+  html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;max-width:100%}
+  .app{height:100vh;height:100dvh;min-height:0;max-width:100%;padding:6px 8px;gap:6px;overflow:hidden}
+  .app > *{min-width:0;max-width:100%}
+  header.top{flex-wrap:nowrap;align-items:center;gap:8px;padding:7px 12px;border-radius:14px}
+  header.top .eyebrow, header.top .sub{display:none}
+  header.top h1{font-size:15.5px;line-height:1.25}
+  html[lang="fa"] header.top h1{font-size:15px;line-height:1.5}
+  .head-actions{flex-wrap:nowrap;gap:6px}
+  .head-actions .btn{min-height:40px;padding:6px 11px;font-size:13px}
+  .lang-toggle .lo-fa{font-size:14px}
+
+  nav.chapters{
+    flex:0 0 auto;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity;scrollbar-width:none;padding:2px 10px 3px;gap:6px;
+  }
+  nav.chapters::-webkit-scrollbar{display:none}
+  nav.chapters .pill{scroll-snap-align:center;min-height:36px;padding:5px 10px 5px 6px}
+
+  main.stage{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;min-width:0}
+  .canvas-card{flex:0 0 auto;min-height:0;min-width:0;max-width:100%;border-radius:14px}
+  .canvas-wrap{flex:0 0 auto;min-height:0;width:100%;max-width:100%;aspect-ratio:5/3;height:auto;max-height:44dvh;touch-action:pan-y}
+  .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{aspect-ratio:var(--m-ar, 1/1);max-height:46dvh}
+  canvas{max-width:100%}
+
+  .m-only{display:flex !important}
+  .m-viewbar{
+    align-items:center;justify-content:space-between;gap:6px;padding:5px 6px 5px 8px;
+    border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbf7ef);
+  }
+  .m-views{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#efe7d8}
+  .m-views button{
+    border:0;background:transparent;color:#4a5568;font-weight:800;font-size:12.5px;border-radius:999px;
+    padding:5px 12px;min-height:30px;cursor:pointer;
+  }
+  .m-views button[aria-pressed="true"]{background:var(--accent,#1d4e89);color:#fff;box-shadow:0 2px 6px rgba(28,36,48,.18)}
+  .m-views button:disabled{opacity:.38;cursor:default}
+  .m-iconbtn{
+    border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;width:36px;height:36px;
+    display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:0 0 auto;
+  }
+  .m-iconbtn svg{width:18px;height:18px}
+  .m-viewbar .m-spacer{flex:1}
+  .m-close{display:none !important;position:absolute;top:8px;inset-inline-end:8px;z-index:5;width:44px;height:44px;border-radius:50%;font-size:26px;line-height:1;box-shadow:var(--shadow)}
+
+  .canvas-card.m-expanded{
+    position:fixed;inset:0;z-index:90;border-radius:0;border:0;background:#eaf3fb;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .canvas-card.m-expanded .canvas-wrap,
+  .canvas-card.m-expanded.m-mode-anim .canvas-wrap,
+  .canvas-card.m-expanded.m-mode-graph .canvas-wrap{flex:1 1 auto;aspect-ratio:auto;max-height:none;height:auto;min-height:0}
+  .canvas-card.m-expanded .scene-progress{display:none}
+  .canvas-card.m-expanded .m-close{display:inline-grid !important}
+
+  .notes{flex:1 1 auto;min-height:0;min-width:0;max-width:100%;border-radius:14px;overflow:hidden}
+  .notes-head{display:none}
+  .m-capbar{
+    flex:0 0 auto;align-items:center;justify-content:space-between;gap:6px;padding:5px 8px;
+    border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#fbf7ef);min-width:0;
+  }
+  .m-tabs{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#efe7d8;flex:0 0 auto}
+  .m-tabs button{border:0;background:transparent;color:#4a5568;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 11px;min-height:30px;cursor:pointer}
+  .m-tabs button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .m-beatnav{display:inline-flex;align-items:center;gap:4px;min-width:0}
+  .m-beatnav button{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:9px;width:32px;height:32px;font-size:18px;line-height:1;cursor:pointer;padding:0;display:inline-grid;place-items:center}
+  .m-beatnav button:disabled{opacity:.35}
+  .m-dots{display:inline-flex;align-items:center;gap:6px;padding:0 4px}
+  .m-dots button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:#d8cfbf;cursor:pointer;position:relative}
+  .m-dots button::after{content:"";position:absolute;inset:-9px -3px}
+  .m-dots button.seen{background:color-mix(in srgb, var(--accent,#1d4e89) 45%, #fff)}
+  .m-dots button.cur{background:var(--accent,#1d4e89);transform:scale(1.35)}
+  .m-step{font-size:12px;font-weight:800;color:var(--muted);min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+
+  .beats{flex:1 1 auto;min-height:0;overflow:auto;padding:8px 10px;gap:6px;-webkit-overflow-scrolling:touch}
+  .beats .beat, html[dir="rtl"] .beats .beat{display:none;opacity:1;transform:none;clip-path:none;animation:none !important;padding:9px 12px}
+  .beats .beat.m-active, html[dir="rtl"] .beats .beat.m-active{display:block}
+  .beat p{font-size:15px}
+  .beats, .controls-side, .beat, .beat p, .beat li{max-width:100%;overflow-wrap:anywhere}
+  .beat .math, .beat .frac, .beat .binom{white-space:normal}
+  .controls-side{display:none;flex:1 1 auto;min-height:0;overflow:auto;border-top:0;padding:12px 14px;gap:14px;justify-content:flex-start}
+  .notes.m-controls .beats{display:none}
+  .notes.m-controls .controls-side{display:flex}
+  .notes.m-controls .m-beatnav{visibility:hidden}
+  .param{grid-template-columns:84px minmax(0,1fr) 56px;font-size:14px;min-height:40px}
+  html[dir="rtl"] .param{grid-template-columns:84px minmax(0,1fr) 70px}
+  .param input[type=range]{height:36px;margin:0}
+  .param input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:var(--accent,#1d4e89);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .param input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--accent,#1d4e89);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .side-actions .btn{min-height:44px;padding:8px 16px}
+
+  footer.bar{
+    position:sticky;bottom:0;z-index:20;flex:0 0 auto;flex-wrap:nowrap;gap:6px;padding:6px;
+    border-radius:14px;background:rgba(255,253,248,.9);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);
+  }
+  footer.bar .hint, footer.bar .time{display:none}
+  .transport{flex:1 1 auto;flex-wrap:nowrap;gap:5px;min-width:0;justify-content:space-between}
+  .transport .btn{min-height:44px;padding:6px 8px;font-size:13px;flex:1 1 0;justify-content:center;min-width:0;white-space:nowrap}
+  .transport .btn.play{min-width:0;flex:1.15 1 0}
+  .transport .toggle{flex:0 1 auto;gap:5px;font-size:12px;min-height:44px;white-space:nowrap}
+  .transport .toggle input{width:22px;height:22px;margin:0}
+}
+@media (max-width: 768px) and (max-height: 500px){
+  header.top{display:none}
+  .canvas-wrap, .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{max-height:52dvh}
+}
 </style>
 </head>
 <body>
@@ -2497,6 +2606,218 @@ const q = new URLSearchParams(location.search);
 if(q.has("scene")) sceneIndex = clamp(Number(q.get("scene"))||0, 0, scenes.length-1);
 if(q.has("t")) sceneTime = Math.max(0, Number(q.get("t"))||0);
 if(q.get("play")==="1") playing = true;
+
+
+/* ---------------- mobile only (<= 768px) ---------------- */
+const mMQ = window.matchMedia("(max-width: 768px)");
+const isMobile = ()=> mMQ.matches;
+const M_TXT = {
+  en:{full:"Full", anim:"Animation", graph:"Graph", notes:"Notes", controls:"Controls", expand:"Expand graphic", close:"Close", prevBeat:"Previous note", nextBeat:"Next note", views:"Graphic view"},
+  fa:{full:"کامل", anim:"انیمیشن", graph:"نمودار", notes:"یادداشت", controls:"کنترل‌ها", expand:"بزرگ‌نمایی تصویر", close:"بستن", prevBeat:"یادداشت قبلی", nextBeat:"یادداشت بعدی", views:"نمای تصویر"}
+};
+const MT = ()=> M_TXT[lang] || M_TXT.en;
+// crop rectangles [x, y, w, h] in the 1200x720 logical scene
+const M_CROPS = [
+  null,
+  {anim:[8,8,728,708], graph:[736,8,456,708]},
+  {anim:[0,0,734,720], graph:[734,0,466,720]},
+  {anim:[0,0,654,720], graph:[654,0,546,720]},
+  {anim:[0,0,596,720], graph:[596,0,604,720]},
+  {anim:[0,0,596,720], graph:[596,0,604,720]},
+  {anim:[0,0,374,720], graph:[374,0,826,720]},
+  {anim:[0,0,596,720], graph:[596,0,604,720]},
+  {anim:[0,0,550,720], graph:[550,0,650,720]}
+];
+let mView = "full";
+let mTab = "notes";
+let mBeatManual = -1;
+let mBeatShown = -1;
+let mLastLatest = -1;
+let mExpanded = false;
+const canvasCard = document.querySelector(".canvas-card");
+const notesEl = document.getElementById("notes");
+const canvasWrap = canvas.parentElement;
+
+const mViewbar = document.createElement("div");
+mViewbar.className = "m-viewbar m-only";
+mViewbar.innerHTML = '<div class="m-views" role="group"><button type="button" data-v="full"></button><button type="button" data-v="anim"></button><button type="button" data-v="graph"></button></div><span class="m-spacer"></span>'
+  + '<button type="button" class="m-iconbtn m-expand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>';
+canvasCard.insertBefore(mViewbar, canvasWrap);
+const mClose = document.createElement("button");
+mClose.type = "button"; mClose.className = "m-iconbtn m-close m-only"; mClose.innerHTML = "&times;";
+canvasCard.appendChild(mClose);
+
+const mCapbar = document.createElement("div");
+mCapbar.className = "m-capbar m-only";
+mCapbar.innerHTML = '<div class="m-tabs" role="tablist"><button type="button" data-t="notes"></button><button type="button" data-t="controls"></button></div>'
+  + '<div class="m-beatnav"><button type="button" class="m-bp">&#8249;</button><div class="m-dots"></div><span class="m-step"></span><button type="button" class="m-bn">&#8250;</button></div>';
+notesEl.insertBefore(mCapbar, beatsEl);
+const mDots = mCapbar.querySelector(".m-dots");
+const mStep = mCapbar.querySelector(".m-step");
+
+function mEffectiveView(){
+  if(!isMobile()) return "full";
+  if(!M_CROPS[sceneIndex]) return "full";
+  return mView;
+}
+function mApplyView(){
+  const v = mEffectiveView();
+  canvasCard.classList.toggle("m-mode-anim", v==="anim");
+  canvasCard.classList.toggle("m-mode-graph", v==="graph");
+  const crop = M_CROPS[sceneIndex];
+  const noSplit = !crop;
+  mViewbar.querySelectorAll(".m-views button").forEach(b=>{
+    const k = b.dataset.v;
+    b.disabled = noSplit && k !== "full";
+    b.setAttribute("aria-pressed", k===v ? "true" : "false");
+  });
+  mViewbar.querySelector(".m-views").style.visibility = noSplit ? "hidden" : "visible";
+  if(v !== "full"){
+    const r = crop[v];
+    canvasWrap.style.setProperty("--m-ar", (r[2]/r[3]).toFixed(4));
+  }
+  resize();
+}
+function mScrollPill(){
+  if(!isMobile()) return;
+  const a = chapters.querySelector('[aria-current="true"]');
+  if(a && a.scrollIntoView) a.scrollIntoView({behavior:"smooth", inline:"center", block:"nearest"});
+}
+function mApplyTab(){
+  notesEl.classList.toggle("m-controls", mTab==="controls");
+  mCapbar.querySelectorAll(".m-tabs button").forEach(b=> b.setAttribute("aria-pressed", b.dataset.t===mTab ? "true" : "false"));
+}
+function mBuildDots(){
+  const n = scenes[sceneIndex].beats.length;
+  mDots.innerHTML = "";
+  for(let i=0;i<n;i++){
+    const d = document.createElement("button");
+    d.type = "button"; d.dataset.i = String(i);
+    d.addEventListener("click", ()=>{ mBeatManual = i; mSyncCaption(); });
+    mDots.appendChild(d);
+  }
+}
+function mSyncCaption(){
+  if(!isMobile()) return;
+  const s = scenes[sceneIndex];
+  const n = s.beats.length;
+  if(mDots.children.length !== n) mBuildDots();
+  let latest = -1;
+  for(let i=0;i<n;i++) if(sceneTime >= s.beats[i].at) latest = i;
+  if(latest !== mLastLatest){ mLastLatest = latest; mBeatManual = -1; }
+  const idx = mBeatManual >= 0 ? Math.min(mBeatManual, n-1) : Math.max(0, latest);
+  const nodes = beatsEl.querySelectorAll(".beat");
+  if(idx !== mBeatShown || !beatsEl.querySelector(".beat.m-active")){
+    nodes.forEach((nd,i)=> nd.classList.toggle("m-active", i===idx));
+    beatsEl.scrollTop = 0;
+    mBeatShown = idx;
+  }
+  [...mDots.children].forEach((d,i)=>{
+    d.classList.toggle("seen", i <= latest);
+    d.classList.toggle("cur", i === idx);
+  });
+  const f = (x)=> lang==="fa" ? faNum(x) : String(x);
+  mStep.textContent = f(idx+1) + "/" + f(n);
+  mCapbar.querySelector(".m-bp").disabled = idx <= 0;
+  mCapbar.querySelector(".m-bn").disabled = idx >= n-1;
+  mCapbar._idx = idx;
+}
+function mChrome(){
+  const t = MT();
+  const vb = mViewbar.querySelectorAll(".m-views button");
+  vb[0].textContent = t.full; vb[1].textContent = t.anim; vb[2].textContent = t.graph;
+  mViewbar.querySelector(".m-views").setAttribute("aria-label", t.views);
+  const ex = mViewbar.querySelector(".m-expand");
+  ex.setAttribute("aria-label", t.expand); ex.title = t.expand;
+  mClose.setAttribute("aria-label", t.close); mClose.title = t.close;
+  const tb = mCapbar.querySelectorAll(".m-tabs button");
+  tb[0].textContent = t.notes; tb[1].textContent = t.controls;
+  const rtl = lang === "fa";
+  const bp = mCapbar.querySelector(".m-bp"), bn = mCapbar.querySelector(".m-bn");
+  bp.innerHTML = rtl ? "&#8250;" : "&#8249;";
+  bn.innerHTML = rtl ? "&#8249;" : "&#8250;";
+  bp.setAttribute("aria-label", t.prevBeat); bn.setAttribute("aria-label", t.nextBeat);
+  mBeatShown = -2;
+  mSyncCaption();
+}
+function mSetExpanded(on){
+  mExpanded = !!on && isMobile();
+  canvasCard.classList.toggle("m-expanded", mExpanded);
+  document.body.style.overflow = "";
+  requestAnimationFrame(()=>{ resize(); draw(); });
+}
+mViewbar.querySelectorAll(".m-views button").forEach(b=> b.addEventListener("click", ()=>{
+  if(b.disabled) return;
+  mView = b.dataset.v; mApplyView(); draw();
+}));
+mViewbar.querySelector(".m-expand").addEventListener("click", ()=> mSetExpanded(true));
+mClose.addEventListener("click", ()=> mSetExpanded(false));
+mCapbar.querySelectorAll(".m-tabs button").forEach(b=> b.addEventListener("click", ()=>{ mTab = b.dataset.t; mApplyTab(); }));
+mCapbar.querySelector(".m-bp").addEventListener("click", ()=>{ mBeatManual = Math.max(0, (mCapbar._idx||0) - 1); mSyncCaption(); });
+mCapbar.querySelector(".m-bn").addEventListener("click", ()=>{ mBeatManual = Math.min(scenes[sceneIndex].beats.length-1, (mCapbar._idx||0) + 1); mSyncCaption(); });
+
+// swipe left/right on the graphic to change scenes
+let mTouch = null;
+canvasWrap.addEventListener("touchstart", (e)=>{
+  if(!isMobile() || e.touches.length !== 1){ mTouch = null; return; }
+  mTouch = {x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now()};
+}, {passive:true});
+canvasWrap.addEventListener("touchend", (e)=>{
+  if(!mTouch || !isMobile()) return;
+  const p = e.changedTouches[0];
+  const dx = p.clientX - mTouch.x, dy = p.clientY - mTouch.y;
+  mTouch = null;
+  if(Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+  let forward = dx < 0;
+  if(lang === "fa") forward = !forward;
+  Snd.unlock();
+  goScene(sceneIndex + (forward ? 1 : -1), false);
+}, {passive:true});
+
+window.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && mExpanded) mSetExpanded(false); });
+const mOnChange = ()=>{
+  if(!isMobile() && mExpanded) mSetExpanded(false);
+  mApplyView(); mSyncCaption(); mScrollPill();
+};
+if(mMQ.addEventListener) mMQ.addEventListener("change", mOnChange); else mMQ.addListener(mOnChange);
+if(window.ResizeObserver){ new ResizeObserver(()=>{ resize(); }).observe(canvasWrap); }
+
+// hooks into existing functions
+const _renderNotes = renderNotes;
+renderNotes = function(){
+  _renderNotes();
+  mBeatManual = -1; mLastLatest = -1; mBeatShown = -2;
+  if(isMobile()){ mBuildDots(); mApplyView(); mSyncCaption(); mScrollPill(); }
+};
+const _updateBeats = updateBeats;
+updateBeats = function(){ _updateBeats(); mSyncCaption(); };
+const _resize = resize;
+resize = function(){ _resize(); };
+const _draw = draw;
+draw = function(){
+  const v = mEffectiveView();
+  if(v === "full"){ _draw(); return; }
+  const dpr = canvas._dpr || 1;
+  const cssW = canvas._cssW || canvas.clientWidth;
+  const cssH = canvas._cssH || canvas.clientHeight;
+  const r = M_CROPS[sceneIndex][v];
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  const s = Math.min(cssW / r[2], cssH / r[3]);
+  const ox = (cssW - r[2]*s)/2 - r[0]*s;
+  const oy = (cssH - r[3]*s)/2 - r[1]*s;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, cssW, cssH); ctx.clip();
+  ctx.setTransform(dpr*s, 0, 0, dpr*s, dpr*ox, dpr*oy);
+  ctx.beginPath(); ctx.rect(r[0], r[1], r[2], r[3]); ctx.clip();
+  drawers[sceneIndex](ctx, sceneTime);
+  ctx.restore();
+  const dur = scenes[sceneIndex].dur;
+  prog.style.width = (clamp(sceneTime/dur,0,1)*100) + "%";
+  updateBeats();
+};
+const _applyChrome = applyChrome;
+applyChrome = function(){ _applyChrome(); mChrome(); };
 
 regenAll();
 lang = initialLang();

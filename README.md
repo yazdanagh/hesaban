@@ -1,15 +1,34 @@
-# Hesaban — Probability Distributions in a Store Scenario
+# Hesaban — Interactive Visual Math Explainers
 
-An interactive walkthrough of common probability distributions, told through a storefront scenario.
+Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection of interactive math explainers. The home page is a hub; each topic lives in its own folder so teammates can build and review pages independently.
 
 ## Live site
 
-- English: https://hesaban.online/
-- Farsi / فارسی: https://hesaban.online/?lang=fa
+- Hub, English: https://hesaban.online/
+- Hub, Farsi / فارسی: https://hesaban.online/?lang=fa
+- Probability Distributions: https://hesaban.online/distributions/
+- Exponents & Logarithms: https://hesaban.online/exponents-logarithms/
 
-## About
+## Structure
 
-`index.html` is a single, self-contained, zero-backend HTML file. It includes an embedded SVG favicon, animated storefront and distribution graphics, Web Audio sound effects, and synced captions. The walkthrough has 9 scenes in both English and Farsi:
+```
+/
+├── index.html                        # Top-level Hesaban home/hub page
+├── shared/
+│   ├── nav.css                       # Shared top navigation styles
+│   └── nav.js                        # Topic list, nav renderer, language sync
+├── distributions/
+│   └── index.html                    # 9-scene Probability Distributions explainer
+├── exponents-logarithms/
+│   └── index.html                    # Bilingual starter page, ready to populate
+├── GUIDELINES.md                     # Vision and design principles
+├── CONTRIBUTING.md
+└── README.md
+```
+
+## Probability Distributions
+
+`distributions/index.html` is a self-contained explainer with an embedded SVG favicon, animated storefront and distribution graphics, Web Audio sound effects, and synced captions. It uses the shared top navigation. The walkthrough has 9 scenes in both English and Farsi:
 
 1. Store Scenario
 2. Bernoulli
@@ -21,11 +40,15 @@ An interactive walkthrough of common probability distributions, told through a s
 8. Uniform
 9. Lognormal
 
+## Guidelines
+
+See [GUIDELINES.md](GUIDELINES.md) for the eight principles: curated high-craft pages, visualization first, quick review, a consistent experience, memorable examples, concrete numbers, true English–Farsi parity, and zero-friction access.
+
 ## Contributing & Auto-Deploy
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch/PR workflow, local preview steps, and the pre-PR checklist.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch/PR workflow, how to add a topic page, local preview steps, and the pre-PR checklist. Read [GUIDELINES.md](GUIDELINES.md) before designing a new page.
 
-Merges to `main` that change `index.html` deploy automatically to https://hesaban.online/ after the JavaScript syntax check passes. Add these GitHub repository secrets to activate deploys:
+Merges to `main` that change the site deploy automatically to https://hesaban.online/ after the JavaScript syntax check passes. Add these GitHub repository secrets to activate deploys:
 
 - `DEPLOY_SSH_KEY` — SSH private key (PEM) for the deploy user
 - `DEPLOY_HOST` — server IP or hostname

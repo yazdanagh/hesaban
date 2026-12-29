@@ -6,6 +6,12 @@ on:
       - main
     paths:
       - index.html
+      - shared/**
+      - distributions/**
+      - exponents-logarithms/**
+      - "**/*.html"
+      - "**/*.js"
+      - "**/*.css"
   workflow_dispatch:
   pull_request:
     branches:
@@ -22,9 +28,48 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check inline JavaScript syntax in index.html
+      - name: Check JavaScript syntax in HTML and shared scripts
         run: |
-          python3 -c 'import pathlib,re,sys; html=pathlib.Path("index.html").read_text(encoding="utf-8"); m=re.search(r"<script>\n?(.*?)</script>", html, re.S); sys.exit("No inline <script> found in index.html") if not m else pathlib.Path("/tmp/hesaban-inline.js").write_text(m.group(1), encoding="utf-8")' && node --check /tmp/hesaban-inline.js
+          python3 - <<'PY'
+          import pathlib, re, subprocess, sys, tempfile, os
+          root = pathlib.Path(".")
+          errors = []
+
+          def check_source(label, source):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
+                  fh.write(source)
+                  tmp = fh.name
+              try:
+                  result = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
+                  if result.returncode != 0:
+                      errors.append(f"{label}: {result.stderr.strip()}")
+              finally:
+                  os.unlink(tmp)
+
+          html_files = [p for p in sorted(root.rglob("*.html")) if ".git" not in p.parts]
+          if not html_files:
+              sys.exit("No HTML files found")
+
+          for html_path in html_files:
+              html = html_path.read_text(encoding="utf-8")
+              scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, flags=re.S | re.I)
+              for i, source in enumerate(scripts):
+                  if source.strip():
+                      check_source(f"{html_path} inline script {i+1}", source)
+
+          shared_js = sorted((root / "shared").rglob("*.js")) if (root / "shared").exists() else []
+          if not shared_js:
+              sys.exit("No JavaScript files found under shared/")
+          for js_path in shared_js:
+              result = subprocess.run(["node", "--check", str(js_path)], capture_output=True, text=True)
+              if result.returncode != 0:
+                  errors.append(f"{js_path}: {result.stderr.strip()}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"JS syntax OK ({len(html_files)} HTML files, {len(shared_js)} shared scripts)")
+          PY
 
   deploy:
     name: deploy
@@ -57,7 +102,20 @@ jobs:
           chmod 600 "${tmpdir}/deploy_key"
           : > "${tmpdir}/known_hosts"
 
-      - name: Upload index.html
+      - name: Pack static site
+        run: |
+          set -euo pipefail
+          tar -czf /tmp/hesaban-site.tar.gz \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./README.md' \
+            --exclude='./CONTRIBUTING.md' \
+            --exclude='./GUIDELINES.md' \
+            --exclude='./.DS_Store' \
+            .
+          tar -tzf /tmp/hesaban-site.tar.gz | sed -n '1,80p'
+
+      - name: Upload site archive
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -70,8 +128,8 @@ jobs:
             -o BatchMode=yes \
             -o StrictHostKeyChecking=accept-new \
             -o UserKnownHostsFile="${SSH_TMPDIR}/known_hosts" \
-            index.html \
-            "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/index.html.new"
+            /tmp/hesaban-site.tar.gz \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/hesaban-site.tar.gz"
 
       - name: Backup and atomically publish
         env:
@@ -89,40 +147,89 @@ jobs:
             "${DEPLOY_USER}@${DEPLOY_HOST}" \
             'bash -s' << 'EOF'
           set -euo pipefail
-          src=/tmp/index.html.new
-          dest_dir=/srv/probabilities
-          dest="${dest_dir}/index.html"
-          backup_dir="${dest_dir}/backups"
-          stage="${dest_dir}/index.html.new"
+          archive=/tmp/hesaban-site.tar.gz
+          dest=/srv/probabilities
+          backup_dir="${dest}/backups"
+          ts="$(date -u +%Y%m%dT%H%M%SZ)"
+          stage="${dest}/.stage-${ts}"
+          publish="${dest}/.publish-${ts}"
 
-          test -f "${src}"
-          mkdir -p "${dest_dir}" "${backup_dir}"
+          test -f "${archive}"
+          mkdir -p "${dest}" "${backup_dir}" "${stage}" "${publish}"
 
-          if [ -f "${dest}" ]; then
-            ts="$(date -u +%Y%m%dT%H%M%SZ)"
-            cp -p "${dest}" "${backup_dir}/index.html.${ts}"
-            ls -1t "${backup_dir}"/index.html.* 2>/dev/null | tail -n +6 | while IFS= read -r old; do
+          tar -xzf "${archive}" -C "${stage}"
+          # Drop archive metadata leftovers if tar stored ./ prefixes as files.
+          rm -rf "${stage}/.git" "${stage}/.github"
+          rm -f "${stage}/README.md" "${stage}/CONTRIBUTING.md" "${stage}/GUIDELINES.md"
+
+          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ]; then
+            :
+          else
+            echo "Staged site is missing required files" >&2
+            exit 1
+          fi
+
+          # Keep a timestamped backup of the previous live site, excluding backups and temp dirs.
+          if find "${dest}" -mindepth 1 -maxdepth 1 ! -name backups ! -name '.stage-*' ! -name '.publish-*' | grep -q .; then
+            tar -czf "${backup_dir}/site.${ts}.tar.gz" \
+              -C "${dest}" \
+              --exclude=backups \
+              --exclude='.stage-*' \
+              --exclude='.publish-*' \
+              .
+            ls -1t "${backup_dir}"/site.*.tar.gz 2>/dev/null | tail -n +6 | while IFS= read -r old; do
               rm -f "${old}"
             done
           fi
 
-          # Copy onto the destination filesystem, then rename so the live file swaps atomically.
-          cp "${src}" "${stage}"
-          chmod 644 "${stage}"
-          mv -f "${stage}" "${dest}"
-          chmod 644 "${dest}"
-          rm -f "${src}"
+          # Copy onto the destination filesystem, then swap names so each live path changes in one rename.
+          cp -a "${stage}/." "${publish}/"
+          chmod -R a+rX "${publish}"
+
+          shopt -s dotglob nullglob
+          for item in "${publish}"/*; do
+            name="$(basename "${item}")"
+            case "${name}" in
+              backups|.stage-*|.publish-*) continue ;;
+            esac
+            if [ -e "${dest}/${name}" ] || [ -L "${dest}/${name}" ]; then
+              mv "${dest}/${name}" "${dest}/.publish-${ts}-old-${name}"
+            fi
+            mv "${item}" "${dest}/${name}"
+          done
+
+          # Remove live entries that are no longer part of the site.
+          for item in "${dest}"/* "${dest}"/.[!.]*; do
+            [ -e "${item}" ] || continue
+            name="$(basename "${item}")"
+            case "${name}" in
+              backups|.stage-*|.publish-*|.|..) continue ;;
+            esac
+            if [ ! -e "${stage}/${name}" ]; then
+              rm -rf "${item}"
+            fi
+          done
+
+          rm -rf "${dest}/.publish-${ts}-old-"* "${stage}" "${publish}" "${archive}"
+          chmod -R a+rX "${dest}"
+          chmod 755 "${dest}"
           EOF
 
       - name: Verify live site returns HTTP 200
         run: |
           set -euo pipefail
-          status="$(curl -fsS -o /dev/null -w '%{http_code}' https://hesaban.online/)"
-          if [ "${status}" != "200" ]; then
-            echo "Expected HTTP 200 from https://hesaban.online/, got ${status}" >&2
-            exit 1
-          fi
-          echo "https://hesaban.online/ returned HTTP ${status}"
+          for url in \
+            https://hesaban.online/ \
+            https://hesaban.online/distributions/ \
+            https://hesaban.online/exponents-logarithms/
+          do
+            status="$(curl -fsS -o /dev/null -w '%{http_code}' "${url}")"
+            if [ "${status}" != "200" ]; then
+              echo "Expected HTTP 200 from ${url}, got ${status}" >&2
+              exit 1
+            fi
+            echo "${url} returned HTTP ${status}"
+          done
 
       - name: Clean up SSH temp dir
         if: always()
@@ -132,3 +239,4 @@ jobs:
           if [ -n "${SSH_TMPDIR}" ]; then
             rm -rf "${SSH_TMPDIR}"
           fi
+          rm -f /tmp/hesaban-site.tar.gz

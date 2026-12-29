@@ -1,0 +1,134 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - index.html
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  pr-check:
+    name: pr-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check inline JavaScript syntax in index.html
+        run: |
+          python3 -c 'import pathlib,re,sys; html=pathlib.Path("index.html").read_text(encoding="utf-8"); m=re.search(r"<script>\n?(.*?)</script>", html, re.S); sys.exit("No inline <script> found in index.html") if not m else pathlib.Path("/tmp/hesaban-inline.js").write_text(m.group(1), encoding="utf-8")' && node --check /tmp/hesaban-inline.js
+
+  deploy:
+    name: deploy
+    needs: pr-check
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-hesaban
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare SSH key
+        id: ssh
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_SSH_KEY}" ] || [ -z "${DEPLOY_HOST}" ] || [ -z "${DEPLOY_USER}" ]; then
+            echo "Missing one or more deploy secrets: DEPLOY_SSH_KEY, DEPLOY_HOST, DEPLOY_USER" >&2
+            exit 1
+          fi
+          tmpdir="$(mktemp -d)"
+          echo "tmpdir=${tmpdir}" >> "${GITHUB_OUTPUT}"
+          umask 077
+          printf '%s\n' "${DEPLOY_SSH_KEY}" > "${tmpdir}/deploy_key"
+          chmod 600 "${tmpdir}/deploy_key"
+          : > "${tmpdir}/known_hosts"
+
+      - name: Upload index.html
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_TMPDIR: ${{ steps.ssh.outputs.tmpdir }}
+        run: |
+          set -euo pipefail
+          scp \
+            -i "${SSH_TMPDIR}/deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=accept-new \
+            -o UserKnownHostsFile="${SSH_TMPDIR}/known_hosts" \
+            index.html \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/index.html.new"
+
+      - name: Backup and atomically publish
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_TMPDIR: ${{ steps.ssh.outputs.tmpdir }}
+        run: |
+          set -euo pipefail
+          ssh \
+            -i "${SSH_TMPDIR}/deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=accept-new \
+            -o UserKnownHostsFile="${SSH_TMPDIR}/known_hosts" \
+            "${DEPLOY_USER}@${DEPLOY_HOST}" \
+            'bash -s' << 'EOF'
+          set -euo pipefail
+          src=/tmp/index.html.new
+          dest_dir=/srv/probabilities
+          dest="${dest_dir}/index.html"
+          backup_dir="${dest_dir}/backups"
+          stage="${dest_dir}/index.html.new"
+
+          test -f "${src}"
+          mkdir -p "${dest_dir}" "${backup_dir}"
+
+          if [ -f "${dest}" ]; then
+            ts="$(date -u +%Y%m%dT%H%M%SZ)"
+            cp -p "${dest}" "${backup_dir}/index.html.${ts}"
+            ls -1t "${backup_dir}"/index.html.* 2>/dev/null | tail -n +6 | while IFS= read -r old; do
+              rm -f "${old}"
+            done
+          fi
+
+          # Copy onto the destination filesystem, then rename so the live file swaps atomically.
+          cp "${src}" "${stage}"
+          chmod 644 "${stage}"
+          mv -f "${stage}" "${dest}"
+          chmod 644 "${dest}"
+          rm -f "${src}"
+          EOF
+
+      - name: Verify live site returns HTTP 200
+        run: |
+          set -euo pipefail
+          status="$(curl -fsS -o /dev/null -w '%{http_code}' https://hesaban.online/)"
+          if [ "${status}" != "200" ]; then
+            echo "Expected HTTP 200 from https://hesaban.online/, got ${status}" >&2
+            exit 1
+          fi
+          echo "https://hesaban.online/ returned HTTP ${status}"
+
+      - name: Clean up SSH temp dir
+        if: always()
+        env:
+          SSH_TMPDIR: ${{ steps.ssh.outputs.tmpdir }}
+        run: |
+          if [ -n "${SSH_TMPDIR}" ]; then
+            rm -rf "${SSH_TMPDIR}"
+          fi

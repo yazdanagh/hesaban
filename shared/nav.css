@@ -149,34 +149,35 @@ html[dir="rtl"] .hesaban-nav-inner {
   }
 }
 
-/* Keep the distributions one-screen layout inside the remaining viewport. */
-body.has-hesaban-nav {
+/* Keep the distributions one-screen layout inside the remaining viewport.
+   Scope these rules to pages that contain .app so hub/starter pages keep a normal document flow. */
+body.has-hesaban-nav:has(> .app) {
   display: flex;
   flex-direction: column;
   min-height: 100%;
   min-height: 100dvh;
 }
 
-body.has-hesaban-nav .app {
+body.has-hesaban-nav > .app {
   flex: 1 1 auto;
   min-height: 0;
 }
 
 @media (min-width: 981px) {
-  body.has-hesaban-nav {
+  body.has-hesaban-nav:has(> .app) {
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
 
-  body.has-hesaban-nav .app {
+  body.has-hesaban-nav > .app {
     height: auto;
     min-height: 0;
   }
 }
 
 @media (max-width: 768px) {
-  body.has-hesaban-nav {
+  body.has-hesaban-nav:has(> .app) {
     height: 100%;
     height: 100dvh;
     overflow: hidden;
@@ -184,7 +185,7 @@ body.has-hesaban-nav .app {
     max-width: 100%;
   }
 
-  body.has-hesaban-nav .app {
+  body.has-hesaban-nav > .app {
     height: auto;
     max-height: none;
     flex: 1 1 auto;

@@ -101,8 +101,18 @@
 
   function applyDocumentLang(lang) {
     var root = document.documentElement;
-    root.lang = lang;
-    root.dir = lang === "fa" ? "rtl" : "ltr";
+    var dir = lang === "fa" ? "rtl" : "ltr";
+    if (root.lang !== lang) root.lang = lang;
+    if (root.dir !== dir) root.dir = dir;
+  }
+
+  function brandLabel() {
+    return document.querySelector(".hesaban-nav-brand-label");
+  }
+
+  function navMatchesLang(lang) {
+    var label = brandLabel();
+    return !!(label && label.textContent === (lang === "fa" ? BRAND.fa : BRAND.en));
   }
 
   function mark() {
@@ -119,6 +129,7 @@
     lang = resolveLang(lang);
     applyDocumentLang(lang);
     if (queryLang()) writeStoredLang(lang);
+    if (navMatchesLang(lang) && document.getElementById("hesaban-nav")) return;
 
     var host = document.getElementById("hesaban-nav");
     if (!host) {
@@ -147,13 +158,18 @@
       '<div class="hesaban-nav-inner">' +
       '<a class="hesaban-nav-brand" href="' + withLang(joinRoot("index.html"), lang) + '">' +
       mark() +
-      "<span>" + (lang === "fa" ? BRAND.fa : BRAND.en) + "</span>" +
+      '<span class="hesaban-nav-brand-label">' + (lang === "fa" ? BRAND.fa : BRAND.en) + "</span>" +
       "</a>" +
       '<div class="hesaban-nav-tabs">' + tabs + "</div>" +
       "</div>";
   }
 
   function refresh(lang) {
+    lang = resolveLang(lang);
+    if (navMatchesLang(lang)) {
+      applyDocumentLang(lang);
+      return;
+    }
     render(lang);
   }
 
@@ -189,10 +205,7 @@
     var observer = new MutationObserver(function () {
       var htmlLang = document.documentElement.getAttribute("lang");
       if (htmlLang === "fa" || htmlLang === "en") {
-        var brand = document.querySelector(".hesaban-nav-brand span");
-        if (!brand) return;
-        var expected = htmlLang === "fa" ? BRAND.fa : BRAND.en;
-        if (brand.textContent !== expected) refresh(htmlLang);
+        if (!navMatchesLang(htmlLang)) refresh(htmlLang);
       }
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });

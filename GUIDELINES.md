@@ -1,6 +1,6 @@
 # Hesaban guidelines
 
-Hesaban is a curated set of high-craft interactive pages for math, from high school through university. These eight principles are the shared vision for every topic page.
+Hesaban is a curated set of high-craft interactive pages for math, from high school through university. These nine principles are the shared vision for every topic page.
 
 ## Core Principles
 
@@ -21,5 +21,7 @@ Hesaban is a curated set of high-craft interactive pages for math, from high sch
 7. **True bilingual parity (English & Farsi):** Every page ships in both English and natural, idiomatic Farsi with proper right-to-left layout and left-to-right isolated math notation. Keep formulas wrapped with `dir="ltr"` and `unicode-bidi: isolate` inside Farsi text.
 
 8. **Zero friction, anywhere:** Static, self-contained HTML with no backend or logins, crisp on both laptop and phone (no awkward scrolling between graphic and explanation), with optional, subtle sound cues (no voice). Pages should also open from a local static server or `file://`.
+
+9. **Animate and Slides modes:** Every interactive topic page offers a compact Animate / Slides toggle (انیمیشن / اسلاید), persisted in `localStorage` as `hesabanViewMode` and via `?mode=slides`. Slides mode turns the walkthrough into a static deck: each caption beat is one slide, Next/Prev step beat-by-beat across chapters, and the canvas shows the completed keyframe immediately with no timed playback.
 
 Read this file before adding or revising a topic. Then follow the practical steps in [CONTRIBUTING.md](CONTRIBUTING.md).

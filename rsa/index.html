@@ -337,6 +337,20 @@ html[lang="fa"] .field, html[lang="fa"] .toggle-row, html[lang="fa"] .mini{font-
   .toggle-row{min-height:40px}
   .toggle-row input{width:22px;height:22px}
 }
+.mode-toggle{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#efe7d8;flex:0 0 auto}
+.mode-toggle button{
+  border:0;background:transparent;color:#4a5568;font-weight:800;font-size:12.5px;border-radius:999px;
+  padding:6px 10px;min-height:32px;cursor:pointer;
+}
+.mode-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+body.slides-mode #playBtn, body.slides-mode #replayBtn, body.slides-mode .toggle, body.slides-mode .hint{display:none !important}
+body.slides-mode .time{display:block;min-width:0;text-align:center;flex:1 1 auto}
+html[lang="fa"] .mode-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+@media (max-width:768px){
+  .mode-toggle button{min-height:40px;padding:6px 9px;font-size:12px}
+  body.slides-mode footer.bar .time{display:block;font-size:12px}
+  body.slides-mode .transport{flex:1 1 auto}
+}
 </style>
 </head>
 <body>
@@ -375,6 +389,10 @@ html[lang="fa"] .field, html[lang="fa"] .toggle-row, html[lang="fa"] .mini{font-
   </main>
 
   <footer class="bar">
+    <div class="mode-toggle" id="modeToggle" role="group" aria-label="View mode">
+      <button type="button" data-mode="animate" aria-pressed="true">Animate</button>
+      <button type="button" data-mode="slides" aria-pressed="false">Slides</button>
+    </div>
     <div class="transport">
       <button class="btn" id="prevBtn" title="Previous scene (Left arrow)">Previous</button>
       <button class="btn play" id="playBtn" title="Play or pause (Space)">Play</button>
@@ -508,6 +526,10 @@ const UI = {
     prev:"Previous", play:"Play", pause:"Pause", replay:"Replay", next:"Next", auto:"Auto-advance",
     prevTitle:"Previous scene (Left arrow)", playTitle:"Play or pause (Space)", replayTitle:"Replay this scene", nextTitle:"Next scene (Right arrow)",
     hint:"Space play/pause · ← → scenes · M mute",
+    hintSlides:"← → slides · M mute",
+    animate:"Animate", slides:"Slides", modeLabel:"View mode",
+    slideOf:(i,n)=>"Slide " + i + " / " + n,
+    prevSlide:"Previous slide (Left arrow)", nextSlide:"Next slide (Right arrow)",
     sim:"Replay this scene", langTitle:"Switch language / تغییر زبان",
     groups:{Start:"Start", Keys:"Keys", Use:"Use"},
     sceneOf:(i)=>"Scene " + i + " of 7",
@@ -526,6 +548,10 @@ const UI = {
     prev:"قبلی", play:"پخش", pause:"توقف", replay:"پخش مجدد", next:"بعدی", auto:"حرکت خودکار",
     prevTitle:"صحنهٔ قبلی (فلش چپ)", playTitle:"پخش یا توقف (فاصله)", replayTitle:"پخش دوبارهٔ این صحنه", nextTitle:"صحنهٔ بعدی (فلش راست)",
     hint:"فاصله: پخش/توقف · ← → صحنه‌ها · M صدا",
+    hintSlides:"← → اسلایدها · M صدا",
+    animate:"انیمیشن", slides:"اسلاید", modeLabel:"حالت نمایش",
+    slideOf:(i,n)=>"اسلاید " + faNum(i) + " از " + faNum(n),
+    prevSlide:"اسلاید قبلی (فلش چپ)", nextSlide:"اسلاید بعدی (فلش راست)",
     sim:"پخش دوبارهٔ این صحنه", langTitle:"تغییر زبان / Switch language",
     groups:{Start:"شروع", Keys:"کلیدها", Use:"کاربرد"},
     sceneOf:(i)=>"صحنهٔ " + faNum(i) + " از ۷",
@@ -1211,7 +1237,7 @@ scenes.forEach((s, i)=>{
   b.className = "pill";
   b.style.setProperty("--pc", COLORS[i]);
   b.innerHTML = '<span class="num">'+(i+1)+'</span><span class="pname">'+s.short+'</span><span class="tag">'+s.group+'</span>';
-  b.addEventListener("click", ()=>{ Snd.unlock(); goScene(i, false); });
+  b.addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) goSlide(i, 0); else goScene(i, false); });
   chapters.appendChild(b);
 });
 
@@ -1249,6 +1275,14 @@ function slider(id, label, min, max, step, value, out){
   return '<label class="param"><span>'+label+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output id="'+id+'Out">'+out+'</output></label>';
 }
 function restartScene(){
+  if(isSlides()){
+    sceneTime = keyframeTime(sceneIndex, currentBeatIndex());
+    prevTime = sceneTime;
+    playing = false;
+    updatePlayBtn();
+    draw();
+    return;
+  }
   sceneTime = 0; prevTime = 0; playing = true; started = true; updatePlayBtn();
 }
 function renderParams(){
@@ -1279,6 +1313,7 @@ function renderParams(){
     bits = Number(bitsEl.value);
     const out = document.getElementById("bitsOut");
     if(out) out.textContent = N(bits);
+    if(isSlides()) draw();
   });
   const picks = document.getElementById("ePicks");
   if(picks) picks.querySelectorAll("button").forEach(btn=>{
@@ -1322,6 +1357,120 @@ function updateBeats(){
     node.classList.toggle("on", on);
   });
 }
+const MODE_KEY = "hesabanViewMode";
+let viewMode = "animate";
+let loopOn = false;
+let rafId = 0;
+function isSlides(){ return viewMode === "slides"; }
+function currentBeatIndex(){
+  const s = scenes[sceneIndex];
+  let idx = 0;
+  for(let i=0;i<s.beats.length;i++) if(sceneTime + 1e-6 >= s.beats[i].at) idx = i;
+  return idx;
+}
+function keyframeTime(si, bi){
+  const s = scenes[si];
+  const start = s.beats[bi].at;
+  const end = bi + 1 < s.beats.length ? s.beats[bi+1].at : s.dur;
+  return Math.min(s.dur, Math.max(start, end - 0.02));
+}
+function totalSlides(){
+  return scenes.reduce((n, s)=> n + s.beats.length, 0);
+}
+function slideNumber(){
+  let n = 0;
+  for(let i=0;i<sceneIndex;i++) n += scenes[i].beats.length;
+  return n + currentBeatIndex() + 1;
+}
+function persistMode(){
+  try{ localStorage.setItem(MODE_KEY, viewMode); }catch(e){}
+  try{
+    const url = new URL(location.href);
+    url.searchParams.set("mode", viewMode);
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }catch(e){}
+}
+function initialMode(){
+  const q = new URLSearchParams(location.search).get("mode");
+  if(q === "slides" || q === "animate") return q;
+  try{
+    const s = localStorage.getItem(MODE_KEY);
+    if(s === "slides" || s === "animate") return s;
+  }catch(e){}
+  return "animate";
+}
+function stopLoop(){
+  loopOn = false;
+  if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }
+}
+function startLoop(){
+  if(loopOn || isSlides()) return;
+  loopOn = true;
+  lastTs = 0;
+  rafId = requestAnimationFrame(tick);
+}
+function goSlide(si, bi){
+  sceneIndex = clamp(si, 0, scenes.length-1);
+  const maxBeat = scenes[sceneIndex].beats.length - 1;
+  bi = clamp(bi, 0, maxBeat);
+  sceneTime = keyframeTime(sceneIndex, bi);
+  prevTime = sceneTime;
+  playing = false;
+  renderNotes();
+  updatePlayBtn();
+  applyModeChrome();
+  draw();
+}
+function stepSlide(dir){
+  let si = sceneIndex;
+  let bi = currentBeatIndex() + dir;
+  if(bi >= scenes[si].beats.length){
+    if(si >= scenes.length - 1) return;
+    si += 1; bi = 0;
+  } else if(bi < 0){
+    if(si <= 0) return;
+    si -= 1; bi = scenes[si].beats.length - 1;
+  }
+  Snd.unlock();
+  goSlide(si, bi);
+}
+function applyModeChrome(){
+  const u = U();
+  document.body.classList.toggle("slides-mode", isSlides());
+  const toggle = document.getElementById("modeToggle");
+  if(toggle){
+    toggle.setAttribute("aria-label", u.modeLabel);
+    toggle.querySelectorAll("button").forEach(btn=>{
+      const mode = btn.dataset.mode;
+      btn.textContent = mode === "slides" ? u.slides : u.animate;
+      btn.setAttribute("aria-pressed", mode === viewMode ? "true" : "false");
+    });
+  }
+  if(isSlides()){
+    document.getElementById("prevBtn").title = u.prevSlide;
+    document.getElementById("nextBtn").title = u.nextSlide;
+    document.querySelector(".hint").textContent = u.hintSlides;
+    timeLabel.textContent = u.slideOf(slideNumber(), totalSlides());
+  }
+}
+function setViewMode(next, persist){
+  viewMode = next === "slides" ? "slides" : "animate";
+  if(persist) persistMode();
+  if(isSlides()){
+    playing = false;
+    stopLoop();
+    goSlide(sceneIndex, currentBeatIndex());
+  } else {
+    stopLoop();
+    sceneTime = 0; prevTime = 0; playing = false;
+    renderNotes();
+    updatePlayBtn();
+    startLoop();
+    draw();
+  }
+  applyChrome();
+}
+
 function updatePlayBtn(){ playBtn.textContent = playing ? U().pause : U().play; }
 function goScene(i, autoplay){
   sceneIndex = (i + scenes.length) % scenes.length;
@@ -1335,6 +1484,7 @@ function resize(){
   canvas.width = Math.max(1, Math.round(rect.width * dpr));
   canvas.height = Math.max(1, Math.round(rect.height * dpr));
   canvas._dpr = dpr; canvas._cssW = rect.width; canvas._cssH = rect.height;
+  if(isSlides()) draw();
 }
 function draw(){
   const dpr = canvas._dpr || 1;
@@ -1353,10 +1503,11 @@ function draw(){
     return Math.floor(sec/60) + ":" + String(Math.floor(sec%60)).padStart(2,"0");
   };
   const tt = mm(sceneTime) + " / " + mm(dur);
-  timeLabel.textContent = (lang==="fa" ? faNum(tt) : tt) + "  ·  " + U().sceneTag(sceneIndex+1);
+  timeLabel.textContent = isSlides() ? U().slideOf(slideNumber(), totalSlides()) : ((lang==="fa" ? faNum(tt) : tt) + "  ·  " + U().sceneTag(sceneIndex+1));
   updateBeats();
 }
 function tick(ts){
+  if(!loopOn || isSlides()){ loopOn = false; return; }
   if(!lastTs) lastTs = ts;
   let dt = (ts - lastTs)/1000;
   lastTs = ts;
@@ -1372,7 +1523,7 @@ function tick(ts){
     } else fireSounds(prevTime, sceneTime);
   }
   draw();
-  requestAnimationFrame(tick);
+  rafId = requestAnimationFrame(tick);
 }
 
 document.getElementById("playBtn").addEventListener("click", ()=>{
@@ -1387,8 +1538,11 @@ document.getElementById("playBtn").addEventListener("click", ()=>{
 document.getElementById("replayBtn").addEventListener("click", ()=>{
   Snd.unlock(); sceneTime = 0; prevTime = 0; playing = true; started = true; updatePlayBtn();
 });
-document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock(); goScene(sceneIndex-1, false); });
-document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); goScene(sceneIndex+1, false); });
+document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(-1); else goScene(sceneIndex-1, false); });
+document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(1); else goScene(sceneIndex+1, false); });
+document.getElementById("modeToggle").querySelectorAll("button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{ setViewMode(btn.dataset.mode, true); });
+});
 document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
 soundBtn.addEventListener("click", ()=>{
   Snd.unlock(); muted = !muted;
@@ -1397,7 +1551,7 @@ soundBtn.addEventListener("click", ()=>{
 });
 window.addEventListener("keydown", (e)=>{
   if(e.target && (e.target.tagName==="INPUT" || e.target.tagName==="SELECT" || e.target.tagName==="TEXTAREA")) return;
-  if(e.code==="Space"){ e.preventDefault(); document.getElementById("playBtn").click(); }
+  if(e.code==="Space"){ e.preventDefault(); if(isSlides()) stepSlide(1); else document.getElementById("playBtn").click(); }
   else if(e.code==="ArrowRight"){ e.preventDefault(); document.getElementById("nextBtn").click(); }
   else if(e.code==="ArrowLeft"){ e.preventDefault(); document.getElementById("prevBtn").click(); }
   else if(e.key==="m" || e.key==="M"){ soundBtn.click(); }
@@ -1415,14 +1569,15 @@ function applyChrome(){
   document.querySelector("h1").textContent = u.h1;
   document.querySelector(".sub").textContent = u.sub;
   document.getElementById("prevBtn").textContent = u.prev;
-  document.getElementById("prevBtn").title = u.prevTitle;
+  document.getElementById("prevBtn").title = isSlides() ? u.prevSlide : u.prevTitle;
   document.getElementById("playBtn").title = u.playTitle;
   document.getElementById("replayBtn").textContent = u.replay;
   document.getElementById("replayBtn").title = u.replayTitle;
   document.getElementById("nextBtn").textContent = u.next;
-  document.getElementById("nextBtn").title = u.nextTitle;
+  document.getElementById("nextBtn").title = isSlides() ? u.nextSlide : u.nextTitle;
   document.querySelector(".toggle span, .toggle").lastChild.textContent = " " + u.auto;
-  document.querySelector(".hint").textContent = u.hint;
+  document.querySelector(".hint").textContent = isSlides() ? u.hintSlides : u.hint;
+  applyModeChrome();
   soundBtn.title = u.soundTitle;
   soundLabel.textContent = muted ? u.soundOff : u.soundOn;
   langBtn.title = u.langTitle;
@@ -1463,6 +1618,8 @@ const q = new URLSearchParams(location.search);
 if(q.has("scene")) sceneIndex = clamp(Number(q.get("scene"))||0, 0, scenes.length-1);
 if(q.has("t")) sceneTime = Math.max(0, Number(q.get("t"))||0);
 if(q.get("play")==="1") playing = true;
+viewMode = initialMode();
+if(q.get("mode")==="slides" || q.get("mode")==="animate") persistMode();
 
 const mMQ = window.matchMedia("(max-width: 768px)");
 const isMobile = ()=> mMQ.matches;
@@ -1543,7 +1700,7 @@ function mBuildDots(){
   for(let i=0;i<n;i++){
     const d = document.createElement("button");
     d.type = "button"; d.dataset.i = String(i);
-    d.addEventListener("click", ()=>{ mBeatManual = i; mSyncCaption(); });
+    d.addEventListener("click", ()=>{ if(isSlides()) goSlide(sceneIndex, i); else { mBeatManual = i; mSyncCaption(); } });
     mDots.appendChild(d);
   }
 }
@@ -1603,8 +1760,8 @@ mViewbar.querySelectorAll(".m-views button").forEach(b=> b.addEventListener("cli
 mViewbar.querySelector(".m-expand").addEventListener("click", ()=> mSetExpanded(true));
 mClose.addEventListener("click", ()=> mSetExpanded(false));
 mCapbar.querySelectorAll(".m-tabs button").forEach(b=> b.addEventListener("click", ()=>{ mTab = b.dataset.t; mApplyTab(); }));
-mCapbar.querySelector(".m-bp").addEventListener("click", ()=>{ mBeatManual = Math.max(0, (mCapbar._idx||0) - 1); mSyncCaption(); });
-mCapbar.querySelector(".m-bn").addEventListener("click", ()=>{ mBeatManual = Math.min(scenes[sceneIndex].beats.length-1, (mCapbar._idx||0) + 1); mSyncCaption(); });
+mCapbar.querySelector(".m-bp").addEventListener("click", ()=>{ if(isSlides()) stepSlide(-1); else { mBeatManual = Math.max(0, (mCapbar._idx||0) - 1); mSyncCaption(); } });
+mCapbar.querySelector(".m-bn").addEventListener("click", ()=>{ if(isSlides()) stepSlide(1); else { mBeatManual = Math.min(scenes[sceneIndex].beats.length-1, (mCapbar._idx||0) + 1); mSyncCaption(); } });
 
 let mTouch = null;
 canvasWrap.addEventListener("touchstart", (e)=>{
@@ -1620,7 +1777,8 @@ canvasWrap.addEventListener("touchend", (e)=>{
   let forward = dx < 0;
   if(lang === "fa") forward = !forward;
   Snd.unlock();
-  goScene(sceneIndex + (forward ? 1 : -1), false);
+  if(isSlides()) stepSlide(forward ? 1 : -1);
+  else goScene(sceneIndex + (forward ? 1 : -1), false);
 }, {passive:true});
 
 window.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && mExpanded) mSetExpanded(false); });
@@ -1670,8 +1828,12 @@ applyChrome();
 renderNotes();
 resize();
 updatePlayBtn();
+if(isSlides()) goSlide(sceneIndex, currentBeatIndex());
+else {
+  draw();
+  startLoop();
+}
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>draw());
-requestAnimationFrame(tick);
 })();
 
 </script>

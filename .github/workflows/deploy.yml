@@ -9,6 +9,8 @@ on:
       - shared/**
       - distributions/**
       - exponents-logarithms/**
+      - rsa/**
+      - adm/**
       - "**/*.html"
       - "**/*.js"
       - "**/*.css"
@@ -162,12 +164,15 @@ jobs:
           rm -rf "${stage}/.git" "${stage}/.github"
           rm -f "${stage}/README.md" "${stage}/CONTRIBUTING.md" "${stage}/GUIDELINES.md"
 
-          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ]; then
+          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
             :
           else
             echo "Staged site is missing required files" >&2
             exit 1
           fi
+
+          # Live usage stats are served by Caddy from /srv/hesaban-admin/usage-data.json,
+          # outside ${dest}. Publishing adm/ only updates the dashboard HTML.
 
           # Keep a timestamped backup of the previous live site, excluding backups and temp dirs.
           if find "${dest}" -mindepth 1 -maxdepth 1 ! -name backups ! -name '.stage-*' ! -name '.publish-*' | grep -q .; then
@@ -222,7 +227,8 @@ jobs:
             https://hesaban.online/ \
             https://hesaban.online/distributions/ \
             https://hesaban.online/exponents-logarithms/ \
-            https://hesaban.online/rsa/
+            https://hesaban.online/rsa/ \
+            https://hesaban.online/adm/usage/
           do
             status="$(curl -fsS -o /dev/null -w '%{http_code}' "${url}")"
             if [ "${status}" != "200" ]; then

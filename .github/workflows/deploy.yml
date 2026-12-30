@@ -162,7 +162,7 @@ jobs:
           rm -rf "${stage}/.git" "${stage}/.github"
           rm -f "${stage}/README.md" "${stage}/CONTRIBUTING.md" "${stage}/GUIDELINES.md"
 
-          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ]; then
+          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ]; then
             :
           else
             echo "Staged site is missing required files" >&2
@@ -221,7 +221,8 @@ jobs:
           for url in \
             https://hesaban.online/ \
             https://hesaban.online/distributions/ \
-            https://hesaban.online/exponents-logarithms/
+            https://hesaban.online/exponents-logarithms/ \
+            https://hesaban.online/rsa/
           do
             status="$(curl -fsS -o /dev/null -w '%{http_code}' "${url}")"
             if [ "${status}" != "200" ]; then

@@ -122,6 +122,14 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
       <p id="expDesc">Interactive visual explainer — ready to be populated.</p>
       <span class="go" id="expGo">Open the starter page →</span>
     </a>
+    <a class="card" id="cardRsa" href="./rsa/index.html">
+      <div class="card-top">
+        <span class="badge live" id="badgeRsa">Live</span>
+      </div>
+      <h2 id="rsaTitle">RSA Cryptography</h2>
+      <p id="rsaDesc">Seven animated scenes with Alice, Bob, and Eve: an open padlock, a modular clock, and one running example from primes to signatures.</p>
+      <span class="go" id="rsaGo">Open the explainer →</span>
+    </a>
   </section>
 </main>
 <script>
@@ -141,6 +149,9 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
       expTitle: "Exponents & Logarithms",
       expDesc: "Interactive visual explainer — ready to be populated.",
       expGo: "Open the starter page →",
+      rsaTitle: "RSA Cryptography",
+      rsaDesc: "Seven animated scenes with Alice, Bob, and Eve: an open padlock, a modular clock, and one running example from primes to signatures.",
+      rsaGo: "Open the explainer →",
       langTitle: "Switch language / تغییر زبان",
       topics: "Topics"
     },
@@ -157,6 +168,9 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
       expTitle: "توان و لگاریتم",
       expDesc: "آموزش تعاملی و بصری — آماده تکمیل.",
       expGo: "← باز کردن صفحهٔ آغازین",
+      rsaTitle: "رمزنگاری RSA",
+      rsaDesc: "هفت صحنهٔ متحرک با رودابه، زال و دیو: یک قفل باز، یک ساعت پیمانه‌ای، و یک مثال جاری از عددهای اول تا امضا.",
+      rsaGo: "← باز کردن آموزش",
       langTitle: "تغییر زبان / Switch language",
       topics: "موضوع‌ها"
     }
@@ -184,16 +198,21 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
     document.getElementById("lead").textContent = u.lead;
     document.getElementById("badgeLive").textContent = u.live;
     document.getElementById("badgeSoon").textContent = u.soon;
+    document.getElementById("badgeRsa").textContent = u.live;
     document.getElementById("distTitle").textContent = u.distTitle;
     document.getElementById("distDesc").textContent = u.distDesc;
     document.getElementById("distGo").textContent = u.distGo;
     document.getElementById("expTitle").textContent = u.expTitle;
     document.getElementById("expDesc").textContent = u.expDesc;
     document.getElementById("expGo").textContent = u.expGo;
+    document.getElementById("rsaTitle").textContent = u.rsaTitle;
+    document.getElementById("rsaDesc").textContent = u.rsaDesc;
+    document.getElementById("rsaGo").textContent = u.rsaGo;
     document.getElementById("langBtn").title = u.langTitle;
     document.querySelector(".grid").setAttribute("aria-label", u.topics);
     document.getElementById("cardDist").href = withLang("./distributions/index.html");
     document.getElementById("cardExp").href = withLang("./exponents-logarithms/index.html");
+    document.getElementById("cardRsa").href = withLang("./rsa/index.html");
     document.querySelectorAll("#langBtn .lo").forEach(function(el){
       el.classList.toggle("on", el.dataset.lang === lang);
     });

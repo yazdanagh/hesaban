@@ -8,6 +8,7 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 - Hub, Farsi / فارسی: https://hesaban.online/?lang=fa
 - Probability Distributions: https://hesaban.online/distributions/
 - Exponents & Logarithms: https://hesaban.online/exponents-logarithms/
+- RSA Cryptography: https://hesaban.online/rsa/
 
 ## Structure
 
@@ -21,6 +22,8 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 │   └── index.html                    # 9-scene Probability Distributions explainer
 ├── exponents-logarithms/
 │   └── index.html                    # Bilingual starter page, ready to populate
+├── rsa/
+│   └── index.html                    # 7-scene RSA Cryptography explainer
 ├── GUIDELINES.md                     # Vision and design principles
 ├── CONTRIBUTING.md
 └── README.md
@@ -39,6 +42,18 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 7. Normal
 8. Uniform
 9. Lognormal
+
+## RSA Cryptography
+
+`rsa/index.html` is a self-contained explainer with the same playback chrome, canvas animation, bilingual captions, and shared navigation. The walkthrough has 7 scenes in both English and Farsi:
+
+1. The Asymmetric Idea
+2. The Trapdoor
+3. The Hidden Cycle
+4. Lock & Key
+5. Encrypt & Decrypt
+6. Sandbox & Eve
+7. Digital Signatures
 
 ## Guidelines
 

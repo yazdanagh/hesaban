@@ -17,6 +17,13 @@
       match: "/exponents-logarithms",
       en: "Exponents & Logarithms",
       fa: "توان و لگاریتم"
+    },
+    {
+      id: "rsa",
+      path: "rsa/index.html",
+      match: "/rsa",
+      en: "RSA Cryptography",
+      fa: "رمزنگاری RSA"
     }
   ];
 

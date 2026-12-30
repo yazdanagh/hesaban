@@ -35,6 +35,7 @@ Then check:
 - Hub, Farsi: [http://localhost:8000/?lang=fa](http://localhost:8000/?lang=fa)
 - Distributions: [http://localhost:8000/distributions/?lang=en](http://localhost:8000/distributions/?lang=en)
 - Exponents & Logarithms: [http://localhost:8000/exponents-logarithms/?lang=fa](http://localhost:8000/exponents-logarithms/?lang=fa)
+- RSA Cryptography: [http://localhost:8000/rsa/?lang=en](http://localhost:8000/rsa/?lang=en)
 - Mobile layout in DevTools at `390x844`
 
 You can also open the HTML files directly. Shared nav links use relative paths so `file://` works.
@@ -44,7 +45,7 @@ You can also open the HTML files directly. Shared nav links use relative paths s
 - [ ] Follow [GUIDELINES.md](GUIDELINES.md): visualization first, tight synced notes, bilingual EN/FA, and the shared navy + gold language.
 - [ ] Keep pages zero-backend, with no external CDN dependencies. Topic pages may load `shared/nav.css` and `shared/nav.js`.
 - [ ] Verify both English (`?lang=en`) and Farsi (`?lang=fa`). In Farsi RTL text, keep math formulas wrapped with `dir="ltr"` / `unicode-bidi: isolate`.
-- [ ] Verify both desktop (`> 768px`) and mobile (`<= 768px`) with no vertical or horizontal overflow. On `/distributions/`, the mobile `100dvh` layout should still fit one phone viewport under the slim shared nav.
+- [ ] Verify both desktop (`> 768px`) and mobile (`<= 768px`) with no vertical or horizontal overflow. On `/distributions/` and `/rsa/`, the mobile `100dvh` layout should still fit one phone viewport under the slim shared nav.
 - [ ] Confirm the shared nav highlights the active topic and keeps `?lang=` when switching tabs.
 - [ ] Run a JS syntax check on every HTML file's inline scripts and on `shared/*.js`:
 

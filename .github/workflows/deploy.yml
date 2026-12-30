@@ -10,6 +10,7 @@ on:
       - distributions/**
       - exponents-logarithms/**
       - rsa/**
+      - contributors/**
       - adm/**
       - "**/*.html"
       - "**/*.js"
@@ -164,7 +165,7 @@ jobs:
           rm -rf "${stage}/.git" "${stage}/.github"
           rm -f "${stage}/README.md" "${stage}/CONTRIBUTING.md" "${stage}/GUIDELINES.md"
 
-          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
+          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
             :
           else
             echo "Staged site is missing required files" >&2
@@ -227,7 +228,8 @@ jobs:
             https://hesaban.online/ \
             https://hesaban.online/distributions/ \
             https://hesaban.online/exponents-logarithms/ \
-            https://hesaban.online/rsa/
+            https://hesaban.online/rsa/ \
+            https://hesaban.online/contributors/
           do
             status="$(curl -fsS -o /dev/null -w '%{http_code}' "${url}")"
             if [ "${status}" != "200" ]; then

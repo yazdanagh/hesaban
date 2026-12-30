@@ -77,7 +77,13 @@ h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:650;
 .card h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:24px;line-height:1.2;color:var(--navy)}
 .card p{margin:0;color:#334155;font-size:15px;line-height:1.5}
 .card .go{margin-top:auto;font-weight:800;color:var(--navy2);font-size:14px}
-html[lang="fa"] body, html[lang="fa"] h1, html[lang="fa"] h2, html[lang="fa"] button, html[lang="fa"] .card{
+.site-foot{margin-top:22px;text-align:center}
+.site-foot a{
+  color:var(--navy2);font-weight:800;font-size:14px;text-decoration:none;
+}
+.site-foot a:hover{text-decoration:underline;text-underline-offset:3px}
+.site-foot a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+html[lang="fa"] body, html[lang="fa"] h1, html[lang="fa"] h2, html[lang="fa"] button, html[lang="fa"] .card, html[lang="fa"] .site-foot{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
 html[lang="fa"] h1, html[lang="fa"] h2{font-weight:800;letter-spacing:0;line-height:1.4}
@@ -131,6 +137,10 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
       <span class="go" id="rsaGo">Open the explainer →</span>
     </a>
   </section>
+
+  <footer class="site-foot">
+    <a id="contribLink" href="./contributors/index.html">Contributors</a>
+  </footer>
 </main>
 <script>
 (function(){
@@ -152,6 +162,7 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
       rsaTitle: "RSA Cryptography",
       rsaDesc: "Seven animated scenes with Alice, Bob, and Eve: an open padlock, a modular clock, and one running example from primes to signatures.",
       rsaGo: "Open the explainer →",
+      contribLink: "Contributors",
       langTitle: "Switch language / تغییر زبان",
       topics: "Topics"
     },
@@ -171,6 +182,7 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
       rsaTitle: "رمزنگاری RSA",
       rsaDesc: "هفت صحنهٔ متحرک با رودابه، زال و دیو: یک قفل باز، یک ساعت پیمانه‌ای، و یک مثال جاری از عددهای اول تا امضا.",
       rsaGo: "← باز کردن آموزش",
+      contribLink: "مشارکت‌کنندگان",
       langTitle: "تغییر زبان / Switch language",
       topics: "موضوع‌ها"
     }
@@ -208,11 +220,13 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
     document.getElementById("rsaTitle").textContent = u.rsaTitle;
     document.getElementById("rsaDesc").textContent = u.rsaDesc;
     document.getElementById("rsaGo").textContent = u.rsaGo;
+    document.getElementById("contribLink").textContent = u.contribLink;
     document.getElementById("langBtn").title = u.langTitle;
     document.querySelector(".grid").setAttribute("aria-label", u.topics);
     document.getElementById("cardDist").href = withLang("./distributions/index.html");
     document.getElementById("cardExp").href = withLang("./exponents-logarithms/index.html");
     document.getElementById("cardRsa").href = withLang("./rsa/index.html");
+    document.getElementById("contribLink").href = withLang("./contributors/index.html");
     document.querySelectorAll("#langBtn .lo").forEach(function(el){
       el.classList.toggle("on", el.dataset.lang === lang);
     });

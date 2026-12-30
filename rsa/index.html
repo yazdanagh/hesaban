@@ -372,6 +372,7 @@ html[lang="fa"] .mode-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sa
   .transport{flex:1 1 100%}
   body.slides-mode footer.bar .time{display:block;font-size:12px}
   body.slides-mode .transport{flex:1 1 auto}
+  #prevLesson{display:none !important}
 }
 </style>
 </head>
@@ -424,6 +425,7 @@ html[lang="fa"] .mode-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sa
     </div>
     <div class="time" id="timeLabel">0:00 / 0:14</div>
     <div class="hint">Space play/pause · ← → scenes · M mute</div>
+    <a id="prevLesson" href="../number-theory/periodic-powers/index.html" style="color:#1d4e89;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap">← Previous lesson</a>
   </footer>
 </div>
 <script>
@@ -1785,6 +1787,11 @@ function applyChrome(){
   langBtn.querySelectorAll(".lo").forEach(el=> el.classList.toggle("on", el.dataset.lang === lang));
   langBtn.setAttribute("aria-pressed", lang === "fa" ? "true" : "false");
   updatePlayBtn();
+  const prevLesson = document.getElementById("prevLesson");
+  if(prevLesson){
+    prevLesson.textContent = lang==="fa" ? "→ درس قبل" : "← Previous lesson";
+    prevLesson.href = "../number-theory/periodic-powers/index.html?lang=" + encodeURIComponent(lang);
+  }
   if(window.HesabanNav) window.HesabanNav.refresh(lang);
   try{ window.dispatchEvent(new CustomEvent("hesaban:lang", {detail:{lang:lang}})); }catch(e){}
 }

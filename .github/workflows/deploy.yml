@@ -10,6 +10,7 @@ on:
       - distributions/**
       - exponents-logarithms/**
       - rsa/**
+      - number-theory/**
       - contributors/**
       - adm/**
       - "**/*.html"
@@ -63,7 +64,8 @@ jobs:
           shared_js = sorted((root / "shared").rglob("*.js")) if (root / "shared").exists() else []
           if not shared_js:
               sys.exit("No JavaScript files found under shared/")
-          for js_path in shared_js:
+          extra_js = sorted((root / "number-theory").rglob("*.js")) if (root / "number-theory").exists() else []
+          for js_path in shared_js + extra_js:
               result = subprocess.run(["node", "--check", str(js_path)], capture_output=True, text=True)
               if result.returncode != 0:
                   errors.append(f"{js_path}: {result.stderr.strip()}")
@@ -71,7 +73,7 @@ jobs:
           if errors:
               print("\n".join(errors), file=sys.stderr)
               sys.exit(1)
-          print(f"JS syntax OK ({len(html_files)} HTML files, {len(shared_js)} shared scripts)")
+          print(f"JS syntax OK ({len(html_files)} HTML files, {len(shared_js) + len(extra_js)} scripts)")
           PY
 
   deploy:
@@ -165,7 +167,7 @@ jobs:
           rm -rf "${stage}/.git" "${stage}/.github"
           rm -f "${stage}/README.md" "${stage}/CONTRIBUTING.md" "${stage}/GUIDELINES.md"
 
-          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
+          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/number-theory/index.html" ] && [ -f "${stage}/number-theory/divisibility/index.html" ] && [ -f "${stage}/number-theory/congruences/index.html" ] && [ -f "${stage}/number-theory/periodic-powers/index.html" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
             :
           else
             echo "Staged site is missing required files" >&2
@@ -229,6 +231,10 @@ jobs:
             https://hesaban.online/distributions/ \
             https://hesaban.online/exponents-logarithms/ \
             https://hesaban.online/rsa/ \
+            https://hesaban.online/number-theory/ \
+            https://hesaban.online/number-theory/divisibility/ \
+            https://hesaban.online/number-theory/congruences/ \
+            https://hesaban.online/number-theory/periodic-powers/ \
             https://hesaban.online/contributors/
           do
             status="$(curl -fsS -o /dev/null -w '%{http_code}' "${url}")"

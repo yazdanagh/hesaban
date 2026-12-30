@@ -139,11 +139,11 @@ canvas{display:block;width:100%;height:100%}
 .side-actions{display:flex;gap:8px;flex-wrap:wrap}
 
 footer.bar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);
 }
 .transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--muted);font-size:13px;min-width:150px}
+.time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--muted);font-size:13px;min-width:128px}
 .hint{color:var(--muted);font-size:12.5px;font-weight:700}
 .toggle{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;cursor:pointer;user-select:none}
 .toggle input{accent-color:#1d4e89;width:16px;height:16px}
@@ -358,19 +358,25 @@ html[lang="fa"] .clock-tip p{line-height:1.8}
   .toggle-row{min-height:40px}
   .toggle-row input{width:22px;height:22px}
 }
-.mode-toggle{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#efe7d8;flex:0 0 auto}
-.mode-toggle button{
+.mode-toggle, .speed-toggle{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#efe7d8;flex:0 0 auto}
+.mode-toggle button, .speed-toggle button{
   border:0;background:transparent;color:#4a5568;font-weight:800;font-size:12.5px;border-radius:999px;
-  padding:6px 10px;min-height:32px;cursor:pointer;
+  padding:6px 10px;min-height:32px;cursor:pointer;white-space:nowrap;
 }
-.mode-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
-body.slides-mode #playBtn, body.slides-mode #replayBtn, body.slides-mode .toggle, body.slides-mode .hint{display:none !important}
+.mode-toggle button[aria-pressed="true"], .speed-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+body.slides-mode #playBtn, body.slides-mode #replayBtn, body.slides-mode .toggle, body.slides-mode .hint, body.slides-mode .speed-toggle{display:none !important}
 body.slides-mode .time{display:block;min-width:0;text-align:center;flex:1 1 auto}
-html[lang="fa"] .mode-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+html[lang="fa"] .mode-toggle, html[lang="fa"] .speed-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+@media (min-width:769px){
+  footer.bar{flex-wrap:nowrap}
+}
+@media (min-width:769px) and (max-width:1279px){
+  footer.bar .hint{display:none}
+}
 @media (max-width:768px){
-  .mode-toggle button{min-height:36px;padding:5px 8px;font-size:12px}
-  footer.bar{flex-wrap:wrap;justify-content:center;row-gap:4px}
-  .mode-toggle{order:-1}
+  .mode-toggle button, .speed-toggle button{min-height:36px;padding:5px 7px;font-size:11.5px}
+  footer.bar{flex-wrap:wrap;justify-content:center;row-gap:4px;column-gap:6px}
+  .mode-toggle, .speed-toggle{order:-1}
   .transport{flex:1 1 100%}
   body.slides-mode footer.bar .time{display:block;font-size:12px}
   body.slides-mode .transport{flex:1 1 auto}
@@ -423,6 +429,11 @@ html[lang="fa"] .mode-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sa
       <button class="btn" id="replayBtn" title="Replay this scene">Replay</button>
       <button class="btn" id="nextBtn" title="Next scene (Right arrow)">Next</button>
       <label class="toggle"><input type="checkbox" id="autoAdv" checked> Auto-advance</label>
+    </div>
+    <div class="speed-toggle" id="speedToggle" role="group" aria-label="Animation speed">
+      <button type="button" data-speed="slow" aria-pressed="false">Slow</button>
+      <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
+      <button type="button" data-speed="fast" aria-pressed="false">Fast</button>
     </div>
     <div class="time" id="timeLabel">0:00 / 0:14</div>
     <div class="hint">Space play/pause · ← → scenes · M mute</div>
@@ -552,6 +563,7 @@ const UI = {
     hint:"Space play/pause · ← → scenes · M mute",
     hintSlides:"← → slides · M mute",
     animate:"Animate", slides:"Slides", modeLabel:"View mode",
+    speedLabel:"Animation speed", speedSlow:"Slow", speedNormal:"Normal", speedFast:"Fast",
     slideOf:(i,n)=>"Slide " + i + " / " + n,
     prevSlide:"Previous slide (Left arrow)", nextSlide:"Next slide (Right arrow)",
     sim:"Replay this scene", langTitle:"Switch language / تغییر زبان",
@@ -574,6 +586,7 @@ const UI = {
     hint:"فاصله: پخش/توقف · ← → صحنه‌ها · M صدا",
     hintSlides:"← → اسلایدها · M صدا",
     animate:"انیمیشن", slides:"اسلاید", modeLabel:"حالت نمایش",
+    speedLabel:"سرعت پویانمایی", speedSlow:"آهسته", speedNormal:"عادی", speedFast:"سریع",
     slideOf:(i,n)=>"اسلاید " + faNum(i) + " از " + faNum(n),
     prevSlide:"اسلاید قبلی (فلش چپ)", nextSlide:"اسلاید بعدی (فلش راست)",
     sim:"پخش دوبارهٔ این صحنه", langTitle:"تغییر زبان / Switch language",
@@ -1169,8 +1182,6 @@ function drawIdea(c, t){
   }
 
   if(t < 6.08){
-    card(c, 392, 256, 416, 228, 16, "#fffdf8", "#e4dccb");
-    text(c, T("Bob picks, multiplies, stashes", "زال برمی‌گزیند، ضرب و پنهان می‌کند"), 600, 282, {align:"center", size:14, weight:"800", color:"#1d4e89"});
     const pPark = t < 1.15 ? [470, 328] : [500, 328];
     const qPark = t < 1.15 ? [730, 328] : [700, 328];
     if(t >= 1.15 && t < 1.5){
@@ -1207,11 +1218,6 @@ function drawIdea(c, t){
         }
       });
     }
-  } else if(t < 6.55){
-    card(c, 392, 256, 416, 228, 16, "#fffdf8", "#e4dccb");
-    text(c, T("Secrets locked. Public key ready.", "رازها قفل شد. کلید عمومی آماده است."), 600, 330, {align:"center", size:15, weight:"800", color:"#1d4e89"});
-    ideaToken(c, 540, 390, eLab, "pub");
-    ideaToken(c, 660, 390, nLab, "pub");
   }
 
   if(t >= 6.55 && t < 9.15){
@@ -1249,15 +1255,10 @@ function drawIdea(c, t){
   }
 
   if(t >= 16.55 && t < 18.8){
-    card(c, 392, 256, 416, 228, 16, "#fffdf8", "#e4dccb");
-    text(c, T("Ciphertext on the wire", "رمز روی خط"), 600, 286, {align:"center", size:15, weight:"800", color:IDEA_PUB});
     ideaToken(c, 600, 340, cLab, "pub", {size:16});
-    text(c, T("Eve copied C, Bob received C", "دیو C را کپی کرد، زال C را گرفت"), 600, 390, {align:"center", size:13, weight:"700", color:"#5d6b7a"});
   }
 
   if(t >= 18.8){
-    card(c, 392, 256, 416, 228, 16, "#fffdf8", "#e4dccb");
-    text(c, T("Bob decrypts with d", "زال با d رمزگشایی می‌کند"), 600, 286, {align:"center", size:15, weight:"800", color:"#1d4e89"});
     ideaToken(c, 520, 332, cLab, "pub", {size:15});
     if(t >= 19.15){
       const pull = t < 19.7 ? easeInOut((t-19.15)/0.55) : 1;
@@ -1782,9 +1783,42 @@ function updateBeats(){
   }
 }
 const MODE_KEY = "hesabanViewMode";
+const SPEED_KEY = "hesabanAnimSpeed";
+const SPEED_MUL = {slow:0.55, normal:1, fast:1.8};
 let viewMode = "animate";
+let animSpeed = "normal";
 let loopOn = false;
 let rafId = 0;
+function speedMul(){ return SPEED_MUL[animSpeed] || 1; }
+function persistSpeed(){
+  try{ localStorage.setItem(SPEED_KEY, animSpeed); }catch(e){}
+}
+function initialSpeed(){
+  try{
+    const s = localStorage.getItem(SPEED_KEY);
+    if(s === "slow" || s === "normal" || s === "fast") return s;
+    if(s === "0.55") return "slow";
+    if(s === "1" || s === "1.0" || s === "1x") return "normal";
+    if(s === "1.8") return "fast";
+  }catch(e){}
+  return "normal";
+}
+function applySpeedChrome(){
+  const u = U();
+  const toggle = document.getElementById("speedToggle");
+  if(!toggle) return;
+  toggle.setAttribute("aria-label", u.speedLabel);
+  toggle.querySelectorAll("button").forEach(btn=>{
+    const speed = btn.dataset.speed;
+    btn.textContent = speed === "slow" ? u.speedSlow : speed === "fast" ? u.speedFast : u.speedNormal;
+    btn.setAttribute("aria-pressed", speed === animSpeed ? "true" : "false");
+  });
+}
+function setAnimSpeed(next, persist){
+  animSpeed = next === "slow" || next === "fast" ? next : "normal";
+  if(persist) persistSpeed();
+  applySpeedChrome();
+}
 function isSlides(){ return viewMode === "slides"; }
 function currentBeatIndex(){
   const s = scenes[sceneIndex];
@@ -1938,7 +1972,7 @@ function tick(ts){
   dt = clamp(dt, 0, 0.05);
   if(playing){
     prevTime = sceneTime;
-    sceneTime += dt;
+    sceneTime += dt * speedMul();
     const dur = scenes[sceneIndex].dur;
     if(sceneTime >= dur){
       fireSounds(prevTime, dur);
@@ -1966,6 +2000,9 @@ document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock();
 document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(1); else goScene(sceneIndex+1, false); });
 document.getElementById("modeToggle").querySelectorAll("button").forEach(btn=>{
   btn.addEventListener("click", ()=>{ setViewMode(btn.dataset.mode, true); });
+});
+document.getElementById("speedToggle").querySelectorAll("button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{ Snd.unlock(); setAnimSpeed(btn.dataset.speed, true); });
 });
 document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
 soundBtn.addEventListener("click", ()=>{
@@ -2002,6 +2039,7 @@ function applyChrome(){
   document.querySelector(".toggle span, .toggle").lastChild.textContent = " " + u.auto;
   document.querySelector(".hint").textContent = isSlides() ? u.hintSlides : u.hint;
   applyModeChrome();
+  applySpeedChrome();
   soundBtn.title = u.soundTitle;
   soundLabel.textContent = muted ? u.soundOff : u.soundOn;
   langBtn.title = u.langTitle;
@@ -2044,6 +2082,8 @@ if(q.has("t")) sceneTime = Math.max(0, Number(q.get("t"))||0);
 if(q.get("play")==="1") playing = true;
 viewMode = initialMode();
 if(q.get("mode")==="slides" || q.get("mode")==="animate") persistMode();
+animSpeed = initialSpeed();
+applySpeedChrome();
 
 const mMQ = window.matchMedia("(max-width: 768px)");
 const isMobile = ()=> mMQ.matches;

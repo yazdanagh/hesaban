@@ -73,7 +73,13 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:650;font-size:clamp(22px,2.4
 .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28)}
 .btn.ghost[aria-pressed="false"]{opacity:.85}
 .btn.solid{background:var(--navy);color:#fff}
-.btn.play{background:#f0b429;color:#3a2a05;min-width:108px;justify-content:center}
+.btn.play{background:#f0b429;color:#3a2a05;min-width:118px;justify-content:center;gap:6px}
+.btn.play .play-icon{width:14px;height:14px;flex:0 0 auto;display:block}
+.btn.play .play-icon path, .btn.play .play-icon rect{fill:currentColor}
+.btn.play .pause-bars{display:none}
+.btn.play.is-playing .play-tri{display:none}
+.btn.play.is-playing .pause-bars{display:inline}
+.btn.play .play-label{line-height:1;white-space:nowrap}
 .btn.small{padding:7px 12px;font-size:13px}
 .icon{width:16px;height:16px;display:inline-block}
 
@@ -304,7 +310,8 @@ html[dir="rtl"] header.top::after{right:auto;left:-40px}
   footer.bar .hint, footer.bar .time{display:none}
   .transport{flex:1 1 auto;flex-wrap:nowrap;gap:5px;min-width:0;justify-content:space-between}
   .transport .btn{min-height:44px;padding:6px 8px;font-size:13px;flex:1 1 0;justify-content:center;min-width:0;white-space:nowrap}
-  .transport .btn.play{min-width:0;flex:1.15 1 0}
+  .transport .btn.play{min-width:0;flex:1.2 1 0;gap:5px;padding-inline:6px}
+  .transport .btn.play .play-icon{width:13px;height:13px}
   .transport .toggle{flex:0 1 auto;gap:5px;font-size:12px;min-height:44px;white-space:nowrap}
   .transport .toggle input{width:22px;height:22px;margin:0}
 }
@@ -425,7 +432,16 @@ html[lang="fa"] .mode-toggle, html[lang="fa"] .speed-toggle{font-family:"Vazirma
     </div>
     <div class="transport">
       <button class="btn" id="prevBtn" title="Previous scene (Left arrow)">Previous</button>
-      <button class="btn play" id="playBtn" title="Play or pause (Space)">Play</button>
+      <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-pressed="false">
+        <svg class="play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path class="play-tri" d="M4.6 2.7c0-.7.8-1.1 1.4-.7l7.2 4.6c.6.4.6 1.3 0 1.7L6 13.9c-.6.4-1.4 0-1.4-.7V2.7z"/>
+          <g class="pause-bars">
+            <rect x="3.6" y="2.8" width="3.1" height="10.4" rx="0.7"/>
+            <rect x="9.3" y="2.8" width="3.1" height="10.4" rx="0.7"/>
+          </g>
+        </svg>
+        <span class="play-label">Play</span>
+      </button>
       <button class="btn" id="replayBtn" title="Replay this scene">Replay</button>
       <button class="btn" id="nextBtn" title="Next scene (Right arrow)">Next</button>
       <label class="toggle"><input type="checkbox" id="autoAdv" checked> Auto-advance</label>
@@ -990,6 +1006,18 @@ function ideaMeasure(c, label, size){
   c.restore();
   return w;
 }
+function ideaMarkActive(c, x, y, w, h, r, accent, t){
+  const pulse = isSlides() ? 0.9 : (0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 5.4)));
+  c.save();
+  c.shadowColor = accent;
+  c.shadowBlur = 8 + 16 * pulse;
+  c.strokeStyle = accent;
+  c.globalAlpha = 0.5 + 0.45 * pulse;
+  c.lineWidth = 3.4;
+  rr(c, x - 2, y - 2, w + 4, h + 4, r + 2);
+  c.stroke();
+  c.restore();
+}
 function ideaToken(c, x, y, label, kind, opt){
   opt = opt || {};
   const size = opt.size || 14;
@@ -1068,6 +1096,15 @@ function ideaFly(t, t0, t1, x0, y0, x1, y1){
   const u = easeInOut((t - t0) / Math.max(0.001, t1 - t0));
   return [lerp(x0, x1, u), lerp(y0, y1, u), u];
 }
+function ideaFlyVia(t, t0, t1, points){
+  const u = clamp((t - t0) / Math.max(0.001, t1 - t0), 0, 1);
+  const segs = Math.max(1, points.length - 1);
+  const scaled = u * segs;
+  const i = Math.min(segs - 1, Math.floor(scaled));
+  const local = easeInOut(scaled - i);
+  const a = points[i], b = points[i + 1];
+  return [lerp(a[0], b[0], local), lerp(a[1], b[1], local), u];
+}
 function drawIdea(c, t){
   const K = derive();
   const A = ideaMath(K);
@@ -1088,6 +1125,22 @@ function drawIdea(c, t){
   const cAtBob = t >= 16.55;
   const eveHasPub = t >= 8.55;
   const eveHasC = t >= 16.15;
+  const ideaBeat = currentBeatIndex();
+  const alicePubHot = pubSent && ideaBeat === 1;
+  const aliceEncHot = ideaBeat === 2;
+  const bobHot = ideaBeat === 0 || ideaBeat === 4;
+  const vaultHot = (ideaBeat === 0 && t >= 5.15) || (t >= 19.15 && t < 20.2);
+  const eveHot = ideaBeat === 1 || ideaBeat === 3;
+  const pubBox = {x:840, y:448, w:328, h:84};
+  const vaultBox = {x:840, y:542, w:328, h:150};
+  const alicePubBox = {x:32, y:448, w:328, h:84};
+  const aliceMsgBox = {x:32, y:542, w:328, h:150};
+  const vaultSlots = [
+    [888, 616, pLab, t>=5.36],
+    [972, 616, qLab, t>=5.54],
+    [1056, 616, phiLab, t>=5.72],
+    [1004, 658, dLab, t>=5.96]
+  ];
 
   c.fillStyle = "#eaf3fb";
   c.fillRect(0, 0, W, H);
@@ -1104,49 +1157,67 @@ function drawIdea(c, t){
   ideaWire(c);
 
   card(c, 16, 256, 360, 448, 20, "#fffdf8", "#e4dccb");
-  text(c, T("Alice encrypts", "رودابه رمز می‌کند"), 36, 286, {size:17, weight:"800", color:"#1d4e89"});
-  if(!pubSent){
-    text(c, T("Waiting for the public key", "منتظر کلید عمومی"), 36, 322, {size:14, weight:"700", color:"#5d6b7a"});
-  } else {
-    text(c, T("Received public key", "کلید عمومی رسید"), 36, 318, {size:14, weight:"800", color:IDEA_PUB});
-    ideaToken(c, 86, 352, eLab, "pub", {size:14});
-    ideaToken(c, 186, 352, nLab, "pub", {size:14});
+  text(c, T("Alice", "رودابه"), 36, 286, {size:17, weight:"800", color:"#1d4e89"});
+  text(c, pubSent ? T("Public key received", "کلید عمومی رسید") : T("Waiting for the public key", "منتظر کلید عمومی"), 36, 322, {size:14, weight:"700", color: pubSent ? IDEA_PUB : "#5d6b7a"});
+  if(t >= 13.15){
+    text(c, T("Ciphertext sent", "رمز فرستاده شد"), 36, 352, {size:14, weight:"700", color:IDEA_PUB});
   }
+
+  card(c, alicePubBox.x, alicePubBox.y, alicePubBox.w, alicePubBox.h, 14, IDEA_PUB_SOFT, IDEA_PUB);
+  if(alicePubHot) ideaMarkActive(c, alicePubBox.x, alicePubBox.y, alicePubBox.w, alicePubBox.h, 14, IDEA_PUB, t);
+  text(c, T("Bob's Public Key", "کلید عمومی زال"), 48, 468, {size:13, weight:"800", color:IDEA_PUB});
+  if(pubSent){
+    ideaToken(c, 102, 506, eLab, "pub", {size:13, h:24});
+    ideaToken(c, 202, 506, nLab, "pub", {size:13, h:24});
+  } else {
+    text(c, T("waiting", "منتظر"), 196, 508, {align:"center", size:13, weight:"700", color:"#94a3b8"});
+  }
+
+  card(c, aliceMsgBox.x, aliceMsgBox.y, aliceMsgBox.w, aliceMsgBox.h, 14, "#fffbeb", "#d6b25e");
+  if(aliceEncHot) ideaMarkActive(c, aliceMsgBox.x, aliceMsgBox.y, aliceMsgBox.w, aliceMsgBox.h, 14, "#b45309", t);
+  text(c, T("Message & Encryption", "پیام و رمزنگاری"), 48, 564, {size:13, weight:"800", color:"#92400e"});
   if(t >= 10.4){
-    ideaLine(c, mLab, 36, 396, t, 10.55, {size:18, weight:"800", color:"#123056"});
-    ideaLine(c, T("Apply public key", "اعمال کلید عمومی"), 36, 424, t, 11.1, {size:14, weight:"700", color:"#5d6b7a"});
+    ideaLine(c, mLab, 48, 592, t, 10.55, {size:16, weight:"800", color:"#123056"});
     const raw = smallPow(K.M, K.e);
     const encLine = raw == null
       ? ("C = "+N(K.M)+"^"+N(K.e)+" mod "+N(K.n)+" = "+N(K.C))
       : ("C = "+N(K.M)+"^"+N(K.e)+" mod "+N(K.n)+" = "+N(raw)+" mod "+N(K.n)+" = "+N(K.C));
-    ideaLine(c, encLine, 36, 454, t, 11.65, {size:14, weight:"800", color:IDEA_PUB});
+    ideaLine(c, encLine, 48, 620, t, 11.65, {size:12, weight:"800", color:IDEA_PUB});
     if(t >= 12.4){
       c.save(); c.globalAlpha = fadeAt(t, 12.4);
-      ideaToken(c, 86, 492, cLab, "pub", {size:15});
+      ideaToken(c, 102, 658, cLab, "pub", {size:14});
       c.restore();
     }
-    ideaLine(c, T("Send this ciphertext", "این رمز را بفرست"), 36, 530, t, 13.15, {size:14, weight:"700", color:IDEA_PUB});
+  } else {
+    text(c, T("waiting", "منتظر"), 196, 620, {align:"center", size:13, weight:"700", color:"#94a3b8"});
   }
 
-  card(c, 824, 256, 360, 448, 20, "#fffdf8", "#e4dccb");
-  text(c, T("Bob generates the keys", "زال کلیدها را می‌سازد"), 844, 286, {size:17, weight:"800", color:"#1d4e89"});
-  ideaLine(c, pLab+",   "+qLab, 844, 316, t, 0.35, {size:16, weight:"800", color:IDEA_PRIV});
-  ideaLine(c, "n = "+N(K.p)+" × "+N(K.q)+" = "+N(K.n), 844, 342, t, 1.4, {size:16, weight:"800", color:IDEA_PUB});
-  ideaLine(c, "φ(n) = "+N(K.p-1)+" × "+N(K.q-1)+" = "+N(K.phi), 844, 368, t, 2.2, {size:16, weight:"800", color:IDEA_PRIV});
-  ideaLine(c, eLab, 844, 394, t, 3.1, {size:16, weight:"800", color:IDEA_PUB});
-  ideaLine(c, N(K.e)+" × "+N(K.d)+" = "+N(K.e*K.d)+" ≡ 1 (mod "+N(K.phi)+")", 844, 420, t, 4.05, {size:14, weight:"800", color:IDEA_PRIV});
-  ideaLine(c, dLab, 844, 446, t, 4.55, {size:16, weight:"800", color:IDEA_PRIV});
+  card(c, 824, 256, 360, 448, 20, "#fffdf8", bobHot ? "#1d4e89" : "#e4dccb");
+  if(bobHot) ideaMarkActive(c, 824, 256, 360, 448, 20, "#1d4e89", t);
+  const bobDecrypts = t >= 18.8;
+  text(c, bobDecrypts ? T("Bob decrypts with d", "زال با d رمزگشایی می‌کند") : T("Bob generates the keys", "زال کلیدها را می‌سازد"), 844, 286, {size:17, weight:"800", color:"#1d4e89"});
+  if(!bobDecrypts && t >= 6.08){
+    ideaLine(c, pLab+",   "+qLab, 844, 312, t, 0.35, {size:15, weight:"800", color:IDEA_PRIV});
+    ideaLine(c, "n = "+N(K.p)+" × "+N(K.q)+" = "+N(K.n), 844, 334, t, 1.4, {size:15, weight:"800", color:IDEA_PUB});
+    ideaLine(c, "φ(n) = "+N(K.p-1)+" × "+N(K.q-1)+" = "+N(K.phi), 844, 356, t, 2.2, {size:15, weight:"800", color:IDEA_PRIV});
+    ideaLine(c, eLab, 844, 378, t, 3.1, {size:15, weight:"800", color:IDEA_PUB});
+    ideaLine(c, N(K.e)+" × "+N(K.d)+" = "+N(K.e*K.d)+" ≡ 1 (mod "+N(K.phi)+")", 844, 400, t, 4.05, {size:13, weight:"800", color:IDEA_PRIV});
+    ideaLine(c, dLab, 844, 422, t, 4.55, {size:15, weight:"800", color:IDEA_PRIV});
+  }
 
-  card(c, 840, 462, 328, 132, 14, IDEA_PRIV_SOFT, IDEA_PRIV);
-  drawLock(c, 862, 486, 0.42, false, IDEA_PRIV);
-  text(c, T("Private Vault", "گاوصندوق محرمانه"), 884, 490, {size:13, weight:"800", color:IDEA_PRIV});
-  const vaultReady = [
-    [888, 532, pLab, t>=5.48],
-    [972, 532, qLab, t>=5.58],
-    [1056, 532, phiLab, t>=5.68],
-    [1004, 572, dLab, t>=5.82]
-  ];
-  vaultReady.forEach(s=>{
+  card(c, pubBox.x, pubBox.y, pubBox.w, pubBox.h, 14, IDEA_PUB_SOFT, IDEA_PUB);
+  text(c, cAtBob ? T("Public key and ciphertext", "کلید عمومی و رمز") : T("Public key, ready to send", "کلید عمومی، آمادهٔ ارسال"), 856, 468, {size:13, weight:"800", color:IDEA_PUB});
+  if(t >= 5.15){
+    ideaToken(c, cAtBob ? 900 : 910, 506, eLab, "pub", {size:12, h:24});
+    ideaToken(c, cAtBob ? 990 : 1010, 506, nLab, "pub", {size:12, h:24});
+  }
+  if(cAtBob) ideaToken(c, 1088, 506, cLab, "pub", {size:12, h:24});
+
+  card(c, vaultBox.x, vaultBox.y, vaultBox.w, vaultBox.h, 14, IDEA_PRIV_SOFT, vaultHot ? IDEA_PRIV : IDEA_PRIV);
+  if(vaultHot) ideaMarkActive(c, vaultBox.x, vaultBox.y, vaultBox.w, vaultBox.h, 14, IDEA_PRIV, t);
+  drawLock(c, 862, 566, 0.42, false, IDEA_PRIV);
+  text(c, T("Private Vault", "گاوصندوق محرمانه"), 884, 570, {size:13, weight:"800", color:IDEA_PRIV});
+  vaultSlots.forEach(s=>{
     if(s[3]) ideaToken(c, s[0], s[1], s[2], "priv", {size:12, h:24, minW:52});
     else {
       c.save(); c.globalAlpha = 0.35;
@@ -1155,14 +1226,8 @@ function drawIdea(c, t){
     }
   });
 
-  card(c, 840, 604, 328, 84, 14, IDEA_PUB_SOFT, IDEA_PUB);
-  text(c, T("Public key, ready to send", "کلید عمومی، آمادهٔ ارسال"), 856, 626, {size:13, weight:"800", color:IDEA_PUB});
-  if(t >= 5.15){
-    ideaToken(c, 910, 658, eLab, "pub", {size:13, h:26});
-    ideaToken(c, 1010, 658, nLab, "pub", {size:13, h:26});
-  }
-
   card(c, 392, 500, 416, 204, 16, "#fff", "#6b3fa8");
+  if(eveHot) ideaMarkActive(c, 392, 500, 416, 204, 16, "#6b3fa8", t);
   text(c, T("Intercepted", "شنودشده"), 600, 528, {align:"center", size:16, weight:"800", color:"#6b3fa8"});
   if(eveHasPub){
     ideaToken(c, 468, 564, eLab, "pub", {size:13});
@@ -1182,47 +1247,52 @@ function drawIdea(c, t){
   }
 
   if(t < 6.08){
-    const pPark = t < 1.15 ? [470, 328] : [500, 328];
-    const qPark = t < 1.15 ? [730, 328] : [700, 328];
+    const pPark = t < 1.15 ? [930, 328] : [948, 328];
+    const qPark = t < 1.15 ? [1080, 328] : [1062, 328];
     if(t >= 1.15 && t < 1.5){
-      const pMove = ideaFly(t, 1.15, 1.5, 470, 328, 500, 328);
-      const qMove = ideaFly(t, 1.15, 1.5, 730, 328, 700, 328);
+      const pMove = ideaFly(t, 1.15, 1.5, 930, 328, 948, 328);
+      const qMove = ideaFly(t, 1.15, 1.5, 1080, 328, 1062, 328);
       pPark[0] = pMove[0]; qPark[0] = qMove[0];
     }
-    if(t >= 0.35 && t < 5.18) ideaToken(c, pPark[0], pPark[1], pLab, "priv");
-    if(t >= 0.7 && t < 5.28) ideaToken(c, qPark[0], qPark[1], qLab, "priv");
-    if(t >= 1.2 && t < 1.7) mathText(c, "×", 600, 334, {align:"center", size:22, weight:"800", color:IDEA_PRIV});
-    if(t >= 1.5 && t < 4.85) ideaToken(c, 600, 372, nLab, "pub");
-    if(t >= 2.25 && t < 5.28) ideaToken(c, 500, 416, phiLab, "priv", {size:13});
-    if(t >= 3.15 && t < 4.95) ideaToken(c, 700, 372, eLab, "pub");
-    if(t >= 4.15 && t < 5.42) ideaToken(c, 700, 416, dLab, "priv");
+    if(t >= 0.35 && t < 5.18) ideaToken(c, pPark[0], pPark[1], pLab, "priv", {size:13});
+    if(t >= 0.7 && t < 5.36) ideaToken(c, qPark[0], qPark[1], qLab, "priv", {size:13});
+    if(t >= 1.2 && t < 1.7) mathText(c, "×", 1004, 334, {align:"center", size:20, weight:"800", color:IDEA_PRIV});
+    if(t >= 1.5 && t < 4.85) ideaToken(c, 1004, 364, nLab, "pub", {size:13});
+    if(t >= 2.25 && t < 5.54) ideaToken(c, 930, 400, phiLab, "priv", {size:12});
+    if(t >= 3.15 && t < 4.95) ideaToken(c, 1080, 364, eLab, "pub", {size:13});
+    if(t >= 4.15 && t < 5.72) ideaToken(c, 1080, 400, dLab, "priv", {size:13});
     if(t >= 4.85 && t < 5.2){
       if(t < 5.15){
-        const ePos = ideaFly(t, 4.95, 5.15, 700, 372, 910, 658);
+        const ePos = ideaFly(t, 4.95, 5.15, 1080, 364, 910, 506);
         if(t >= 4.95) ideaToken(c, ePos[0], ePos[1], eLab, "pub", {size:13});
       }
-      const nPos = ideaFly(t, 4.85, 5.12, 600, 372, 1010, 658);
+      const nPos = ideaFly(t, 4.85, 5.12, 1004, 364, 1010, 506);
       ideaToken(c, nPos[0], nPos[1], nLab, "pub", {size:13});
     }
     if(t >= 5.15){
       const secrets = [
-        [pLab, 500, 328, 888, 532, 5.18, 5.48],
-        [qLab, 700, 328, 972, 532, 5.28, 5.58],
-        [phiLab, 500, 416, 1056, 532, 5.38, 5.68],
-        [dLab, 700, 416, 1004, 572, 5.48, 5.82]
+        [pLab, 948, 328, 888, 616, 5.18, 5.36],
+        [qLab, 1062, 328, 972, 616, 5.36, 5.54],
+        [phiLab, 930, 400, 1056, 616, 5.54, 5.72],
+        [dLab, 1080, 400, 1004, 658, 5.72, 5.96]
       ];
       secrets.forEach(s=>{
         if(t >= s[5] && t < s[6]){
-          const pos = ideaFly(t, s[5], s[6], s[1], s[2], s[3], s[4]);
-          ideaToken(c, pos[0], pos[1], s[0], "priv", {size:13});
+          const pos = ideaFlyVia(t, s[5], s[6], [
+            [s[1], s[2]],
+            [1136, s[2]],
+            [1136, s[4]],
+            [s[3], s[4]]
+          ]);
+          ideaToken(c, pos[0], pos[1], s[0], "priv", {size:12});
         }
       });
     }
   }
 
   if(t >= 6.55 && t < 9.15){
-    const ePos = ideaFly(t, 6.55, 8.95, 770, 328, 420, 328);
-    const nPos = ideaFly(t, 6.7, 9.1, 770, 372, 420, 372);
+    const ePos = ideaFly(t, 6.55, 8.95, 800, 332, 400, 332);
+    const nPos = ideaFly(t, 6.7, 9.1, 800, 376, 400, 376);
     ideaToken(c, ePos[0], ePos[1], eLab, "pub");
     ideaToken(c, nPos[0], nPos[1], nLab, "pub");
     const eNear = ePos[0] > 520 && ePos[0] < 700;
@@ -1240,41 +1310,35 @@ function drawIdea(c, t){
     }
   }
 
-  if(t >= 13.25 && t < 14.82){
-    const pos = ideaFly(t, 13.25, 14.75, 420, 360, 600, 340);
+  if(t >= 13.25 && t < 16.55){
+    const pos = t < 14.82
+      ? ideaFly(t, 13.25, 14.75, 390, 360, 600, 340)
+      : ideaFly(t, 14.82, 16.5, 600, 340, 800, 340);
     ideaToken(c, pos[0], pos[1], cLab, "pub");
-  }
-  if(t >= 14.82 && t < 16.55){
-    const pos = ideaFly(t, 14.82, 16.5, 600, 340, 720, 340);
-    ideaToken(c, pos[0], pos[1], cLab, "pub");
-    if(pos[0] > 520 && pos[0] < 700) ideaReach(c, 600, 248, pos[0] + 28, pos[1] - 18, 1);
+    if(t >= 14.82 && pos[0] > 520 && pos[0] < 700) ideaReach(c, 600, 248, pos[0] + 28, pos[1] - 18, 1);
     if(t >= 15.15 && t < 16.15){
       const copy = ideaFly(t, 15.15, 16.1, 600, 320, 668, 564);
       ideaToken(c, copy[0], copy[1], cLab, "pub", {size:13});
     }
   }
 
-  if(t >= 16.55 && t < 18.8){
-    ideaToken(c, 600, 340, cLab, "pub", {size:16});
-  }
-
-  if(t >= 18.8){
-    ideaToken(c, 520, 332, cLab, "pub", {size:15});
+  if(bobDecrypts){
+    ideaToken(c, 920, 328, cLab, "pub", {size:14});
     if(t >= 19.15){
       const pull = t < 19.7 ? easeInOut((t-19.15)/0.55) : 1;
-      const dx = lerp(1004, 680, pull);
-      const dy = lerp(572, 332, pull);
-      ideaToken(c, dx, dy, dLab, "priv", {size:15});
+      const dx = lerp(1004, 1088, pull);
+      const dy = lerp(658, 328, pull);
+      ideaToken(c, dx, dy, dLab, "priv", {size:14});
     }
     if(t >= 19.7){
       c.save(); c.globalAlpha = fadeAt(t, 19.7);
-      mathText(c, N(K.C)+"^"+N(K.d)+" mod "+N(K.n)+" = "+N(A.recovered), 600, 384, {align:"center", size:16, weight:"800", color:"#1f7a45"});
+      mathText(c, N(K.C)+"^"+N(K.d)+" mod "+N(K.n)+" = "+N(A.recovered), 1004, 378, {align:"center", size:15, weight:"800", color:"#1f7a45"});
       c.restore();
     }
     if(t >= 20.35){
       c.save(); c.globalAlpha = fadeAt(t, 20.35);
-      ideaToken(c, 560, 430, "M = "+N(A.recovered), "msg", {size:16});
-      drawLock(c, 680, 430, 0.72, true, "#1f9d55");
+      ideaToken(c, 960, 424, "M = "+N(A.recovered), "msg", {size:15});
+      drawLock(c, 1068, 424, 0.62, true, "#1f9d55");
       c.restore();
     }
   }
@@ -1929,7 +1993,12 @@ function setViewMode(next, persist){
   applyChrome();
 }
 
-function updatePlayBtn(){ playBtn.textContent = playing ? U().pause : U().play; }
+function updatePlayBtn(){
+  playBtn.classList.toggle("is-playing", playing);
+  playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+  const label = playBtn.querySelector(".play-label");
+  if(label) label.textContent = playing ? U().pause : U().play;
+}
 function goScene(i, autoplay){
   sceneIndex = (i + scenes.length) % scenes.length;
   sceneTime = 0; prevTime = 0; playing = !!autoplay;

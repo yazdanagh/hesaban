@@ -337,6 +337,15 @@ html[dir="rtl"] header.top::after{right:auto;left:-40px}
 .clock-tip p{margin:0 0 6px;font-size:14px;line-height:1.4}
 .clock-tip p:last-child{margin:0}
 .proof-line{display:inline;unicode-bidi:isolate;font-weight:800}
+.beat ul.calc{margin:6px 0 0;padding:0;list-style:none}
+.beat ul.calc li{margin:3px 0;font-weight:800;font-size:14.5px;line-height:1.4}
+html[dir="rtl"] .beat ul.calc{padding-right:0}
+html[lang="fa"] .beat ul.calc li{line-height:1.7}
+@media (max-width:768px){
+  .beat ul.calc li{margin:1px 0;font-size:14px;line-height:1.35}
+  html[lang="fa"] .beats .beat p{line-height:1.5}
+  html[lang="fa"] .beat ul.calc li{line-height:1.4}
+}
 html[lang="fa"] .field, html[lang="fa"] .toggle-row, html[lang="fa"] .mini, html[lang="fa"] .clock-tip{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
@@ -581,12 +590,13 @@ const M = (s)=>"<span class='math' dir='ltr'>"+s+"</span>";
 const MP = (s)=>"<p class='math' dir='ltr'>"+s+"</p>";
 
 const scenes = [
-  {id:"idea", short:"Idea", group:"Start", dur:14, title:"The Asymmetric Idea",
+  {id:"idea", short:"Idea", group:"Start", dur:24, title:"The Asymmetric Idea",
     beats:[
-      {at:0, html:"<h3>Three people, one open padlock</h3><p><b>Bob</b> wants <b>Alice</b> to send a secret. <b>Eve</b> can hear everything on the wire. Bob does not send a shared secret key — he broadcasts an <b>open padlock</b>.</p>"},
-      {at:3.2, html:"<h3>Bob publishes the lock</h3><p>The public lock is the pair <span class='math'>(e, n)</span>. In the running example that is <span class='math'>(e, n) = (3, 55)</span>. Anyone may copy it. Only Bob keeps the private key <span class='math'>d</span>.</p>"},
-      {at:6.6, cls:"example", html:"<h3>Alice locks the message</h3><p>Alice turns the number <span class='math'>M = 7</span> into ciphertext <span class='math'>C = 13</span> with the public lock. Eve can intercept <span class='math'>C</span> and <span class='math'>(e, n)</span>, but she still cannot open the lock.</p>"},
-      {at:10.2, cls:"formula", html:"<h3>Bob unlocks with d</h3><p>Bob uses the private key <span class='math'>d = 27</span> to recover <span class='math'>M = 7</span>. The same padlock that anyone can close is opened only by the matching private key.</p>"}
+      {at:0, html:"<h3>Bob generates the keys</h3><p><b>Bob</b> builds the keys. <b>Alice</b> will use the public half. <b>Eve</b> never receives <span class='math'>d</span>.</p><ul class='calc'><li><span class='math'>[[PRIMES]]</span></li><li><span class='math'>[[NLINE]]</span></li><li><span class='math'>[[PHILINE]]</span></li><li><span class='math'>[[ELINE]]</span></li><li><span class='math'>[[DINV]]</span></li><li><span class='math'>[[DPRIV]]</span> — kept secret</li></ul>"},
+      {at:6.2, html:"<h3>Bob sends the public key</h3><p>Bob keeps <span class='math'>d = 27</span> private and sends only <span class='math'>[[PUB]]</span> to Alice. Anyone may copy that pair. The matching private key stays with Bob.</p>"},
+      {at:10.4, cls:"example", html:"<h3>Alice encrypts with e and n</h3><p>Alice takes <span class='math'>M = 7</span> and applies the public key.</p><p class='math'>[[ENC]]</p><p>She then sends the ciphertext <span class='math'>C = 13</span> across the channel.</p>"},
+      {at:14.8, html:"<h3>Eve intercepts the wire</h3><p>Eve sees the public key <span class='math'>[[PUB]]</span> and the ciphertext <span class='math'>C = 13</span>. She does not see <span class='math'>d = 27</span>, so she still cannot open the lock.</p>"},
+      {at:18.8, cls:"formula", html:"<h3>Bob decrypts with d</h3><p>Bob uses the private key.</p><p class='math'>[[DEC]]</p><p>The ciphertext returns to <span class='math'>M = 7</span>. The public lock closed the message; only <span class='math'>d</span> opens it.</p>"}
     ]},
   {id:"trap", short:"Trapdoor", group:"Start", dur:14, title:"The Trapdoor: p × q = n",
     beats:[
@@ -635,10 +645,11 @@ const scenes = [
 
 const FA_BEATS = [
   [
-    "<h3>سه نفر، یک قفل باز</h3><p><b>زال</b> می‌خواهد <b>رودابه</b> رازی بفرستد. <b>دیو</b> همه چیز را روی خط می‌شنود. زال کلید مشترک نمی‌فرستد؛ یک <b>قفل باز</b> را پخش می‌کند.</p>",
-    "<h3>زال قفل را منتشر می‌کند</h3><p>قفل عمومی جفت "+M("(e, n)")+" است. در مثال جاری "+M("(e, n) = (3, 55)")+". هر کسی می‌تواند آن را کپی کند. فقط زال کلید خصوصی "+M("d")+" را نگه می‌دارد.</p>",
-    "<h3>رودابه پیام را قفل می‌کند</h3><p>رودابه عدد "+M("M = 7")+" را با قفل عمومی به رمز "+M("C = 13")+" تبدیل می‌کند. دیو می‌تواند "+M("C")+" و "+M("(e, n)")+" را بگیرد، اما هنوز نمی‌تواند قفل را باز کند.</p>",
-    "<h3>زال با d باز می‌کند</h3><p>زال با کلید خصوصی "+M("d = 27")+" پیام "+M("M = 7")+" را پس می‌گیرد. همان قفلی که همه می‌توانند ببندند فقط با کلید خصوصی جفتش باز می‌شود.</p>"
+    "<h3>زال کلیدها را می‌سازد</h3><p><b>زال</b> کلیدها را می‌سازد. <b>رودابه</b> نیمهٔ عمومی را به کار می‌برد. <b>دیو</b> "+M("d")+" را نمی‌گیرد.</p><ul class='calc'><li>"+M("[[PRIMES]]")+"</li><li>"+M("[[NLINE]]")+"</li><li>"+M("[[PHILINE]]")+"</li><li>"+M("[[ELINE]]")+"</li><li>"+M("[[DINV]]")+"</li><li>"+M("[[DPRIV]]")+" — مخفی می‌ماند</li></ul>",
+    "<h3>زال کلید عمومی را می‌فرستد</h3><p>زال "+M("d = 27")+" را خصوصی نگه می‌دارد و فقط "+M("[[PUB]]")+" را برای رودابه می‌فرستد. هر کسی می‌تواند آن جفت را کپی کند. کلید خصوصی جفت نزد زال می‌ماند.</p>",
+    "<h3>رودابه با e و n رمز می‌کند</h3><p>رودابه "+M("M = 7")+" را برمی‌دارد و کلید عمومی را اعمال می‌کند.</p>"+MP("[[ENC]]")+"<p>سپس رمز "+M("C = 13")+" را از کانال می‌فرستد.</p>",
+    "<h3>دیو خط را شنود می‌کند</h3><p>دیو کلید عمومی "+M("[[PUB]]")+" و رمز "+M("C = 13")+" را می‌بیند. او "+M("d = 27")+" را نمی‌بیند، پس هنوز نمی‌تواند قفل را باز کند.</p>",
+    "<h3>زال با d رمزگشایی می‌کند</h3><p>زال کلید خصوصی را به کار می‌برد.</p>"+MP("[[DEC]]")+"<p>رمز به "+M("M = 7")+" برمی‌گردد. قفل عمومی پیام را بست؛ فقط "+M("d")+" آن را باز می‌کند.</p>"
   ],
   [
     "<h3>یک طرف آسان است</h3><p>زال دو عدد اول برمی‌گزیند، اینجا "+M("p = 5")+" و "+M("q = 11")+"، و آن‌ها را ضرب می‌کند: "+M("n = 5 × 11 = 55")+". ضرب فوری است.</p>",
@@ -846,13 +857,53 @@ function drawLock(c, x, y, s, open, fill){
   c.fillRect(-1.4, -2, 2.8, 8);
   c.restore();
 }
-function keyBanner(c, K){
+function keyBanner(c, K, shown){
   card(c, 24, 16, 1152, 54, 16, "#fffdf8", "#e4dccb");
+  shown = shown || {p:1,q:1,n:1,phi:1,e:1,d:1,M:1,C:1};
   const bits = [
-    "p="+N(K.p), "q="+N(K.q), "n="+N(K.n), "φ="+N(K.phi),
-    "e="+N(K.e), "d="+N(K.d), "M="+N(K.M), "C="+N(K.C)
+    "p="+(shown.p?N(K.p):"?"), "q="+(shown.q?N(K.q):"?"), "n="+(shown.n?N(K.n):"?"), "φ="+(shown.phi?N(K.phi):"?"),
+    "e="+(shown.e?N(K.e):"?"), "d="+(shown.d?N(K.d):"?"), "M="+(shown.M?N(K.M):"?"), "C="+(shown.C?N(K.C):"?")
   ];
   bits.forEach((s,i)=> text(c, s, 48 + i*140, 50, {size:18, weight:"800", color: i>=6 ? "#b45309" : "#123056"}));
+}
+function smallPow(base, exp){
+  if(!(exp>=0) || exp>12) return null;
+  let v = 1;
+  for(let i=0;i<exp;i++){
+    if(base !== 0 && v > 1e9 / Math.abs(base)) return null;
+    v *= base;
+  }
+  return v;
+}
+function ideaMath(K){
+  const raw = smallPow(K.M, K.e);
+  const enc = raw == null
+    ? ("C = "+K.M+"^"+K.e+" mod "+K.n+" = "+K.C)
+    : ("C = "+K.M+"^"+K.e+" mod "+K.n+" = "+raw+" mod "+K.n+" = "+K.C);
+  const recovered = modPow(K.C, K.d, K.n);
+  return {
+    primes: "p = "+K.p+",  q = "+K.q,
+    nline: "n = "+K.p+" × "+K.q+" = "+K.n,
+    philine: "φ(n) = ("+K.p+" − 1) × ("+K.q+" − 1) = "+(K.p-1)+" × "+(K.q-1)+" = "+K.phi,
+    eline: "e = "+K.e,
+    dinv: K.e+" × "+K.d+" = "+(K.e*K.d)+" ≡ 1 (mod "+K.phi+")",
+    dpriv: "d = "+K.d,
+    pub: "(e, n) = ("+K.e+", "+K.n+")",
+    enc: enc,
+    sendC: "C = "+K.C,
+    eveSees: "(e, n) = ("+K.e+", "+K.n+"),  C = "+K.C,
+    dec: K.C+"^"+K.d+" mod "+K.n+" = "+recovered,
+    recovered: recovered
+  };
+}
+function fadeAt(t, at){ return easeOut((t-at)/0.38); }
+function ideaLine(c, str, x, y, t, at, opt){
+  const a = fadeAt(t, at);
+  if(a<=0) return;
+  c.save(); c.globalAlpha = a;
+  if(/[\u0621-\u06CC]/.test(str) && /[\u0621-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC]/.test(str)) text(c, str, x, y, opt);
+  else mathText(c, str, x, y, opt);
+  c.restore();
 }
 function nodePos(cx, cy, r, i, n){
   const a = -Math.PI/2 + (i / n) * Math.PI * 2;
@@ -894,60 +945,106 @@ function powerPath(base, exp, mod){
   return hops;
 }
 
+function mathText(c, str, x, y, opt){
+  opt = opt || {};
+  str = String(str);
+  c.save();
+  const baseFont = opt.font || "Nunito, Segoe UI, sans-serif";
+  c.font = (opt.weight||"700") + " " + (opt.size||18) + "px " + (lang==="fa" ? FA_FONT + ", " + baseFont : baseFont);
+  if(c.direction !== undefined) c.direction = "ltr";
+  c.fillStyle = opt.color || "#1d2733";
+  c.textAlign = opt.align || "left";
+  c.textBaseline = opt.base || "alphabetic";
+  c.fillText(str, x, y);
+  c.restore();
+}
+function faDigits(s){ return String(s).replace(/[0-9]+/g, m => N(m)); }
 function drawIdea(c, t){
   const K = derive();
+  const A = ideaMath(K);
+  const shown = {
+    p: t>=0.35, q: t>=0.35, n: t>=1.35, phi: t>=2.25,
+    e: t>=3.15, d: t>=4.15, M: t>=10.7, C: t>=12.5
+  };
   c.fillStyle="#eaf3fb"; c.fillRect(0,0,W,H);
-  keyBanner(c, K);
-  labelChip(c, 28, 86, T("Alice, Bob, and Eve", "رودابه، زال و دیو"), "#1d4e89");
-  const phase = t * 3;
-  drawPerson(c, 180, 430, 1.35, LOOKS.alice, phase, {facing:1});
-  drawPerson(c, 980, 430, 1.35, LOOKS.bob, phase+1, {facing:-1});
-  drawPerson(c, 600, 560, 1.15, LOOKS.eve, phase+2, {facing:1});
-  text(c, T("Alice","رودابه"), 180, 470, {align:"center", size:18, weight:"800", color:"#1d4e89"});
-  text(c, T("Bob","زال"), 980, 470, {align:"center", size:18, weight:"800", color:"#1d4e89"});
-  text(c, T("Eve","دیو"), 600, 600, {align:"center", size:18, weight:"800", color:"#6b3fa8"});
+  keyBanner(c, K, shown);
+  labelChip(c, 28, 82, T("Alice, Bob, and Eve", "رودابه، زال و دیو"), "#1d4e89");
 
-  const pubA = easeOut((t-1.2)/0.8);
-  if(pubA>0 && t<2.0){
-    c.save(); c.globalAlpha = pubA;
-    drawLock(c, 860, 250, 1.15, true, "#f0b429");
-    text(c, "(e, n) = ("+N(K.e)+", "+N(K.n)+")", 860, 310, {align:"center", size:16, weight:"800", color:"#8a5a00"});
-    c.restore();
+  const phase = isSlides() ? 0 : t * 3;
+  drawPerson(c, 168, 214, 1.05, LOOKS.alice, phase, {facing:1});
+  drawPerson(c, 1032, 214, 1.05, LOOKS.bob, phase+1, {facing:-1});
+  drawPerson(c, 600, 214, 0.95, LOOKS.eve, phase+2, {facing:1});
+  text(c, T("Alice","رودابه"), 168, 242, {align:"center", size:16, weight:"800", color:"#1d4e89"});
+  text(c, T("Bob","زال"), 1032, 242, {align:"center", size:16, weight:"800", color:"#1d4e89"});
+  text(c, T("Eve","دیو"), 600, 242, {align:"center", size:16, weight:"800", color:"#6b3fa8"});
+
+  card(c, 20, 258, 400, 438, 20, "#fffdf8", "#e4dccb");
+  text(c, T("Alice encrypts", "رودابه رمز می‌کند"), 44, 292, {size:18, weight:"800", color:"#1d4e89"});
+  if(t < 9.4){
+    text(c, T("Waiting for the public key", "منتظر کلید عمومی"), 44, 340, {size:16, weight:"700", color:"#5d6b7a"});
+  } else {
+    text(c, T("Received public key", "کلید عمومی رسید"), 44, 328, {size:15, weight:"800", color:"#8a5a00"});
+    mathText(c, faDigits(A.pub), 44, 356, {size:18, weight:"800", color:"#8a5a00"});
   }
-  const sendLock = easeInOut((t-2.0)/2.2);
-  if(t>=2 && t<5.0){
-    const x = lerp(860, 280, sendLock);
-    drawLock(c, x, 250, 1, true, "#f0b429");
-    text(c, "(e, n) = ("+N(K.e)+", "+N(K.n)+")", x, 310, {align:"center", size:16, weight:"800", color:"#8a5a00"});
+  if(t >= 10.4){
+    ideaLine(c, "M = "+N(K.M), 44, 400, t, 10.55, {size:20, weight:"800", color:"#123056"});
+    ideaLine(c, T("Apply public key", "اعمال کلید عمومی"), 44, 432, t, 11.15, {size:15, weight:"700", color:"#5d6b7a"});
+    const raw = smallPow(K.M, K.e);
+    const encLine = raw == null
+      ? ("C = "+N(K.M)+"^"+N(K.e)+" mod "+N(K.n)+" = "+N(K.C))
+      : ("C = "+N(K.M)+"^"+N(K.e)+" mod "+N(K.n)+" = "+N(raw)+" mod "+N(K.n)+" = "+N(K.C));
+    ideaLine(c, encLine, 44, 468, t, 11.7, {size:15, weight:"800", color:"#b45309"});
+    ideaLine(c, "C = "+N(K.C), 44, 508, t, 13.2, {size:20, weight:"800", color:"#9f1239"});
+    ideaLine(c, T("Send this ciphertext", "این رمز را بفرست"), 44, 540, t, 13.3, {size:15, weight:"700", color:"#9f1239"});
   }
-  const lockA = easeOut((t-5.0)/0.6);
-  if(lockA>0 && t<7.6){
-    c.save(); c.globalAlpha = lockA;
-    drawLock(c, 280, 250, 1.15, t<7.4, t<7.4 ? "#f0b429" : "#d64545");
-    const msg = t<7.4 ? ("M = "+N(K.M)) : ("C = "+N(K.C));
-    text(c, msg, 280, 310, {align:"center", size:18, weight:"800", color:"#123056"});
-    c.restore();
+
+  card(c, 780, 258, 400, 438, 20, "#fffdf8", "#e4dccb");
+  text(c, T("Bob generates the keys", "زال کلیدها را می‌سازد"), 804, 292, {size:18, weight:"800", color:"#1d4e89"});
+  ideaLine(c, T("Picks primes", "عددهای اول را برمی‌گزیند"), 804, 324, t, 0.3, {size:14, weight:"700", color:"#5d6b7a"});
+  ideaLine(c, "p = "+N(K.p)+",   q = "+N(K.q), 804, 350, t, 0.35, {size:18, weight:"800", color:"#123056"});
+  ideaLine(c, "n = "+N(K.p)+" × "+N(K.q)+" = "+N(K.n), 804, 380, t, 1.3, {size:18, weight:"800", color:"#123056"});
+  ideaLine(c, "φ(n) = "+N(K.p-1)+" × "+N(K.q-1)+" = "+N(K.phi), 804, 410, t, 2.2, {size:18, weight:"800", color:"#123056"});
+  ideaLine(c, "e = "+N(K.e), 804, 440, t, 3.1, {size:18, weight:"800", color:"#123056"});
+  ideaLine(c, N(K.e)+" × "+N(K.d)+" = "+N(K.e*K.d)+" ≡ 1 (mod "+N(K.phi)+")", 804, 470, t, 4.05, {size:16, weight:"800", color:"#1f7a45"});
+  ideaLine(c, "d = "+N(K.d), 804, 500, t, 4.7, {size:18, weight:"800", color:"#9f1239"});
+  ideaLine(c, T("PRIVATE — kept secret", "خصوصی — مخفی می‌ماند"), 804, 526, t, 4.85, {size:14, weight:"800", color:"#9f1239"});
+  if(t >= 18.8){
+    ideaLine(c, T("Decrypts with private d", "با کلید خصوصی رمزگشایی"), 804, 562, t, 18.95, {size:14, weight:"800", color:"#1d4e89"});
+    ideaLine(c, N(K.C)+"^"+N(K.d)+" mod "+N(K.n)+" = "+N(A.recovered), 804, 592, t, 19.6, {size:18, weight:"800", color:"#1f7a45"});
+    ideaLine(c, "M = "+N(A.recovered), 804, 622, t, 20.5, {size:18, weight:"800", color:"#1f7a45"});
+    if(t >= 20.5){
+      c.save(); c.globalAlpha = fadeAt(t, 20.5);
+      drawLock(c, 1110, 640, 0.9, true, "#1f9d55");
+      c.restore();
+    }
+  } else if(t >= 6.2){
+    ideaLine(c, T("Sends public key only", "فقط کلید عمومی را می‌فرستد"), 804, 562, t, 6.35, {size:14, weight:"800", color:"#8a5a00"});
+    ideaLine(c, faDigits(A.pub), 804, 592, t, 6.55, {size:18, weight:"800", color:"#8a5a00"});
   }
-  const flyC = easeInOut((t-7.6)/2.0);
-  if(t>=7.6 && t<10.4){
-    const x = lerp(280, 900, flyC);
-    drawLock(c, x, 250, 1, false, "#d64545");
-    text(c, "C = "+N(K.C), x, 310, {align:"center", size:16, weight:"800", color:"#9f1239"});
+
+  const sendPub = easeInOut((t-6.6)/2.4);
+  if(t >= 6.6 && t < 9.4){
+    const x = lerp(730, 470, sendPub);
+    drawLock(c, x, 318, 0.8, true, "#f0b429");
+    mathText(c, faDigits(A.pub), x, 356, {align:"center", size:13, weight:"800", color:"#8a5a00"});
   }
-  if(t>8.4){
-    const a = easeOut((t-8.4)/0.5);
+
+  const flyC = easeInOut((t-13.5)/2.2);
+  if(t >= 13.5 && t < 16.0){
+    const x = lerp(470, 730, flyC);
+    drawLock(c, x, 318, 0.8, false, "#d64545");
+    mathText(c, "C = "+N(K.C), x, 356, {align:"center", size:14, weight:"800", color:"#9f1239"});
+  }
+
+  if(t >= 14.8){
+    const a = fadeAt(t, 14.8);
     c.save(); c.globalAlpha = a;
-    card(c, 500, 200, 200, 86, 16, "#fff", "#6b3fa8");
-    text(c, T("Eve intercepts","دیو شنود می‌کند"), 600, 232, {align:"center", size:15, weight:"800", color:"#6b3fa8"});
-    text(c, "C="+N(K.C)+"  (e,n)=("+N(K.e)+","+N(K.n)+")", 600, 262, {align:"center", size:14, weight:"800", color:"#1d2733"});
-    c.restore();
-  }
-  if(t>10.4){
-    const a = easeOut((t-10.4)/0.6);
-    c.save(); c.globalAlpha = a;
-    drawLock(c, 980, 250, 1.15, true, "#1f9d55");
-    text(c, T("unlocked M = ","M بازشده = ")+N(K.M), 980, 310, {align:"center", size:16, weight:"800", color:"#1f7a45"});
-    text(c, "d = "+N(K.d), 980, 336, {align:"center", size:16, weight:"800", color:"#1d4e89"});
+    card(c, 448, 470, 304, 176, 16, "#fff", "#6b3fa8");
+    text(c, T("Eve intercepts", "دیو شنود می‌کند"), 600, 502, {align:"center", size:16, weight:"800", color:"#6b3fa8"});
+    mathText(c, faDigits(A.pub), 600, 532, {align:"center", size:15, weight:"800", color:"#1d2733"});
+    mathText(c, "C = "+N(K.C), 600, 560, {align:"center", size:16, weight:"800", color:"#9f1239"});
+    text(c, T("d stays hidden", "کلید خصوصی پنهان است"), 600, 590, {align:"center", size:14, weight:"800", color:"#6b3fa8"});
+    text(c, T("cannot open the lock", "قفل باز نمی‌شود"), 600, 618, {align:"center", size:13, weight:"700", color:"#5d6b7a"});
     c.restore();
   }
 }
@@ -1280,7 +1377,7 @@ const drawers = [drawIdea, drawTrap, drawPhi, drawKeys, drawClockScene, drawLab,
 
 function soundCuesFor(i){
   const cues = [{t:0.15, kind:"reveal"}];
-  if(i===0){ cues.push({t:2.2, kind:"chime"}, {t:7.6, kind:"pluck", n:3}, {t:10.6, kind:"reveal"}); }
+  if(i===0){ cues.push({t:1.3, kind:"tick"}, {t:2.2, kind:"tick"}, {t:4.1, kind:"reveal"}, {t:6.6, kind:"chime"}, {t:11.7, kind:"pluck", n:3}, {t:13.5, kind:"pluck", n:4}, {t:15.0, kind:"tick"}, {t:19.6, kind:"reveal"}, {t:20.6, kind:"chime"}); }
   else if(i===1){ cues.push({t:1.2, kind:"tick"}, {t:4.0, kind:"tick"}, {t:8.0, kind:"reveal"}); }
   else if(i===2){ cues.push({t:3.6, kind:"pluck", n:1}, {t:6.4, kind:"pluck", n:2}, {t:9.0, kind:"reveal"}); }
   else if(i===3){ for(let b=0;b<8;b++) cues.push({t:2.4+b*0.7, kind:"tick"}); cues.push({t:11.0, kind:"reveal"}); cues.push({t:14.2, kind:"chime"}); cues.push({t:16.4, kind:"reveal"}); }
@@ -1337,7 +1434,16 @@ function liveHtml(html){
     .replace(/C = 13/g, "C = "+K.C)
     .replace(/H = 7/g, "H = "+K.M)
     .replace(/WRONG_LINE/g, proofLines(K).wrong)
-    .replace(/RIGHT_LINE/g, proofLines(K).right);
+    .replace(/RIGHT_LINE/g, proofLines(K).right)
+    .replace(/\[\[PRIMES\]\]/g, ideaMath(K).primes)
+    .replace(/\[\[NLINE\]\]/g, ideaMath(K).nline)
+    .replace(/\[\[PHILINE\]\]/g, ideaMath(K).philine)
+    .replace(/\[\[ELINE\]\]/g, ideaMath(K).eline)
+    .replace(/\[\[DINV\]\]/g, ideaMath(K).dinv)
+    .replace(/\[\[DPRIV\]\]/g, ideaMath(K).dpriv)
+    .replace(/\[\[PUB\]\]/g, ideaMath(K).pub)
+    .replace(/\[\[ENC\]\]/g, ideaMath(K).enc)
+    .replace(/\[\[DEC\]\]/g, ideaMath(K).dec);
 }
 
 function renderNotes(){
@@ -1717,7 +1823,7 @@ const M_TXT = {
 };
 const MT = ()=> M_TXT[lang] || M_TXT.en;
 const M_CROPS = [
-  null,
+  {anim:[16,78,760,630], graph:[430,78,754,630]},
   {anim:[20,80,600,620], graph:[600,80,580,620]},
   {anim:[20,80,620,620], graph:[620,80,560,620]},
   {anim:[20,80,600,620], graph:[620,80,560,620]},

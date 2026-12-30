@@ -9,6 +9,7 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 - Probability Distributions: https://hesaban.online/distributions/
 - Exponents & Logarithms: https://hesaban.online/exponents-logarithms/
 - RSA Cryptography: https://hesaban.online/rsa/
+- Contributors: https://hesaban.online/contributors/
 
 ## Structure
 
@@ -24,6 +25,9 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 │   └── index.html                    # Bilingual starter page, ready to populate
 ├── rsa/
 │   └── index.html                    # 7-scene RSA Cryptography explainer
+├── contributors/
+│   ├── index.html                    # Bilingual contributors page
+│   └── images/                       # Contributor portraits
 ├── GUIDELINES.md                     # Vision and design principles
 ├── CONTRIBUTING.md
 └── README.md

@@ -24,6 +24,13 @@
       match: "/rsa",
       en: "RSA Cryptography",
       fa: "رمزنگاری RSA"
+    },
+    {
+      id: "contributors",
+      path: "contributors/index.html",
+      match: "/contributors",
+      en: "Contributors",
+      fa: "مشارکت‌کنندگان"
     }
   ];
 

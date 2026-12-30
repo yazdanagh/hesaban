@@ -229,8 +229,7 @@ jobs:
             https://hesaban.online/distributions/ \
             https://hesaban.online/exponents-logarithms/ \
             https://hesaban.online/rsa/ \
-            https://hesaban.online/contributors/ \
-            https://hesaban.online/adm/usage/
+            https://hesaban.online/contributors/
           do
             status="$(curl -fsS -o /dev/null -w '%{http_code}' "${url}")"
             if [ "${status}" != "200" ]; then
@@ -239,6 +238,14 @@ jobs:
             fi
             echo "${url} returned HTTP ${status}"
           done
+
+          # /adm/ is behind Caddy basic auth, so an unauthenticated probe should get 401.
+          admin_status="$(curl -sS -o /dev/null -w '%{http_code}' "https://hesaban.online/adm/usage/")"
+          if [ "${admin_status}" != "401" ] && [ "${admin_status}" != "200" ]; then
+            echo "Expected HTTP 401 or 200 from https://hesaban.online/adm/usage/, got ${admin_status}" >&2
+            exit 1
+          fi
+          echo "https://hesaban.online/adm/usage/ returned HTTP ${admin_status}"
 
       - name: Clean up SSH temp dir
         if: always()

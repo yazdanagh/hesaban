@@ -330,7 +330,17 @@ html[dir="rtl"] header.top::after{right:auto;left:-40px}
 .toggle-row input{width:16px;height:16px;accent-color:var(--accent,#1d4e89)}
 .keystrip{display:flex;flex-wrap:wrap;gap:6px}
 .mini{font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.4}
-html[lang="fa"] .field, html[lang="fa"] .toggle-row, html[lang="fa"] .mini{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+.clock-tip{
+  margin-top:8px;padding:8px 10px;border-radius:12px;
+  background:linear-gradient(180deg,#fff9ee,#fff);border:1px solid #f0e0c2;
+}
+.clock-tip p{margin:0 0 6px;font-size:14px;line-height:1.4}
+.clock-tip p:last-child{margin:0}
+.proof-line{display:inline;unicode-bidi:isolate;font-weight:800}
+html[lang="fa"] .field, html[lang="fa"] .toggle-row, html[lang="fa"] .mini, html[lang="fa"] .clock-tip{
+  font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+html[lang="fa"] .clock-tip p{line-height:1.8}
 @media (max-width:768px){
   .field input[type=text], .field select, .field input[type=number]{min-height:40px}
   .e-picks button{min-height:40px}
@@ -347,7 +357,10 @@ body.slides-mode #playBtn, body.slides-mode #replayBtn, body.slides-mode .toggle
 body.slides-mode .time{display:block;min-width:0;text-align:center;flex:1 1 auto}
 html[lang="fa"] .mode-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
 @media (max-width:768px){
-  .mode-toggle button{min-height:40px;padding:6px 9px;font-size:12px}
+  .mode-toggle button{min-height:36px;padding:5px 8px;font-size:12px}
+  footer.bar{flex-wrap:wrap;justify-content:center;row-gap:4px}
+  .mode-toggle{order:-1}
+  .transport{flex:1 1 100%}
   body.slides-mode footer.bar .time{display:block;font-size:12px}
   body.slides-mode .transport{flex:1 1 auto}
 }
@@ -589,16 +602,17 @@ const scenes = [
       {at:7.4, cls:"formula", html:"<h3>Count the survivors</h3><p>There are <span class='math'>φ(n) = (p − 1)(q − 1) = 4 × 10 = 40</span> survivors. Bob can compute that count because he knows <span class='math'>p</span> and <span class='math'>q</span>.</p>"},
       {at:10.8, cls:"example", html:"<h3>Eve is stuck again</h3><p>Without the factors, Eve cannot easily count the coprime residues. The hidden cycle length <span class='math'>φ(n)</span> stays hidden with the trapdoor.</p>"}
     ]},
-  {id:"keys", short:"Keys", group:"Keys", dur:14, title:"Lock and Key: e and d",
+  {id:"keys", short:"Keys", group:"Keys", dur:19, title:"Lock and Key: e and d",
     beats:[
-      {at:0, html:"<h3>A clock of size φ(n)</h3><p>The private exponent is defined on a clock with <span class='math'>φ(n) = 40</span> hours, not on the public clock of size <span class='math'>n = 55</span>.</p>"},
+      {at:0, html:"<h3>A clock of size φ(n)</h3><p>The private exponent is defined on a clock with <span class='math'>φ(n) = 40</span> hours, not on the public clock of size <span class='math'>n = 55</span>.</p><div class='clock-tip'><p><b>Two clocks, two jobs.</b></p><p><b>Clock of <span class='math'>n</span></b> (<span class='math'>n = 55</span>): messages and ciphertexts <span class='math'>M</span> and <span class='math'>C</span> live here. Encryption <span class='math'>M^e mod n</span> and decryption <span class='math'>C^d mod n</span> hop around this clock.</p><p><b>Clock of <span class='math'>φ(n)</span></b> (<span class='math'>φ(n) = 40</span>): exponents and keys <span class='math'>e</span> and <span class='math'>d</span> live here. By Euler’s theorem, powers on the <span class='math'>n</span>-clock repeat every <span class='math'>φ(n)</span> steps, so <span class='math'>e · d ≡ 1 (mod φ(n))</span> means applying <span class='math'>e</span> then <span class='math'>d</span> wraps full cycles plus one step and lands back on <span class='math'>M</span>.</p></div>"},
       {at:3.4, html:"<h3>Public step e</h3><p>Bob publishes a step <span class='math'>e</span> that is coprime to 40. The default is <span class='math'>e = 3</span>. Each tick of the lock advances 3 hours.</p>"},
       {at:7.0, cls:"formula", html:"<h3>Land on 1</h3><p>The private key <span class='math'>d</span> is the number of steps that returns the clock to 1: <span class='math'>e · d ≡ 1 (mod φ(n))</span>. Here <span class='math'>3 · 27 = 81 ≡ 1 (mod 40)</span>.</p>"},
-      {at:10.6, cls:"example", html:"<h3>Pick another e</h3><p>Use the picker to try another valid <span class='math'>e</span>. The matching <span class='math'>d</span> is recomputed live, and the clock walks until it hits 1.</p>"}
+      {at:10.6, cls:"example", html:"<h3>Pick another e</h3><p>Use the picker to try another valid <span class='math'>e</span>. The matching <span class='math'>d</span> is recomputed live, and the clock walks until it hits 1.</p>"},
+      {at:14.0, cls:"formula", html:"<h3>Why the key clock is φ(n), not n</h3><p>Multiplying by <span class='math'>M</span> on the <span class='math'>n</span>-clock never lands on a multiple of <span class='math'>p</span> or <span class='math'>q</span>. The message only hops among the <span class='math'>φ(n)</span> coprime positions, so the exponent cycle resets every <span class='math'>φ(n)</span> steps: <span class='math'>M^φ(n) ≡ 1 (mod n)</span>, not every <span class='math'>n</span> steps.</p><div class='clock-tip'><p><b>Clock of <span class='math'>n</span></b> holds the values <span class='math'>M</span> and <span class='math'>C</span>. <b>Clock of <span class='math'>φ(n)</span></b> counts the exponent hops <span class='math'>e</span> and <span class='math'>d</span>.</p><p><b>Wrong clock, mod <span class='math'>n</span>:</b> <span class='proof-line' dir='ltr'>WRONG_LINE</span></p><p><b>Right clock, mod <span class='math'>φ(n)</span>:</b> <span class='proof-line' dir='ltr'>RIGHT_LINE</span></p></div>"}
     ]},
   {id:"clock", short:"Clock", group:"Use", dur:16, title:"Encrypt and Decrypt on the Modular Clock",
     beats:[
-      {at:0, html:"<h3>A clock with n hours</h3><p>Encryption lives on a public clock of <span class='math'>n = 55</span> nodes. Alice starts at the message <span class='math'>M = 7</span>.</p>"},
+      {at:0, html:"<h3>A clock with n hours</h3><p>Encryption lives on a public clock of <span class='math'>n = 55</span> nodes. Alice starts at the message <span class='math'>M = 7</span>.</p><div class='clock-tip'><p><b>This is the message clock.</b> <span class='math'>M</span> and <span class='math'>C</span> hop here with <span class='math'>M^e mod n</span> and <span class='math'>C^d mod n</span>. The key clock of <span class='math'>φ(n) = 40</span> only chooses the exponents <span class='math'>e</span> and <span class='math'>d</span>, because powers on this <span class='math'>n</span>-clock repeat every <span class='math'>φ(n)</span> steps.</p></div>"},
       {at:3.2, html:"<h3>Power hops</h3><p>Each hop multiplies by <span class='math'>M</span> and wraps around the clock: <span class='math'>M¹, M², …, Mᵉ mod n</span>. With <span class='math'>e = 3</span> the path is <span class='math'>7 → 49 → 13</span>, so <span class='math'>C = 13</span>.</p>"},
       {at:8.0, cls:"formula", html:"<h3>Bob walks d hops from C</h3><p>Decryption starts at <span class='math'>C = 13</span> and takes <span class='math'>d = 27</span> hops of multiply-by-13. The hand returns to <span class='math'>M = 7</span>.</p>"},
       {at:12.2, cls:"example", html:"<h3>Why the trip comes home</h3><p>Because <span class='math'>e d = 1 + k φ(n)</span>, Euler’s theorem says <span class='math'>M^(ed) = M^(1 + k·φ(n)) ≡ M (mod n)</span>. The numbers: <span class='math'>3·27 = 81 = 1 + 2·40</span>.</p>"}
@@ -639,13 +653,14 @@ const FA_BEATS = [
     "<h3>دیو دوباره گیر می‌کند</h3><p>بدون عامل‌ها، دیو به‌آسانی نمی‌تواند مانده‌های اول نسبت به n را بشمارد. طول چرخهٔ پنهان "+M("φ(n)")+" همراه تله‌در پنهان می‌ماند.</p>"
   ],
   [
-    "<h3>ساعتی به اندازهٔ φ(n)</h3><p>نمای خصوصی روی ساعتی با "+M("φ(n) = 40")+" ساعت تعریف می‌شود، نه روی ساعت عمومی به اندازهٔ "+M("n = 55")+".</p>",
+    "<h3>ساعتی به اندازهٔ φ(n)</h3><p>نمای خصوصی روی ساعتی با "+M("φ(n) = 40")+" ساعت تعریف می‌شود، نه روی ساعت عمومی به اندازهٔ "+M("n = 55")+".</p><div class='clock-tip'><p><b>دو ساعت، دو کار.</b></p><p><b>ساعت "+M("n")+"</b> ("+M("n = 55")+"): پیام و رمز، یعنی "+M("M")+" و "+M("C")+"، اینجا زندگی می‌کنند. رمزگذاری "+M("M^e mod n")+" و رمزگشایی "+M("C^d mod n")+" روی همین ساعت می‌پرند.</p><p><b>ساعت "+M("φ(n)")+"</b> ("+M("φ(n) = 40")+"): نماها و کلیدها، یعنی "+M("e")+" و "+M("d")+"، اینجا زندگی می‌کنند. بنابر قضیهٔ اویلر، توان‌ها روی ساعت "+M("n")+" هر "+M("φ(n)")+" گام تکرار می‌شوند؛ پس "+M("e · d ≡ 1 (mod φ(n))")+" یعنی اعمال "+M("e")+" و سپس "+M("d")+" چند دور کامل به‌اضافهٔ یک گام می‌چرخد و دوباره روی "+M("M")+" می‌نشیند.</p></div>",
     "<h3>گام عمومی e</h3><p>زال گامی "+M("e")+" منتشر می‌کند که نسبت به ۴۰ اول است. پیش‌فرض "+M("e = 3")+" است. هر تیک قفل ۳ ساعت جلو می‌رود.</p>",
     "<h3>فرود روی ۱</h3><p>کلید خصوصی "+M("d")+" شمار گام‌هایی است که ساعت را به ۱ برمی‌گرداند: "+M("e · d ≡ 1 (mod φ(n))")+". اینجا "+M("3 · 27 = 81 ≡ 1 (mod 40)")+".</p>",
-    "<h3>e دیگری برگزینید</h3><p>با انتخاب‌گر یک "+M("e")+" معتبر دیگر را بیازمایید. "+M("d")+" جفت آن زنده حساب می‌شود و ساعت تا رسیدن به ۱ راه می‌رود.</p>"
+    "<h3>e دیگری برگزینید</h3><p>با انتخاب‌گر یک "+M("e")+" معتبر دیگر را بیازمایید. "+M("d")+" جفت آن زنده حساب می‌شود و ساعت تا رسیدن به ۱ راه می‌رود.</p>",
+    "<h3>چرا ساعت کلید φ(n) است، نه n</h3><p>ضرب در "+M("M")+" روی ساعت "+M("n")+" هرگز روی مضرب "+M("p")+" یا "+M("q")+" نمی‌نشیند. پیام فقط میان "+M("φ(n)")+" جایگاه اول نسبت به n می‌پرد؛ پس چرخهٔ نما هر "+M("φ(n)")+" گام بازنشانی می‌شود: "+M("M^φ(n) ≡ 1 (mod n)")+"، نه هر "+M("n")+" گام.</p><div class='clock-tip'><p><b>ساعت "+M("n")+"</b> مقدارهای "+M("M")+" و "+M("C")+" را نگه می‌دارد. <b>ساعت "+M("φ(n)")+"</b> پرش‌های نمای "+M("e")+" و "+M("d")+" را می‌شمارد.</p><p><b>ساعت غلط، به پیمانهٔ "+M("n")+" :</b> <span class='proof-line' dir='ltr'>WRONG_LINE</span></p><p><b>ساعت درست، به پیمانهٔ "+M("φ(n)")+" :</b> <span class='proof-line' dir='ltr'>RIGHT_LINE</span></p></div>"
   ],
   [
-    "<h3>ساعتی با n ساعت</h3><p>رمزگذاری روی ساعت عمومی با "+M("n = 55")+" گره زندگی می‌کند. رودابه از پیام "+M("M = 7")+" آغاز می‌کند.</p>",
+    "<h3>ساعتی با n ساعت</h3><p>رمزگذاری روی ساعت عمومی با "+M("n = 55")+" گره زندگی می‌کند. رودابه از پیام "+M("M = 7")+" آغاز می‌کند.</p><div class='clock-tip'><p><b>این ساعت پیام است.</b> "+M("M")+" و "+M("C")+" با "+M("M^e mod n")+" و "+M("C^d mod n")+" اینجا می‌پرند. ساعت کلید به اندازهٔ "+M("φ(n) = 40")+" فقط نماهای "+M("e")+" و "+M("d")+" را برمی‌گزیند، چون توان‌ها روی این ساعت "+M("n")+" هر "+M("φ(n)")+" گام تکرار می‌شوند.</p></div>",
     "<h3>پرش‌های توان</h3><p>هر پرش در "+M("M")+" ضرب می‌شود و دور ساعت می‌پیچد: "+M("M¹, M², …, Mᵉ mod n")+". با "+M("e = 3")+" مسیر "+M("7 → 49 → 13")+" است، پس "+M("C = 13")+".</p>",
     "<h3>زال از C به اندازهٔ d راه می‌رود</h3><p>رمزگشایی از "+M("C = 13")+" آغاز می‌شود و "+M("d = 27")+" پرشِ ضرب‌در-۱۳ برمی‌دارد. عقربه به "+M("M = 7")+" برمی‌گردد.</p>",
     "<h3>چرا سفر به خانه می‌رسد</h3><p>چون "+M("e d = 1 + k φ(n)")+"، قضیهٔ اویلر می‌گوید "+M("M^(ed) = M^(1 + k·φ(n)) ≡ M (mod n)")+". عددها: "+M("3·27 = 81 = 1 + 2·40")+".</p>"
@@ -853,8 +868,9 @@ function drawModClock(c, cx, cy, r, n, opt){
   for(let i=0;i<n;i++){
     const [x,y] = nodePos(cx, cy, r, i, n);
     const hot = opt.hot && opt.hot.indexOf(i) >= 0;
+    const dim = opt.coprimeTo && gcd(i, opt.coprimeTo) !== 1;
     c.beginPath(); c.arc(x, y, hot ? 9 : 5.5, 0, Math.PI*2);
-    c.fillStyle = hot ? (opt.hotColor || "#f0b429") : "#d6e2f0";
+    c.fillStyle = hot ? (opt.hotColor || "#f0b429") : (dim ? "#e6e0d4" : "#d6e2f0");
     c.fill();
     if(hot || i % showEvery === 0){
       text(c, N(i), x, y - 12, {align:"center", size: n>40 ? 10 : 12, weight:"800", color: hot ? "#8a5a00" : "#5d6b7a"});
@@ -1030,7 +1046,67 @@ function drawPhi(c, t){
   }
 }
 
+function clockProof(K){
+  const wrongD = gcd(K.e, K.n) === 1 ? modInv(K.e, K.n) : null;
+  const wrongM = wrongD == null ? null : modPow(K.C, wrongD, K.n);
+  const rightM = modPow(K.C, K.d, K.n);
+  const euler = gcd(K.M, K.n) === 1 ? modPow(K.M, K.phi, K.n) : null;
+  return {wrongD, wrongM, rightM, euler};
+}
+function proofLines(K){
+  const P = clockProof(K);
+  let wrong;
+  if(P.wrongD == null){
+    wrong = T(
+      "gcd(e, n) ≠ 1, so e has no inverse mod n. A key clock of size n cannot even define d.",
+      "gcd(e, n) ≠ 1، پس e وارون به پیمانهٔ n ندارد. ساعت کلید به اندازهٔ n حتی نمی‌تواند d را تعریف کند."
+    );
+  } else {
+    wrong = K.e+" × "+P.wrongD+" = "+(K.e*P.wrongD)+" ≡ 1 (mod "+K.n+")  →  "+K.C+"^"+P.wrongD+" mod "+K.n+" = "+P.wrongM+(P.wrongM===K.M ? "" : " ≠ "+K.M);
+  }
+  const right = K.e+" × "+K.d+" = "+(K.e*K.d)+" = "+Math.floor((K.e*K.d)/K.phi)+"×"+K.phi+" + 1 ≡ 1 (mod "+K.phi+")  →  "+K.C+"^"+K.d+" mod "+K.n+" = "+P.rightM;
+  return {wrong, right, P};
+}
+function drawClockProof(c, t){
+  const K = derive();
+  const L = proofLines(K);
+  c.fillStyle="#eaf3fb"; c.fillRect(0,0,W,H);
+  keyBanner(c, K);
+  labelChip(c, 28, 86, T("Why keys use φ(n), not n", "چرا کلیدها φ(n) را به کار می‌برند، نه n"), "#1f6aa5");
+
+  card(c, 28, 132, 560, 540, 20, "#fffdf8", "#e4dccb");
+  text(c, T("Powers hop only on coprime seats", "توان‌ها فقط روی جایگاه‌های اول می‌پرند"), 52, 168, {size:18, weight:"800", color:"#1d4e89"});
+  const n = K.n;
+  const cx = 300, cy = 400, r = Math.min(190, 70 + n*1.8);
+  drawModClock(c, cx, cy, r, n, {hand: K.M, hot: [K.M, K.C], ring:"#0e8a86", coprimeTo: K.n});
+  // dim non-coprime seats by overpainting a cue under the clock title
+  text(c, T("dim seats share a factor with n", "جایگاه‌های کم‌رنگ با n عامل مشترک دارند"), cx, 620, {align:"center", size:14, weight:"700", color:"#5d6b7a"});
+  if(L.P.euler != null){
+    text(c, "M^φ(n) mod n = "+N(K.M)+"^"+N(K.phi)+" mod "+N(K.n)+" = "+N(L.P.euler), cx, 648, {align:"center", size:15, weight:"800", color:"#b45309"});
+  }
+
+  card(c, 612, 132, 560, 250, 20, "#fff7f7", "#f0c2c2");
+  text(c, T("Wrong clock: mod n", "ساعت غلط: به پیمانهٔ n"), 636, 170, {size:20, weight:"800", color:"#9f1239"});
+  if(L.P.wrongD == null){
+    text(c, T("e has no inverse modulo n", "e به پیمانهٔ n وارون ندارد"), 636, 220, {size:18, weight:"800", color:"#9f1239"});
+    text(c, "gcd("+N(K.e)+", "+N(K.n)+") = "+N(gcd(K.e, K.n)), 636, 258, {size:18, weight:"800", color:"#9f1239"});
+  } else {
+    text(c, N(K.e)+" × "+N(L.P.wrongD)+" ≡ 1 (mod "+N(K.n)+")", 636, 214, {size:20, weight:"800", color:"#9f1239"});
+    text(c, "C^"+N(L.P.wrongD)+" mod n = "+N(L.P.wrongM), 636, 254, {size:22, weight:"800", color:"#9f1239"});
+    text(c, T("misses M = ","به M نمی‌رسد: ")+N(K.M), 636, 294, {size:18, weight:"800", color:"#9f1239"});
+  }
+  text(c, T("mod n counts values, not exponent cycles", "پیمانهٔ n مقدارها را می‌شمارد، نه چرخهٔ نما را"), 636, 340, {size:14, weight:"700", color:"#5d6b7a"});
+
+  card(c, 612, 402, 560, 270, 20, "#f3fbf6", "#b7e0c5");
+  text(c, T("Right clock: mod φ(n)", "ساعت درست: به پیمانهٔ φ(n)"), 636, 440, {size:20, weight:"800", color:"#1f7a45"});
+  text(c, N(K.e)+" × "+N(K.d)+" ≡ 1 (mod "+N(K.phi)+")", 636, 484, {size:20, weight:"800", color:"#1f7a45"});
+  text(c, "C^"+N(K.d)+" mod n = "+N(L.P.rightM), 636, 524, {size:22, weight:"800", color:"#1f7a45"});
+  text(c, T("lands back on M", "دوباره روی M می‌نشیند"), 636, 564, {size:18, weight:"800", color:"#1f7a45"});
+  text(c, T("φ(n) counts the hops that return the message", "φ(n) پرش‌هایی را می‌شمارد که پیام را برمی‌گردانند"), 636, 612, {size:14, weight:"700", color:"#5d6b7a"});
+}
+
 function drawKeys(c, t){
+  if(t >= 14.0){ drawClockProof(c, t); return; }
   const K = derive();
   c.fillStyle="#eaf3fb"; c.fillRect(0,0,W,H);
   keyBanner(c, K);
@@ -1042,7 +1118,8 @@ function drawKeys(c, t){
   const pos = (step * K.e) % phi;
   const hot = [1, pos];
   drawModClock(c, 340, 400, Math.min(230, 90+phi*2.4), phi, {hand: pos, hot: hot, hotColor:"#f0b429", ring:"#1f6aa5"});
-  text(c, T("hour 0 is drawn as 0; landing on 1 closes the lock", "ساعت ۰ همان ۰ است؛ فرود روی ۱ قفل را می‌بندد"), 340, 680, {align:"center", size:14, weight:"700", color:"#5d6b7a"});
+  text(c, T("Keys e and d live on this φ(n) clock", "کلیدهای e و d روی این ساعت φ(n) هستند"), 340, 668, {align:"center", size:15, weight:"800", color:"#1f6aa5"});
+  text(c, T("hour 0 is drawn as 0; landing on 1 closes the lock", "ساعت ۰ همان ۰ است؛ فرود روی ۱ قفل را می‌بندد"), 340, 692, {align:"center", size:13, weight:"700", color:"#5d6b7a"});
 
   card(c, 640, 140, 520, 500, 20, "#fffdf8", "#e4dccb");
   text(c, "e = "+N(K.e)+" ,  φ(n) = "+N(phi), 664, 186, {size:22, weight:"800", color:"#123056"});
@@ -1098,7 +1175,8 @@ function drawClockScene(c, t){
     text(c, "M^(ed) ≡ M (mod n)", 704, 560, {size:20, weight:"800", color:"#b45309"});
     text(c, N(K.e)+"·"+N(K.d)+" = 1 + "+N(((K.e*K.d)-1)/K.phi)+"·"+N(K.phi), 704, 596, {size:16, weight:"800", color:"#b45309"});
   }
-  text(c, phase==="enc" ? T("Alice locking M","رودابه M را قفل می‌کند") : (phase==="dec" ? T("Bob unlocking C","زال C را باز می‌کند") : T("message restored","پیام بازسازی شد")), 360, 680, {align:"center", size:16, weight:"800", color:"#123056"});
+  text(c, T("Messages M and C live on this n clock", "پیام M و رمز C روی این ساعت n هستند"), 360, 662, {align:"center", size:15, weight:"800", color:"#0e8a86"});
+  text(c, phase==="enc" ? T("Alice locking M","رودابه M را قفل می‌کند") : (phase==="dec" ? T("Bob unlocking C","زال C را باز می‌کند") : T("message restored","پیام بازسازی شد")), 360, 688, {align:"center", size:16, weight:"800", color:"#123056"});
 }
 
 function sandboxMessage(){
@@ -1205,7 +1283,7 @@ function soundCuesFor(i){
   if(i===0){ cues.push({t:2.2, kind:"chime"}, {t:7.6, kind:"pluck", n:3}, {t:10.6, kind:"reveal"}); }
   else if(i===1){ cues.push({t:1.2, kind:"tick"}, {t:4.0, kind:"tick"}, {t:8.0, kind:"reveal"}); }
   else if(i===2){ cues.push({t:3.6, kind:"pluck", n:1}, {t:6.4, kind:"pluck", n:2}, {t:9.0, kind:"reveal"}); }
-  else if(i===3){ for(let b=0;b<8;b++) cues.push({t:2.4+b*0.7, kind:"tick"}); cues.push({t:11.0, kind:"reveal"}); }
+  else if(i===3){ for(let b=0;b<8;b++) cues.push({t:2.4+b*0.7, kind:"tick"}); cues.push({t:11.0, kind:"reveal"}); cues.push({t:14.2, kind:"chime"}); cues.push({t:16.4, kind:"reveal"}); }
   else if(i===4){ cues.push({t:2.6, kind:"pluck", n:1}, {t:4.2, kind:"pluck", n:2}, {t:5.8, kind:"pluck", n:3}, {t:8.0, kind:"chime"}, {t:12.4, kind:"reveal"}); }
   else if(i===5){ cues.push({t:2.0, kind:"chime"}, {t:6.0, kind:"pluck", n:4}, {t:10.0, kind:"reveal"}); }
   else { cues.push({t:3.6, kind:"chime"}, {t:7.4, kind:"reveal"}, {t:11.0, kind: tamper ? "tick" : "chime"}); }
@@ -1257,7 +1335,9 @@ function liveHtml(html){
     .replace(/d = 27/g, "d = "+K.d)
     .replace(/M = 7/g, "M = "+K.M)
     .replace(/C = 13/g, "C = "+K.C)
-    .replace(/H = 7/g, "H = "+K.M);
+    .replace(/H = 7/g, "H = "+K.M)
+    .replace(/WRONG_LINE/g, proofLines(K).wrong)
+    .replace(/RIGHT_LINE/g, proofLines(K).right);
 }
 
 function renderNotes(){
@@ -1352,10 +1432,18 @@ function renderParams(){
 
 function updateBeats(){
   const s = scenes[sceneIndex];
+  let latest = null;
   beatsEl.querySelectorAll(".beat").forEach((node, i)=>{
     const on = sceneTime >= s.beats[i].at;
     node.classList.toggle("on", on);
+    if(on) latest = node;
   });
+  if(latest && latest.dataset.seen !== "1"){
+    latest.dataset.seen = "1";
+    if(window.matchMedia && !window.matchMedia("(max-width: 768px)").matches){
+      latest.scrollIntoView({block:"nearest"});
+    }
+  }
 }
 const MODE_KEY = "hesabanViewMode";
 let viewMode = "animate";

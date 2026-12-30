@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hesaban Usage — Admin</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.65%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.2%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22g%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.5%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23123663%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035V52H7Z%22%20fill%3D%22url%28%23a%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.5%22%20filter%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%2053h50%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root{
+  --bg:#f3eee4; --paper:#fffdf8; --ink:#1d2733; --muted:#5d6b7a; --line:#e4dccb;
+  --navy:#123663; --navy2:#1d4e89; --gold:#f5b82e; --gold-soft:#f3d7a1;
+  --human:#1f7a45; --human-bg:#e7f6ee; --bot:#8a5a00; --bot-bg:#fff4d8;
+  --shadow:0 10px 30px rgba(28,36,48,.10), 0 2px 6px rgba(28,36,48,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%;overflow-x:hidden}
+body{
+  min-height:100%;
+  color:var(--ink);
+  font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #fff8ea 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #e7f0fb 0%, transparent 55%),
+    var(--bg);
+}
+.admin-bar{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(90deg,#0e2748 0%, var(--navy) 55%, #173e6e 100%);
+  color:#fff;border-bottom:2px solid var(--gold);
+  box-shadow:0 1px 0 rgba(0,0,0,.12);
+}
+.admin-bar-inner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  max-width:1180px;margin:0 auto;padding:10px 16px;min-width:0;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:8px;min-width:0;
+  color:#fff;text-decoration:none;font-weight:800;font-size:15px;
+}
+.brand-mark{
+  width:22px;height:22px;border-radius:6px;background:#0b1f3a;
+  box-shadow:inset 0 0 0 1px rgba(245,184,46,.45);
+  display:inline-grid;place-items:center;flex:0 0 auto;
+}
+.brand-mark svg{width:16px;height:16px;display:block}
+.brand small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft);font-weight:800}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.btn,.seg button{
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;
+  border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;cursor:pointer;
+  font-family:inherit;
+}
+.btn:hover,.seg button:hover{background:rgba(255,255,255,.2)}
+.btn:focus-visible,.seg button:focus-visible,.search:focus-visible{
+  outline:2px solid var(--gold);outline-offset:2px;
+}
+.btn-back{text-decoration:none;display:inline-flex;align-items:center}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.18);gap:2px}
+.seg button{border:0;background:transparent;padding:6px 10px}
+.seg button[aria-pressed="true"]{background:var(--gold);color:#1d2733}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:18px 16px 36px;min-width:0}
+.banner{
+  display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;
+  background:#fff8ea;border:1px solid var(--gold-soft);color:#5a4308;line-height:1.45;
+}
+.banner.show{display:block}
+.banner strong{color:var(--navy)}
+.kpis{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+}
+.kpi,.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);min-width:0;
+}
+.kpi{padding:14px 14px 12px}
+.kpi .label{margin:0;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.kpi .value{margin:6px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:28px;color:var(--navy);line-height:1.1}
+.kpi .hint{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.35}
+.meta{
+  margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.45;
+}
+.section{margin-top:16px}
+.card{padding:16px}
+.card-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;
+}
+.card h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--navy)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--muted)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:5px;vertical-align:middle}
+.swatch.a{background:var(--navy2)}
+.swatch.b{background:var(--gold)}
+.chart-wrap{position:relative;width:100%;min-width:0}
+.chart-wrap svg{display:block;width:100%;height:auto;min-height:220px}
+.tooltip{
+  position:absolute;display:none;pointer-events:none;z-index:5;
+  background:#0e2748;color:#fff;border:1px solid var(--gold);
+  border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.4;
+  box-shadow:var(--shadow);max-width:220px;
+}
+.tooltip.show{display:block}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) auto;gap:8px;align-items:center;min-width:0}
+.bar-label{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:10px;border-radius:99px;background:#efe6d4;overflow:hidden;min-width:0}
+.bar-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--navy2),#3b82c4);min-width:0}
+.bar-fill.gold{background:linear-gradient(90deg,#d9a01d,var(--gold))}
+.bar-value{font-size:12px;font-weight:800;color:var(--navy);white-space:nowrap}
+.empty{margin:0;color:var(--muted);font-size:14px}
+.search{
+  width:100%;max-width:320px;border:1px solid var(--line);border-radius:999px;
+  padding:8px 12px;font:inherit;background:#fff;color:var(--ink);
+}
+.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:0}
+th,td{padding:9px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:13px}
+th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.badge{
+  display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;
+  font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+}
+.badge.human{background:var(--human-bg);color:var(--human)}
+.badge.bot{background:var(--bot-bg);color:var(--bot)}
+.pills{display:flex;flex-wrap:wrap;gap:4px}
+.pill{
+  display:inline-flex;max-width:100%;padding:2px 7px;border-radius:999px;
+  background:#eef3f9;color:var(--navy);font-size:11px;font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.ip{font-variant-numeric:tabular-nums;font-weight:800}
+.muted{color:var(--muted)}
+.session-cards{display:none;flex-direction:column;gap:10px}
+.session-card{
+  border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;
+}
+.session-card .row{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.session-card .sub{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.4}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2{grid-template-columns:1fr}
+}
+@media (max-width:768px){
+  .admin-bar-inner{padding:10px 12px}
+  .wrap{padding:12px 12px 28px}
+  .kpi .value{font-size:24px}
+  .card{padding:14px 12px;border-radius:16px}
+  .table-wrap{display:none}
+  .session-cards{display:flex}
+  .search{max-width:none}
+  .bar-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "track track"}
+  .bar-label{grid-area:label}
+  .bar-value{grid-area:value}
+  .bar-track{grid-area:track}
+}
+</style>
+</head>
+<body>
+<header class="admin-bar">
+  <div class="admin-bar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="16" height="16">
+          <rect width="64" height="64" rx="14" fill="#123663"/>
+          <path d="M7 49C21 49 20 14 32 14s11 35 25 35" fill="none" stroke="#f5b82e" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>Hesaban Admin<small>Usage</small></span>
+    </div>
+    <div class="controls">
+      <a class="btn btn-back" href="/">Back to Hesaban</a>
+      <button class="btn" id="refreshBtn" type="button">Refresh</button>
+      <div class="seg" role="group" aria-label="Traffic filter">
+        <button type="button" id="humansBtn" aria-pressed="true">Humans only</button>
+        <button type="button" id="allBtn" aria-pressed="false">All traffic (incl. bots)</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="banner" id="banner" role="status"></p>
+
+  <section class="kpis" aria-label="Summary">
+    <article class="kpi">
+      <p class="label">Likely Human Visitors</p>
+      <p class="value" id="kpiHumans">—</p>
+      <p class="hint">Unique IPs classified as human</p>
+    </article>
+    <article class="kpi">
+      <p class="label">Human Pageviews</p>
+      <p class="value" id="kpiViews">—</p>
+      <p class="hint">HTML page loads from humans</p>
+    </article>
+    <article class="kpi">
+      <p class="label">Total Requests</p>
+      <p class="value" id="kpiRequests">—</p>
+      <p class="hint">Including bots and assets</p>
+    </article>
+    <article class="kpi">
+      <p class="label">Bot Traffic</p>
+      <p class="value" id="kpiBots">—</p>
+      <p class="hint" id="kpiBotsHint">Share of all requests</p>
+    </article>
+  </section>
+  <p class="meta" id="metaLine">Loading usage data…</p>
+
+  <section class="section card">
+    <div class="card-head">
+      <h2>Traffic</h2>
+      <div class="seg" role="group" aria-label="Chart range" style="background:#efe6d4">
+        <button type="button" id="dailyBtn" aria-pressed="true" style="color:var(--navy)">Daily</button>
+        <button type="button" id="hourlyBtn" aria-pressed="false" style="color:var(--navy)">Last 24h (Hourly)</button>
+      </div>
+    </div>
+    <div class="legend" id="chartLegend"></div>
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" viewBox="0 0 720 260" role="img" aria-label="Traffic chart"></svg>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+  </section>
+
+  <section class="section grid-2">
+    <article class="card">
+      <div class="card-head"><h2>Top Pages</h2></div>
+      <div class="bars" id="pagesBars"></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2>Languages</h2></div>
+      <div class="bars" id="langBars"></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2>Devices</h2></div>
+      <div class="bars" id="deviceBars"></div>
+    </article>
+    <article class="card">
+      <div class="card-head"><h2>Top Sources</h2></div>
+      <div class="bars" id="sourceBars"></div>
+    </article>
+  </section>
+
+  <section class="section card">
+    <div class="card-head">
+      <h2>Recent Visits</h2>
+      <input class="search" id="search" type="search" placeholder="Filter by IP, page, or source" aria-label="Filter recent visits by IP, page, or source">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>IP</th>
+            <th>Kind</th>
+            <th>Device</th>
+            <th>Pages</th>
+            <th>Lang</th>
+            <th>Source</th>
+            <th>Views / req</th>
+          </tr>
+        </thead>
+        <tbody id="sessionBody"></tbody>
+      </table>
+    </div>
+    <div class="session-cards" id="sessionCards"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var DEMO = {
+    generated_at: "2026-12-30T16:00:00Z",
+    log_since: "2026-12-23T00:00:00Z",
+    log_until: "2026-12-30T16:00:00Z",
+    summary: {
+      human_unique_ips: 8,
+      human_pageviews: 22,
+      human_requests: 56,
+      bot_unique_ips: 175,
+      bot_requests: 945,
+      total_unique_ips: 183,
+      total_requests: 1001
+    },
+    by_day: [
+      { date: "2026-12-24", human_ips: 2, human_pageviews: 4, all_ips: 41, all_requests: 180 },
+      { date: "2026-12-25", human_ips: 1, human_pageviews: 2, all_ips: 38, all_requests: 155 },
+      { date: "2026-12-26", human_ips: 3, human_pageviews: 7, all_ips: 52, all_requests: 210 },
+      { date: "2026-12-27", human_ips: 2, human_pageviews: 5, all_ips: 47, all_requests: 198 },
+      { date: "2026-12-28", human_ips: 4, human_pageviews: 9, all_ips: 61, all_requests: 244 },
+      { date: "2026-12-29", human_ips: 6, human_pageviews: 18, all_ips: 90, all_requests: 420 },
+      { date: "2026-12-30", human_ips: 5, human_pageviews: 11, all_ips: 74, all_requests: 301 }
+    ],
+    by_hour_24h: [
+      { hour: "2026-12-29T17:00Z", human_ips: 0, human_pageviews: 0, all_requests: 18 },
+      { hour: "2026-12-29T18:00Z", human_ips: 1, human_pageviews: 1, all_requests: 22 },
+      { hour: "2026-12-29T19:00Z", human_ips: 0, human_pageviews: 0, all_requests: 16 },
+      { hour: "2026-12-29T20:00Z", human_ips: 1, human_pageviews: 2, all_requests: 27 },
+      { hour: "2026-12-29T21:00Z", human_ips: 0, human_pageviews: 0, all_requests: 19 },
+      { hour: "2026-12-29T22:00Z", human_ips: 0, human_pageviews: 0, all_requests: 14 },
+      { hour: "2026-12-29T23:00Z", human_ips: 1, human_pageviews: 1, all_requests: 21 },
+      { hour: "2026-12-30T00:00Z", human_ips: 0, human_pageviews: 0, all_requests: 12 },
+      { hour: "2026-12-30T01:00Z", human_ips: 0, human_pageviews: 0, all_requests: 11 },
+      { hour: "2026-12-30T02:00Z", human_ips: 0, human_pageviews: 0, all_requests: 9 },
+      { hour: "2026-12-30T03:00Z", human_ips: 0, human_pageviews: 0, all_requests: 10 },
+      { hour: "2026-12-30T04:00Z", human_ips: 0, human_pageviews: 0, all_requests: 13 },
+      { hour: "2026-12-30T05:00Z", human_ips: 1, human_pageviews: 1, all_requests: 17 },
+      { hour: "2026-12-30T06:00Z", human_ips: 0, human_pageviews: 0, all_requests: 15 },
+      { hour: "2026-12-30T07:00Z", human_ips: 1, human_pageviews: 2, all_requests: 24 },
+      { hour: "2026-12-30T08:00Z", human_ips: 1, human_pageviews: 1, all_requests: 28 },
+      { hour: "2026-12-30T09:00Z", human_ips: 2, human_pageviews: 3, all_requests: 33 },
+      { hour: "2026-12-30T10:00Z", human_ips: 1, human_pageviews: 2, all_requests: 29 },
+      { hour: "2026-12-30T11:00Z", human_ips: 2, human_pageviews: 4, all_requests: 36 },
+      { hour: "2026-12-30T12:00Z", human_ips: 1, human_pageviews: 2, all_requests: 31 },
+      { hour: "2026-12-30T13:00Z", human_ips: 2, human_pageviews: 3, all_requests: 38 },
+      { hour: "2026-12-30T14:00Z", human_ips: 1, human_pageviews: 2, all_requests: 34 },
+      { hour: "2026-12-30T15:00Z", human_ips: 2, human_pageviews: 5, all_requests: 41 },
+      { hour: "2026-12-30T16:00Z", human_ips: 1, human_pageviews: 2, all_requests: 26 }
+    ],
+    pages: [
+      { path: "/distributions/", human_views: 12, human_ips: 7, all_views: 20 },
+      { path: "/", human_views: 6, human_ips: 6, all_views: 14 },
+      { path: "/rsa/", human_views: 3, human_ips: 2, all_views: 8 },
+      { path: "/exponents-logarithms/", human_views: 1, human_ips: 1, all_views: 4 }
+    ],
+    languages: [
+      { lang: "en", human_views: 14 },
+      { lang: "fa", human_views: 7 },
+      { lang: "", human_views: 1 }
+    ],
+    devices: [
+      { device: "iOS", human_ips: 4, human_views: 12 },
+      { device: "Desktop", human_ips: 3, human_views: 7 },
+      { device: "Android", human_ips: 1, human_views: 3 }
+    ],
+    sources: [
+      { source: "direct", human_views: 12 },
+      { source: "chatgpt.com", human_views: 6 },
+      { source: "google.com", human_views: 4 }
+    ],
+    recent_sessions: [
+      {
+        ip: "23.126.178.24",
+        is_bot: false,
+        first_seen: "2026-12-30T14:12:00Z",
+        last_seen: "2026-12-30T15:48:00Z",
+        device: "iOS",
+        browser: "Safari",
+        pages: ["/", "/distributions/"],
+        languages: ["en"],
+        source: "direct",
+        pageviews: 8,
+        requests: 19
+      },
+      {
+        ip: "198.51.100.42",
+        is_bot: false,
+        first_seen: "2026-12-30T13:05:00Z",
+        last_seen: "2026-12-30T13:22:00Z",
+        device: "Desktop",
+        browser: "Chrome",
+        pages: ["/", "/rsa/", "/distributions/"],
+        languages: ["fa"],
+        source: "chatgpt.com",
+        pageviews: 5,
+        requests: 12
+      },
+      {
+        ip: "203.0.113.18",
+        is_bot: false,
+        first_seen: "2026-12-30T11:40:00Z",
+        last_seen: "2026-12-30T11:51:00Z",
+        device: "Android",
+        browser: "Chrome",
+        pages: ["/distributions/"],
+        languages: ["en"],
+        source: "google.com",
+        pageviews: 3,
+        requests: 7
+      },
+      {
+        ip: "192.0.2.80",
+        is_bot: true,
+        first_seen: "2026-12-30T15:01:00Z",
+        last_seen: "2026-12-30T15:04:00Z",
+        device: "Desktop",
+        browser: "Unknown",
+        pages: ["/", "/distributions/", "/rsa/"],
+        languages: [],
+        source: "direct",
+        pageviews: 3,
+        requests: 28
+      }
+    ]
+  };
+
+  var state = {
+    data: null,
+    demo: false,
+    humansOnly: true,
+    range: "daily",
+    query: ""
+  };
+
+  var dtFull = new Intl.DateTimeFormat(undefined, {
+    year: "numeric", month: "short", day: "numeric",
+    hour: "numeric", minute: "2-digit"
+  });
+  var dtDay = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+  var dtHour = new Intl.DateTimeFormat(undefined, { hour: "numeric" });
+
+  function $(id){ return document.getElementById(id); }
+  function num(v){ return typeof v === "number" && isFinite(v) ? v : 0; }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function formatInt(n){
+    return new Intl.NumberFormat(undefined).format(num(n));
+  }
+  function parseIso(value){
+    if(!value) return null;
+    var d = new Date(value);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function parseDay(value){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+    if(!m) return parseIso(value);
+    return new Date(+m[1], +m[2] - 1, +m[3]);
+  }
+  function formatWhen(value){
+    var d = parseIso(value);
+    return d ? dtFull.format(d) : "—";
+  }
+  function langLabel(code){
+    var c = String(code || "").toLowerCase();
+    if(c === "en") return "EN";
+    if(c === "fa") return "فارسی";
+    if(!c || c === "unspecified" || c === "unknown") return "Unspecified";
+    return String(code);
+  }
+  function looksLikeSchema(data){
+    return !!(data && data.summary && Array.isArray(data.by_day) && Array.isArray(data.recent_sessions));
+  }
+
+  function setBanner(kind, text){
+    var el = $("banner");
+    if(!kind){
+      el.className = "banner";
+      el.textContent = "";
+      return;
+    }
+    el.className = "banner show";
+    el.innerHTML = text;
+  }
+
+  function renderKpis(data){
+    var s = data.summary || {};
+    var total = num(s.total_requests);
+    var bots = num(s.bot_requests);
+    var pct = total ? (bots / total) * 100 : 0;
+    $("kpiHumans").textContent = formatInt(s.human_unique_ips);
+    $("kpiViews").textContent = formatInt(s.human_pageviews);
+    $("kpiRequests").textContent = formatInt(s.total_requests);
+    $("kpiBots").textContent = pct.toFixed(1) + "%";
+    $("kpiBotsHint").textContent = formatInt(bots) + " bot requests · " + formatInt(s.bot_unique_ips) + " bot IPs";
+    $("metaLine").textContent =
+      "Last updated " + formatWhen(data.generated_at) +
+      " · Log window " + formatWhen(data.log_since) + " – " + formatWhen(data.log_until) +
+      (state.demo ? " · Example data" : "");
+  }
+
+  function chartSeries(data){
+    var humans = state.humansOnly;
+    if(state.range === "hourly"){
+      return (data.by_hour_24h || []).map(function(row){
+        var d = parseIso(row.hour);
+        return {
+          label: d ? dtHour.format(d) : String(row.hour || ""),
+          title: d ? dtFull.format(d) : String(row.hour || ""),
+          a: humans ? num(row.human_ips) : num(row.all_requests),
+          b: humans ? num(row.human_pageviews) : num(row.human_pageviews),
+          aName: humans ? "Human IPs" : "All requests",
+          bName: "Human pageviews"
+        };
+      });
+    }
+    return (data.by_day || []).map(function(row){
+      var d = parseDay(row.date);
+      return {
+        label: d ? dtDay.format(d) : String(row.date || ""),
+        title: d ? dtDay.format(d) : String(row.date || ""),
+        a: humans ? num(row.human_ips) : num(row.all_ips),
+        b: humans ? num(row.human_pageviews) : num(row.all_requests),
+        aName: humans ? "Human IPs" : "All IPs",
+        bName: humans ? "Human pageviews" : "All requests"
+      };
+    });
+  }
+
+  function renderChart(data){
+    var svg = $("chart");
+    var series = chartSeries(data);
+    var wrapW = Math.max(280, Math.floor($("chartWrap").clientWidth || 720));
+    var w = wrapW;
+    var h = wrapW < 480 ? 230 : 260;
+    var pad = { l: wrapW < 480 ? 36 : 44, r: 12, t: 14, b: 34 };
+    var innerW = w - pad.l - pad.r;
+    var innerH = h - pad.t - pad.b;
+    var max = 1;
+    series.forEach(function(p){ max = Math.max(max, p.a, p.b); });
+    var n = Math.max(series.length, 1);
+    var groupW = innerW / n;
+    var barW = Math.max(3, Math.min(16, groupW * 0.28));
+
+    function xCenter(i){ return pad.l + groupW * i + groupW / 2; }
+    function yVal(v){ return pad.t + innerH - (v / max) * innerH; }
+
+    var ticks = wrapW < 480 ? 3 : 4;
+    var parts = [];
+    parts.push('<rect x="0" y="0" width="' + w + '" height="' + h + '" fill="transparent"/>');
+    for(var t = 0; t <= ticks; t++){
+      var val = Math.round(max * (ticks - t) / ticks);
+      var y = pad.t + (innerH * t / ticks);
+      parts.push('<line x1="' + pad.l + '" y1="' + y + '" x2="' + (w - pad.r) + '" y2="' + y + '" stroke="#e4dccb" stroke-width="1"/>');
+      parts.push('<text x="' + (pad.l - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="#5d6b7a" font-size="12">' + val + "</text>");
+    }
+
+    series.forEach(function(p, i){
+      var cx = xCenter(i);
+      var ya = yVal(p.a);
+      var yb = yVal(p.b);
+      parts.push('<rect class="bar-a" data-i="' + i + '" x="' + (cx - barW - 1) + '" y="' + ya + '" width="' + barW + '" height="' + Math.max(0, pad.t + innerH - ya) + '" rx="3" fill="#1d4e89"/>');
+      parts.push('<rect class="bar-b" data-i="' + i + '" x="' + (cx + 1) + '" y="' + yb + '" width="' + barW + '" height="' + Math.max(0, pad.t + innerH - yb) + '" rx="3" fill="#f5b82e"/>');
+      parts.push('<rect class="hit" data-i="' + i + '" x="' + (pad.l + groupW * i) + '" y="' + pad.t + '" width="' + groupW + '" height="' + innerH + '" fill="transparent"/>');
+      var labelEvery = n <= 8 ? 1 : (wrapW < 480 ? Math.ceil(n / 4) : Math.ceil(n / 8));
+      if(i % labelEvery === 0 || i === n - 1){
+        parts.push('<text x="' + cx + '" y="' + (h - 10) + '" text-anchor="middle" fill="#5d6b7a" font-size="12">' + esc(p.label) + "</text>");
+      }
+    });
+
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("width", String(w));
+    svg.setAttribute("height", String(h));
+    svg.innerHTML = parts.join("");
+
+    var legend = series[0] || { aName: state.humansOnly ? "Human IPs" : "All IPs", bName: state.humansOnly ? "Human pageviews" : "All requests" };
+    $("chartLegend").innerHTML =
+      '<span><i class="swatch a"></i>' + esc(legend.aName) + "</span>" +
+      '<span><i class="swatch b"></i>' + esc(legend.bName) + "</span>";
+
+    var tip = $("tooltip");
+    function showTip(i, evt){
+      var p = series[i];
+      if(!p) return;
+      tip.innerHTML = "<strong>" + esc(p.title) + "</strong><br>" +
+        esc(p.aName) + ": " + formatInt(p.a) + "<br>" +
+        esc(p.bName) + ": " + formatInt(p.b);
+      tip.className = "tooltip show";
+      var wrap = $("chartWrap").getBoundingClientRect();
+      var x = (evt.clientX || wrap.left + 20) - wrap.left + 12;
+      var y = (evt.clientY || wrap.top + 20) - wrap.top + 12;
+      if(x > wrap.width - 180) x = wrap.width - 180;
+      if(y > wrap.height - 80) y = wrap.height - 80;
+      tip.style.left = Math.max(8, x) + "px";
+      tip.style.top = Math.max(8, y) + "px";
+    }
+    function hideTip(){ tip.className = "tooltip"; }
+    svg.querySelectorAll(".hit").forEach(function(hit){
+      hit.addEventListener("mousemove", function(evt){ showTip(+hit.getAttribute("data-i"), evt); });
+      hit.addEventListener("mouseleave", hideTip);
+      hit.addEventListener("click", function(evt){ showTip(+hit.getAttribute("data-i"), evt); });
+    });
+  }
+
+  function renderBars(el, rows, labelFn, valueFn, gold){
+    if(!rows || !rows.length){
+      el.innerHTML = '<p class="empty">No data in this window.</p>';
+      return;
+    }
+    var max = 1;
+    rows.forEach(function(row){ max = Math.max(max, num(valueFn(row))); });
+    el.innerHTML = rows.map(function(row){
+      var value = num(valueFn(row));
+      var pct = Math.max(4, Math.round((value / max) * 100));
+      return '<div class="bar-row">' +
+        '<span class="bar-label" title="' + esc(labelFn(row)) + '">' + esc(labelFn(row)) + "</span>" +
+        '<span class="bar-track"><span class="bar-fill' + (gold ? " gold" : "") + '" style="width:' + pct + '%"></span></span>' +
+        '<span class="bar-value">' + formatInt(value) + "</span>" +
+        "</div>";
+    }).join("");
+  }
+
+  function renderBreakdowns(data){
+    var humans = state.humansOnly;
+    var pages = (data.pages || []).slice().sort(function(a, b){
+      return num(humans ? b.human_views : b.all_views) - num(humans ? a.human_views : a.all_views);
+    });
+    renderBars($("pagesBars"), pages, function(r){ return r.path || "/"; }, function(r){
+      return humans ? r.human_views : r.all_views;
+    });
+    renderBars($("langBars"), data.languages || [], function(r){ return langLabel(r.lang); }, function(r){ return r.human_views; }, true);
+    renderBars($("deviceBars"), data.devices || [], function(r){ return r.device || "Unknown"; }, function(r){ return r.human_views; });
+    renderBars($("sourceBars"), data.sources || [], function(r){ return r.source || "direct"; }, function(r){ return r.human_views; }, true);
+  }
+
+  function sessionMatches(session, q){
+    if(!q) return true;
+    var hay = [
+      session.ip,
+      session.source,
+      (session.pages || []).join(" "),
+      session.device,
+      session.browser
+    ].join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+
+  function filteredSessions(data){
+    var q = state.query.trim().toLowerCase();
+    return (data.recent_sessions || []).filter(function(session){
+      if(state.humansOnly && session.is_bot) return false;
+      return sessionMatches(session, q);
+    });
+  }
+
+  function pagesPills(pages){
+    return '<div class="pills">' + (pages || []).map(function(p){
+      return '<span class="pill" title="' + esc(p) + '">' + esc(p) + "</span>";
+    }).join("") + "</div>";
+  }
+
+  function renderSessions(data){
+    var rows = filteredSessions(data);
+    var body = $("sessionBody");
+    var cards = $("sessionCards");
+    if(!rows.length){
+      body.innerHTML = '<tr><td colspan="8" class="muted">No visits match this filter.</td></tr>';
+      cards.innerHTML = '<p class="empty">No visits match this filter.</p>';
+      return;
+    }
+    body.innerHTML = rows.map(function(s){
+      return "<tr>" +
+        "<td>" + esc(formatWhen(s.last_seen)) + "</td>" +
+        '<td class="ip">' + esc(s.ip) + "</td>" +
+        "<td><span class=\"badge " + (s.is_bot ? "bot" : "human") + "\">" + (s.is_bot ? "Bot" : "Human") + "</span></td>" +
+        "<td>" + esc(s.device || "—") + '<div class="muted">' + esc(s.browser || "") + "</div></td>" +
+        "<td>" + pagesPills(s.pages) + "</td>" +
+        "<td>" + esc((s.languages || []).map(langLabel).join(", ") || "Unspecified") + "</td>" +
+        "<td>" + esc(s.source || "direct") + "</td>" +
+        "<td>" + formatInt(s.pageviews) + " / " + formatInt(s.requests) + "</td>" +
+        "</tr>";
+    }).join("");
+    cards.innerHTML = rows.map(function(s){
+      return '<article class="session-card">' +
+        '<div class="row"><strong class="ip">' + esc(s.ip) + "</strong>" +
+        '<span class="badge ' + (s.is_bot ? "bot" : "human") + '">' + (s.is_bot ? "Bot" : "Human") + "</span></div>" +
+        '<div class="sub">' + esc(formatWhen(s.last_seen)) + " · " + esc(s.device || "—") + " · " + esc(s.browser || "") + "</div>" +
+        '<div class="sub">' + pagesPills(s.pages) + "</div>" +
+        '<div class="sub">' + esc((s.languages || []).map(langLabel).join(", ") || "Unspecified") +
+        " · " + esc(s.source || "direct") +
+        " · " + formatInt(s.pageviews) + " views / " + formatInt(s.requests) + " req</div>" +
+        "</article>";
+    }).join("");
+  }
+
+  function renderAll(){
+    if(!state.data) return;
+    renderKpis(state.data);
+    renderChart(state.data);
+    renderBreakdowns(state.data);
+    renderSessions(state.data);
+    $("humansBtn").setAttribute("aria-pressed", state.humansOnly ? "true" : "false");
+    $("allBtn").setAttribute("aria-pressed", state.humansOnly ? "false" : "true");
+    $("dailyBtn").setAttribute("aria-pressed", state.range === "daily" ? "true" : "false");
+    $("hourlyBtn").setAttribute("aria-pressed", state.range === "hourly" ? "true" : "false");
+  }
+
+  function useDemo(){
+    state.data = DEMO;
+    state.demo = true;
+    setBanner("demo",
+      "<strong>Example data.</strong> Live server stats aren’t present here. " +
+      "This dashboard is showing a labeled sample so the layout can still be inspected. " +
+      "On the live site it reads <code>/adm/usage-data.json</code>.");
+    renderAll();
+  }
+
+  function load(){
+    $("refreshBtn").disabled = true;
+    $("metaLine").textContent = "Loading usage data…";
+    fetch("/adm/usage-data.json", { cache: "no-store" })
+      .then(function(res){
+        if(!res.ok) throw new Error("unavailable");
+        return res.json();
+      })
+      .then(function(data){
+        if(!looksLikeSchema(data)) throw new Error("unexpected JSON shape");
+        state.data = data;
+        state.demo = false;
+        setBanner("");
+        renderAll();
+      })
+      .catch(function(err){
+        useDemo();
+      })
+      .then(function(){
+        $("refreshBtn").disabled = false;
+      });
+  }
+
+  $("refreshBtn").addEventListener("click", load);
+  $("humansBtn").addEventListener("click", function(){ state.humansOnly = true; renderAll(); });
+  $("allBtn").addEventListener("click", function(){ state.humansOnly = false; renderAll(); });
+  $("dailyBtn").addEventListener("click", function(){ state.range = "daily"; renderAll(); });
+  $("hourlyBtn").addEventListener("click", function(){ state.range = "hourly"; renderAll(); });
+  $("search").addEventListener("input", function(){
+    state.query = $("search").value || "";
+    if(state.data) renderSessions(state.data);
+  });
+  window.addEventListener("resize", function(){
+    if(state.data) renderChart(state.data);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

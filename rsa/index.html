@@ -73,7 +73,13 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:650;font-size:clamp(22px,2.4
 .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.28)}
 .btn.ghost[aria-pressed="false"]{opacity:.85}
 .btn.solid{background:var(--navy);color:#fff}
-.btn.play{background:#f0b429;color:#3a2a05;min-width:108px;justify-content:center}
+.btn.play{background:#f0b429;color:#3a2a05;min-width:118px;justify-content:center;gap:6px}
+.btn.play .play-icon{width:14px;height:14px;flex:0 0 auto;display:block}
+.btn.play .play-icon path, .btn.play .play-icon rect{fill:currentColor}
+.btn.play .pause-bars{display:none}
+.btn.play.is-playing .play-tri{display:none}
+.btn.play.is-playing .pause-bars{display:inline}
+.btn.play .play-label{line-height:1;white-space:nowrap}
 .btn.small{padding:7px 12px;font-size:13px}
 .icon{width:16px;height:16px;display:inline-block}
 
@@ -139,11 +145,11 @@ canvas{display:block;width:100%;height:100%}
 .side-actions{display:flex;gap:8px;flex-wrap:wrap}
 
 footer.bar{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);
 }
 .transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--muted);font-size:13px;min-width:150px}
+.time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--muted);font-size:13px;min-width:128px}
 .hint{color:var(--muted);font-size:12.5px;font-weight:700}
 .toggle{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;cursor:pointer;user-select:none}
 .toggle input{accent-color:#1d4e89;width:16px;height:16px}
@@ -304,7 +310,8 @@ html[dir="rtl"] header.top::after{right:auto;left:-40px}
   footer.bar .hint, footer.bar .time{display:none}
   .transport{flex:1 1 auto;flex-wrap:nowrap;gap:5px;min-width:0;justify-content:space-between}
   .transport .btn{min-height:44px;padding:6px 8px;font-size:13px;flex:1 1 0;justify-content:center;min-width:0;white-space:nowrap}
-  .transport .btn.play{min-width:0;flex:1.15 1 0}
+  .transport .btn.play{min-width:0;flex:1.2 1 0;gap:5px;padding-inline:6px}
+  .transport .btn.play .play-icon{width:13px;height:13px}
   .transport .toggle{flex:0 1 auto;gap:5px;font-size:12px;min-height:44px;white-space:nowrap}
   .transport .toggle input{width:22px;height:22px;margin:0}
 }
@@ -338,6 +345,8 @@ html[dir="rtl"] header.top::after{right:auto;left:-40px}
 .clock-tip p:last-child{margin:0}
 .proof-line{display:inline;unicode-bidi:isolate;font-weight:800}
 .beat ul.calc{margin:6px 0 0;padding:0;list-style:none}
+.beat .priv{color:#be123c}
+.beat .pub{color:#0d9488}
 .beat ul.calc li{margin:3px 0;font-weight:800;font-size:14.5px;line-height:1.4}
 html[dir="rtl"] .beat ul.calc{padding-right:0}
 html[lang="fa"] .beat ul.calc li{line-height:1.7}
@@ -356,19 +365,25 @@ html[lang="fa"] .clock-tip p{line-height:1.8}
   .toggle-row{min-height:40px}
   .toggle-row input{width:22px;height:22px}
 }
-.mode-toggle{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#efe7d8;flex:0 0 auto}
-.mode-toggle button{
+.mode-toggle, .speed-toggle{display:inline-flex;gap:3px;padding:3px;border-radius:999px;background:#efe7d8;flex:0 0 auto}
+.mode-toggle button, .speed-toggle button{
   border:0;background:transparent;color:#4a5568;font-weight:800;font-size:12.5px;border-radius:999px;
-  padding:6px 10px;min-height:32px;cursor:pointer;
+  padding:6px 10px;min-height:32px;cursor:pointer;white-space:nowrap;
 }
-.mode-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
-body.slides-mode #playBtn, body.slides-mode #replayBtn, body.slides-mode .toggle, body.slides-mode .hint{display:none !important}
+.mode-toggle button[aria-pressed="true"], .speed-toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+body.slides-mode #playBtn, body.slides-mode #replayBtn, body.slides-mode .toggle, body.slides-mode .hint, body.slides-mode .speed-toggle{display:none !important}
 body.slides-mode .time{display:block;min-width:0;text-align:center;flex:1 1 auto}
-html[lang="fa"] .mode-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+html[lang="fa"] .mode-toggle, html[lang="fa"] .speed-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+@media (min-width:769px){
+  footer.bar{flex-wrap:nowrap}
+}
+@media (min-width:769px) and (max-width:1279px){
+  footer.bar .hint{display:none}
+}
 @media (max-width:768px){
-  .mode-toggle button{min-height:36px;padding:5px 8px;font-size:12px}
-  footer.bar{flex-wrap:wrap;justify-content:center;row-gap:4px}
-  .mode-toggle{order:-1}
+  .mode-toggle button, .speed-toggle button{min-height:36px;padding:5px 7px;font-size:11.5px}
+  footer.bar{flex-wrap:wrap;justify-content:center;row-gap:4px;column-gap:6px}
+  .mode-toggle, .speed-toggle{order:-1}
   .transport{flex:1 1 100%}
   body.slides-mode footer.bar .time{display:block;font-size:12px}
   body.slides-mode .transport{flex:1 1 auto}
@@ -417,10 +432,24 @@ html[lang="fa"] .mode-toggle{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sa
     </div>
     <div class="transport">
       <button class="btn" id="prevBtn" title="Previous scene (Left arrow)">Previous</button>
-      <button class="btn play" id="playBtn" title="Play or pause (Space)">Play</button>
+      <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-pressed="false">
+        <svg class="play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path class="play-tri" d="M4.6 2.7c0-.7.8-1.1 1.4-.7l7.2 4.6c.6.4.6 1.3 0 1.7L6 13.9c-.6.4-1.4 0-1.4-.7V2.7z"/>
+          <g class="pause-bars">
+            <rect x="3.6" y="2.8" width="3.1" height="10.4" rx="0.7"/>
+            <rect x="9.3" y="2.8" width="3.1" height="10.4" rx="0.7"/>
+          </g>
+        </svg>
+        <span class="play-label">Play</span>
+      </button>
       <button class="btn" id="replayBtn" title="Replay this scene">Replay</button>
       <button class="btn" id="nextBtn" title="Next scene (Right arrow)">Next</button>
       <label class="toggle"><input type="checkbox" id="autoAdv" checked> Auto-advance</label>
+    </div>
+    <div class="speed-toggle" id="speedToggle" role="group" aria-label="Animation speed">
+      <button type="button" data-speed="slow" aria-pressed="false">Slow</button>
+      <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
+      <button type="button" data-speed="fast" aria-pressed="false">Fast</button>
     </div>
     <div class="time" id="timeLabel">0:00 / 0:14</div>
     <div class="hint">Space play/pause · ← → scenes · M mute</div>
@@ -550,6 +579,7 @@ const UI = {
     hint:"Space play/pause · ← → scenes · M mute",
     hintSlides:"← → slides · M mute",
     animate:"Animate", slides:"Slides", modeLabel:"View mode",
+    speedLabel:"Animation speed", speedSlow:"Slow", speedNormal:"Normal", speedFast:"Fast",
     slideOf:(i,n)=>"Slide " + i + " / " + n,
     prevSlide:"Previous slide (Left arrow)", nextSlide:"Next slide (Right arrow)",
     sim:"Replay this scene", langTitle:"Switch language / تغییر زبان",
@@ -572,6 +602,7 @@ const UI = {
     hint:"فاصله: پخش/توقف · ← → صحنه‌ها · M صدا",
     hintSlides:"← → اسلایدها · M صدا",
     animate:"انیمیشن", slides:"اسلاید", modeLabel:"حالت نمایش",
+    speedLabel:"سرعت پویانمایی", speedSlow:"آهسته", speedNormal:"عادی", speedFast:"سریع",
     slideOf:(i,n)=>"اسلاید " + faNum(i) + " از " + faNum(n),
     prevSlide:"اسلاید قبلی (فلش چپ)", nextSlide:"اسلاید بعدی (فلش راست)",
     sim:"پخش دوبارهٔ این صحنه", langTitle:"تغییر زبان / Switch language",
@@ -592,11 +623,11 @@ const MP = (s)=>"<p class='math' dir='ltr'>"+s+"</p>";
 const scenes = [
   {id:"idea", short:"Idea", group:"Start", dur:24, title:"The Asymmetric Idea",
     beats:[
-      {at:0, html:"<h3>Bob generates the keys</h3><p><b>Bob</b> builds the keys. <b>Alice</b> will use the public half. <b>Eve</b> never receives <span class='math'>d</span>.</p><ul class='calc'><li><span class='math'>[[PRIMES]]</span></li><li><span class='math'>[[NLINE]]</span></li><li><span class='math'>[[PHILINE]]</span></li><li><span class='math'>[[ELINE]]</span></li><li><span class='math'>[[DINV]]</span></li><li><span class='math'>[[DPRIV]]</span> — kept secret</li></ul>"},
-      {at:6.2, html:"<h3>Bob sends the public key</h3><p>Bob keeps <span class='math'>d = 27</span> private and sends only <span class='math'>[[PUB]]</span> to Alice. Anyone may copy that pair. The matching private key stays with Bob.</p>"},
+      {at:0, html:"<h3>Bob generates the keys</h3><p><b>Bob</b> picks the primes, multiplies them, and stashes every secret in his private vault. <b>Alice</b> will use the public half. <b>Eve</b> never receives <span class='math'>d</span>.</p><ul class='calc'><li class='priv'><span class='math'>[[PRIMES]]</span></li><li class='pub'><span class='math'>[[NLINE]]</span></li><li class='priv'><span class='math'>[[PHILINE]]</span></li><li class='pub'><span class='math'>[[ELINE]]</span></li><li class='priv'><span class='math'>[[DINV]]</span></li><li class='priv'><span class='math'>[[DPRIV]]</span> — kept secret in the vault</li></ul>"},
+      {at:6.2, html:"<h3>Bob sends the public key</h3><p>Bob keeps <span class='math'>d = 27</span> in the vault and sends only <span class='math'>[[PUB]]</span> to Alice. Eve taps the wire, copies that public pair, and stashes it. The matching private key stays with Bob.</p>"},
       {at:10.4, cls:"example", html:"<h3>Alice encrypts with e and n</h3><p>Alice takes <span class='math'>M = 7</span> and applies the public key.</p><p class='math'>[[ENC]]</p><p>She then sends the ciphertext <span class='math'>C = 13</span> across the channel.</p>"},
-      {at:14.8, html:"<h3>Eve intercepts the wire</h3><p>Eve sees the public key <span class='math'>[[PUB]]</span> and the ciphertext <span class='math'>C = 13</span>. She does not see <span class='math'>d = 27</span>, so she still cannot open the lock.</p>"},
-      {at:18.8, cls:"formula", html:"<h3>Bob decrypts with d</h3><p>Bob uses the private key.</p><p class='math'>[[DEC]]</p><p>The ciphertext returns to <span class='math'>M = 7</span>. The public lock closed the message; only <span class='math'>d</span> opens it.</p>"}
+      {at:14.8, html:"<h3>Eve intercepts the wire</h3><p>Eve copies the ciphertext <span class='math'>C = 13</span> into her intercepted tray beside <span class='math'>[[PUB]]</span>. She still has no <span class='math'>d = 27</span>, and no <span class='math'>p</span>, <span class='math'>q</span>, or <span class='math'>φ(n)</span>, so she cannot open the lock.</p>"},
+      {at:18.8, cls:"formula", html:"<h3>Bob decrypts with d</h3><p>Bob pulls <span class='math'>d = 27</span> from the private vault and opens the ciphertext.</p><p class='math'>[[DEC]]</p><p>The ciphertext returns to <span class='math'>M = 7</span>. The public lock closed the message; only <span class='math'>d</span> opens it.</p>"}
     ]},
   {id:"trap", short:"Trapdoor", group:"Start", dur:14, title:"The Trapdoor: p × q = n",
     beats:[
@@ -645,11 +676,11 @@ const scenes = [
 
 const FA_BEATS = [
   [
-    "<h3>زال کلیدها را می‌سازد</h3><p><b>زال</b> کلیدها را می‌سازد. <b>رودابه</b> نیمهٔ عمومی را به کار می‌برد. <b>دیو</b> "+M("d")+" را نمی‌گیرد.</p><ul class='calc'><li>"+M("[[PRIMES]]")+"</li><li>"+M("[[NLINE]]")+"</li><li>"+M("[[PHILINE]]")+"</li><li>"+M("[[ELINE]]")+"</li><li>"+M("[[DINV]]")+"</li><li>"+M("[[DPRIV]]")+" — مخفی می‌ماند</li></ul>",
-    "<h3>زال کلید عمومی را می‌فرستد</h3><p>زال "+M("d = 27")+" را خصوصی نگه می‌دارد و فقط "+M("[[PUB]]")+" را برای رودابه می‌فرستد. هر کسی می‌تواند آن جفت را کپی کند. کلید خصوصی جفت نزد زال می‌ماند.</p>",
+    "<h3>زال کلیدها را می‌سازد</h3><p><b>زال</b> عددهای اول را برمی‌گزیند، آن‌ها را ضرب می‌کند و هر راز را در گاوصندوق محرمانه می‌گذارد. <b>رودابه</b> نیمهٔ عمومی را به کار می‌برد. <b>دیو</b> "+M("d")+" را نمی‌گیرد.</p><ul class='calc'><li class='priv'>"+M("[[PRIMES]]")+"</li><li class='pub'>"+M("[[NLINE]]")+"</li><li class='priv'>"+M("[[PHILINE]]")+"</li><li class='pub'>"+M("[[ELINE]]")+"</li><li class='priv'>"+M("[[DINV]]")+"</li><li class='priv'>"+M("[[DPRIV]]")+" — در گاوصندوق مخفی می‌ماند</li></ul>",
+    "<h3>زال کلید عمومی را می‌فرستد</h3><p>زال "+M("d = 27")+" را در گاوصندوق نگه می‌دارد و فقط "+M("[[PUB]]")+" را برای رودابه می‌فرستد. دیو خط را لمس می‌کند، آن جفت عمومی را کپی می‌کند و در سینی شنودشده می‌گذارد. کلید خصوصی جفت نزد زال می‌ماند.</p>",
     "<h3>رودابه با e و n رمز می‌کند</h3><p>رودابه "+M("M = 7")+" را برمی‌دارد و کلید عمومی را اعمال می‌کند.</p>"+MP("[[ENC]]")+"<p>سپس رمز "+M("C = 13")+" را از کانال می‌فرستد.</p>",
-    "<h3>دیو خط را شنود می‌کند</h3><p>دیو کلید عمومی "+M("[[PUB]]")+" و رمز "+M("C = 13")+" را می‌بیند. او "+M("d = 27")+" را نمی‌بیند، پس هنوز نمی‌تواند قفل را باز کند.</p>",
-    "<h3>زال با d رمزگشایی می‌کند</h3><p>زال کلید خصوصی را به کار می‌برد.</p>"+MP("[[DEC]]")+"<p>رمز به "+M("M = 7")+" برمی‌گردد. قفل عمومی پیام را بست؛ فقط "+M("d")+" آن را باز می‌کند.</p>"
+    "<h3>دیو خط را شنود می‌کند</h3><p>دیو رمز "+M("C = 13")+" را کنار "+M("[[PUB]]")+" در سینی شنودشده کپی می‌کند. او هنوز "+M("d = 27")+" و "+M("p")+" و "+M("q")+" و "+M("φ(n)")+" را ندارد، پس نمی‌تواند قفل را باز کند.</p>",
+    "<h3>زال با d رمزگشایی می‌کند</h3><p>زال "+M("d = 27")+" را از گاوصندوق محرمانه برمی‌دارد و رمز را باز می‌کند.</p>"+MP("[[DEC]]")+"<p>رمز به "+M("M = 7")+" برمی‌گردد. قفل عمومی پیام را بست؛ فقط "+M("d")+" آن را باز می‌کند.</p>"
   ],
   [
     "<h3>یک طرف آسان است</h3><p>زال دو عدد اول برمی‌گزیند، اینجا "+M("p = 5")+" و "+M("q = 11")+"، و آن‌ها را ضرب می‌کند: "+M("n = 5 × 11 = 55")+". ضرب فوری است.</p>",
@@ -959,93 +990,357 @@ function mathText(c, str, x, y, opt){
   c.restore();
 }
 function faDigits(s){ return String(s).replace(/[0-9]+/g, m => N(m)); }
+const IDEA_PRIV = "#be123c";
+const IDEA_PUB = "#0d9488";
+const IDEA_PRIV_SOFT = "#fff1f2";
+const IDEA_PUB_SOFT = "#f0fdfa";
+const IDEA_MISS = "#94a3b8";
+
+function ideaFont(weight, size){
+  return weight + " " + size + "px " + (lang==="fa" ? FA_FONT + ", Nunito, Segoe UI, sans-serif" : "Nunito, Segoe UI, sans-serif");
+}
+function ideaMeasure(c, label, size){
+  c.save();
+  c.font = ideaFont("800", size || 14);
+  const w = c.measureText(String(label)).width;
+  c.restore();
+  return w;
+}
+function ideaMarkActive(c, x, y, w, h, r, accent, t){
+  const pulse = isSlides() ? 0.9 : (0.55 + 0.45 * (0.5 + 0.5 * Math.sin(t * 5.4)));
+  c.save();
+  c.shadowColor = accent;
+  c.shadowBlur = 8 + 16 * pulse;
+  c.strokeStyle = accent;
+  c.globalAlpha = 0.5 + 0.45 * pulse;
+  c.lineWidth = 3.4;
+  rr(c, x - 2, y - 2, w + 4, h + 4, r + 2);
+  c.stroke();
+  c.restore();
+}
+function ideaToken(c, x, y, label, kind, opt){
+  opt = opt || {};
+  const size = opt.size || 14;
+  const h = opt.h || 28;
+  const tw = ideaMeasure(c, label, size);
+  const w = Math.max(opt.minW || 58, tw + 22);
+  const fill = kind==="priv" ? IDEA_PRIV_SOFT : kind==="pub" ? IDEA_PUB_SOFT : kind==="miss" ? "#f8fafc" : "#fffbeb";
+  const stroke = kind==="priv" ? IDEA_PRIV : kind==="pub" ? IDEA_PUB : kind==="miss" ? IDEA_MISS : "#b45309";
+  c.save();
+  if(opt.alpha != null) c.globalAlpha *= opt.alpha;
+  if(opt.scale && opt.scale !== 1){
+    c.translate(x, y); c.scale(opt.scale, opt.scale); c.translate(-x, -y);
+  }
+  card(c, x - w/2, y - h/2, w, h, 11, fill, stroke);
+  mathText(c, label, x, y + 5, {align:"center", size:size, weight:"800", color: opt.dim ? IDEA_MISS : stroke});
+  c.restore();
+  return w;
+}
+function ideaLegend(c){
+  card(c, 24, 60, 1152, 34, 14, "#fffdf8", "#e4dccb");
+  c.fillStyle = IDEA_PRIV;
+  rr(c, 40, 70, 14, 14, 4); c.fill();
+  mathText(c, "Private", 62, 82, {size:13, weight:"800", color:IDEA_PRIV});
+  text(c, "· محرمانه", 118, 82, {size:13, weight:"800", color:IDEA_PRIV});
+  mathText(c, "p, q, φ(n), d", 210, 82, {size:13, weight:"800", color:IDEA_PRIV});
+  c.fillStyle = IDEA_PUB;
+  rr(c, 430, 70, 14, 14, 4); c.fill();
+  mathText(c, "Public", 452, 82, {size:13, weight:"800", color:IDEA_PUB});
+  text(c, "· عمومی", 508, 82, {size:13, weight:"800", color:IDEA_PUB});
+  mathText(c, "n, e, C", 590, 82, {size:13, weight:"800", color:IDEA_PUB});
+  text(c, T("Alice, Bob, and Eve", "رودابه، زال و دیو"), 1156, 82, {align:"right", size:13, weight:"800", color:"#1d4e89"});
+}
+function ideaKeyBanner(c, K, shown){
+  card(c, 24, 12, 1152, 44, 14, "#fffdf8", "#e4dccb");
+  const items = [
+    ["p", shown.p, K.p, IDEA_PRIV],
+    ["q", shown.q, K.q, IDEA_PRIV],
+    ["n", shown.n, K.n, IDEA_PUB],
+    ["φ", shown.phi, K.phi, IDEA_PRIV],
+    ["e", shown.e, K.e, IDEA_PUB],
+    ["d", shown.d, K.d, IDEA_PRIV],
+    ["M", shown.M, K.M, "#b45309"],
+    ["C", shown.C, K.C, IDEA_PUB]
+  ];
+  items.forEach((it, i)=>{
+    mathText(c, it[0] + "=" + (it[1] ? N(it[2]) : "?"), 52 + i*140, 40, {size:18, weight:"800", color:it[3]});
+  });
+}
+function ideaWire(c){
+  c.save();
+  c.strokeStyle = "#94a3b8";
+  c.lineWidth = 3;
+  c.setLineDash([8, 7]);
+  c.beginPath();
+  c.moveTo(214, 166);
+  c.lineTo(986, 166);
+  c.stroke();
+  c.restore();
+}
+function ideaReach(c, x0, y0, x1, y1, alpha){
+  if(alpha <= 0) return;
+  c.save();
+  c.globalAlpha = alpha;
+  c.strokeStyle = "#6b3fa8";
+  c.lineWidth = 5;
+  c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(x0, y0);
+  c.quadraticCurveTo((x0 + x1) / 2, Math.min(y0, y1) - 16, x1, y1);
+  c.stroke();
+  c.fillStyle = LOOKS.eve.skin;
+  c.beginPath(); c.arc(x1, y1, 8, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+function ideaFly(t, t0, t1, x0, y0, x1, y1){
+  const u = easeInOut((t - t0) / Math.max(0.001, t1 - t0));
+  return [lerp(x0, x1, u), lerp(y0, y1, u), u];
+}
+function ideaFlyVia(t, t0, t1, points){
+  const u = clamp((t - t0) / Math.max(0.001, t1 - t0), 0, 1);
+  const segs = Math.max(1, points.length - 1);
+  const scaled = u * segs;
+  const i = Math.min(segs - 1, Math.floor(scaled));
+  const local = easeInOut(scaled - i);
+  const a = points[i], b = points[i + 1];
+  return [lerp(a[0], b[0], local), lerp(a[1], b[1], local), u];
+}
 function drawIdea(c, t){
   const K = derive();
   const A = ideaMath(K);
   const shown = {
-    p: t>=0.35, q: t>=0.35, n: t>=1.35, phi: t>=2.25,
-    e: t>=3.15, d: t>=4.15, M: t>=10.7, C: t>=12.5
+    p: t>=0.35, q: t>=0.35, n: t>=1.45, phi: t>=2.25,
+    e: t>=3.15, d: t>=4.15, M: t>=10.7, C: t>=12.4
   };
-  c.fillStyle="#eaf3fb"; c.fillRect(0,0,W,H);
-  keyBanner(c, K, shown);
-  labelChip(c, 28, 82, T("Alice, Bob, and Eve", "رودابه، زال و دیو"), "#1d4e89");
+  const pLab = "p = "+N(K.p);
+  const qLab = "q = "+N(K.q);
+  const nLab = "n = "+N(K.n);
+  const phiLab = "φ(n) = "+N(K.phi);
+  const eLab = "e = "+N(K.e);
+  const dLab = "d = "+N(K.d);
+  const mLab = "M = "+N(K.M);
+  const cLab = "C = "+N(K.C);
+  const slides = isSlides();
+  const pubSent = t >= 9.15;
+  const cAtBob = t >= 16.55;
+  const eveHasPub = t >= 8.55;
+  const eveHasC = t >= 16.15;
+  const ideaBeat = currentBeatIndex();
+  const alicePubHot = pubSent && ideaBeat === 1;
+  const aliceEncHot = ideaBeat === 2;
+  const bobHot = ideaBeat === 0 || ideaBeat === 4;
+  const vaultHot = (ideaBeat === 0 && t >= 5.15) || (t >= 19.15 && t < 20.2);
+  const eveHot = ideaBeat === 1 || ideaBeat === 3;
+  const pubBox = {x:840, y:448, w:328, h:84};
+  const vaultBox = {x:840, y:542, w:328, h:150};
+  const alicePubBox = {x:32, y:448, w:328, h:84};
+  const aliceMsgBox = {x:32, y:542, w:328, h:150};
+  const vaultSlots = [
+    [888, 616, pLab, t>=5.36],
+    [972, 616, qLab, t>=5.54],
+    [1056, 616, phiLab, t>=5.72],
+    [1004, 658, dLab, t>=5.96]
+  ];
 
-  const phase = isSlides() ? 0 : t * 3;
+  c.fillStyle = "#eaf3fb";
+  c.fillRect(0, 0, W, H);
+  ideaKeyBanner(c, K, shown);
+  ideaLegend(c);
+
+  const phase = slides ? 0 : t * 3;
   drawPerson(c, 168, 214, 1.05, LOOKS.alice, phase, {facing:1});
   drawPerson(c, 1032, 214, 1.05, LOOKS.bob, phase+1, {facing:-1});
   drawPerson(c, 600, 214, 0.95, LOOKS.eve, phase+2, {facing:1});
   text(c, T("Alice","رودابه"), 168, 242, {align:"center", size:16, weight:"800", color:"#1d4e89"});
   text(c, T("Bob","زال"), 1032, 242, {align:"center", size:16, weight:"800", color:"#1d4e89"});
   text(c, T("Eve","دیو"), 600, 242, {align:"center", size:16, weight:"800", color:"#6b3fa8"});
+  ideaWire(c);
 
-  card(c, 20, 258, 400, 438, 20, "#fffdf8", "#e4dccb");
-  text(c, T("Alice encrypts", "رودابه رمز می‌کند"), 44, 292, {size:18, weight:"800", color:"#1d4e89"});
-  if(t < 9.4){
-    text(c, T("Waiting for the public key", "منتظر کلید عمومی"), 44, 340, {size:16, weight:"700", color:"#5d6b7a"});
-  } else {
-    text(c, T("Received public key", "کلید عمومی رسید"), 44, 328, {size:15, weight:"800", color:"#8a5a00"});
-    mathText(c, faDigits(A.pub), 44, 356, {size:18, weight:"800", color:"#8a5a00"});
+  card(c, 16, 256, 360, 448, 20, "#fffdf8", "#e4dccb");
+  text(c, T("Alice", "رودابه"), 36, 286, {size:17, weight:"800", color:"#1d4e89"});
+  text(c, pubSent ? T("Public key received", "کلید عمومی رسید") : T("Waiting for the public key", "منتظر کلید عمومی"), 36, 322, {size:14, weight:"700", color: pubSent ? IDEA_PUB : "#5d6b7a"});
+  if(t >= 13.15){
+    text(c, T("Ciphertext sent", "رمز فرستاده شد"), 36, 352, {size:14, weight:"700", color:IDEA_PUB});
   }
+
+  card(c, alicePubBox.x, alicePubBox.y, alicePubBox.w, alicePubBox.h, 14, IDEA_PUB_SOFT, IDEA_PUB);
+  if(alicePubHot) ideaMarkActive(c, alicePubBox.x, alicePubBox.y, alicePubBox.w, alicePubBox.h, 14, IDEA_PUB, t);
+  text(c, T("Bob's Public Key", "کلید عمومی زال"), 48, 468, {size:13, weight:"800", color:IDEA_PUB});
+  if(pubSent){
+    ideaToken(c, 102, 506, eLab, "pub", {size:13, h:24});
+    ideaToken(c, 202, 506, nLab, "pub", {size:13, h:24});
+  } else {
+    text(c, T("waiting", "منتظر"), 196, 508, {align:"center", size:13, weight:"700", color:"#94a3b8"});
+  }
+
+  card(c, aliceMsgBox.x, aliceMsgBox.y, aliceMsgBox.w, aliceMsgBox.h, 14, "#fffbeb", "#d6b25e");
+  if(aliceEncHot) ideaMarkActive(c, aliceMsgBox.x, aliceMsgBox.y, aliceMsgBox.w, aliceMsgBox.h, 14, "#b45309", t);
+  text(c, T("Message & Encryption", "پیام و رمزنگاری"), 48, 564, {size:13, weight:"800", color:"#92400e"});
   if(t >= 10.4){
-    ideaLine(c, "M = "+N(K.M), 44, 400, t, 10.55, {size:20, weight:"800", color:"#123056"});
-    ideaLine(c, T("Apply public key", "اعمال کلید عمومی"), 44, 432, t, 11.15, {size:15, weight:"700", color:"#5d6b7a"});
+    ideaLine(c, mLab, 48, 592, t, 10.55, {size:16, weight:"800", color:"#123056"});
     const raw = smallPow(K.M, K.e);
     const encLine = raw == null
       ? ("C = "+N(K.M)+"^"+N(K.e)+" mod "+N(K.n)+" = "+N(K.C))
       : ("C = "+N(K.M)+"^"+N(K.e)+" mod "+N(K.n)+" = "+N(raw)+" mod "+N(K.n)+" = "+N(K.C));
-    ideaLine(c, encLine, 44, 468, t, 11.7, {size:15, weight:"800", color:"#b45309"});
-    ideaLine(c, "C = "+N(K.C), 44, 508, t, 13.2, {size:20, weight:"800", color:"#9f1239"});
-    ideaLine(c, T("Send this ciphertext", "این رمز را بفرست"), 44, 540, t, 13.3, {size:15, weight:"700", color:"#9f1239"});
-  }
-
-  card(c, 780, 258, 400, 438, 20, "#fffdf8", "#e4dccb");
-  text(c, T("Bob generates the keys", "زال کلیدها را می‌سازد"), 804, 292, {size:18, weight:"800", color:"#1d4e89"});
-  ideaLine(c, T("Picks primes", "عددهای اول را برمی‌گزیند"), 804, 324, t, 0.3, {size:14, weight:"700", color:"#5d6b7a"});
-  ideaLine(c, "p = "+N(K.p)+",   q = "+N(K.q), 804, 350, t, 0.35, {size:18, weight:"800", color:"#123056"});
-  ideaLine(c, "n = "+N(K.p)+" × "+N(K.q)+" = "+N(K.n), 804, 380, t, 1.3, {size:18, weight:"800", color:"#123056"});
-  ideaLine(c, "φ(n) = "+N(K.p-1)+" × "+N(K.q-1)+" = "+N(K.phi), 804, 410, t, 2.2, {size:18, weight:"800", color:"#123056"});
-  ideaLine(c, "e = "+N(K.e), 804, 440, t, 3.1, {size:18, weight:"800", color:"#123056"});
-  ideaLine(c, N(K.e)+" × "+N(K.d)+" = "+N(K.e*K.d)+" ≡ 1 (mod "+N(K.phi)+")", 804, 470, t, 4.05, {size:16, weight:"800", color:"#1f7a45"});
-  ideaLine(c, "d = "+N(K.d), 804, 500, t, 4.7, {size:18, weight:"800", color:"#9f1239"});
-  ideaLine(c, T("PRIVATE — kept secret", "خصوصی — مخفی می‌ماند"), 804, 526, t, 4.85, {size:14, weight:"800", color:"#9f1239"});
-  if(t >= 18.8){
-    ideaLine(c, T("Decrypts with private d", "با کلید خصوصی رمزگشایی"), 804, 562, t, 18.95, {size:14, weight:"800", color:"#1d4e89"});
-    ideaLine(c, N(K.C)+"^"+N(K.d)+" mod "+N(K.n)+" = "+N(A.recovered), 804, 592, t, 19.6, {size:18, weight:"800", color:"#1f7a45"});
-    ideaLine(c, "M = "+N(A.recovered), 804, 622, t, 20.5, {size:18, weight:"800", color:"#1f7a45"});
-    if(t >= 20.5){
-      c.save(); c.globalAlpha = fadeAt(t, 20.5);
-      drawLock(c, 1110, 640, 0.9, true, "#1f9d55");
+    ideaLine(c, encLine, 48, 620, t, 11.65, {size:12, weight:"800", color:IDEA_PUB});
+    if(t >= 12.4){
+      c.save(); c.globalAlpha = fadeAt(t, 12.4);
+      ideaToken(c, 102, 658, cLab, "pub", {size:14});
       c.restore();
     }
-  } else if(t >= 6.2){
-    ideaLine(c, T("Sends public key only", "فقط کلید عمومی را می‌فرستد"), 804, 562, t, 6.35, {size:14, weight:"800", color:"#8a5a00"});
-    ideaLine(c, faDigits(A.pub), 804, 592, t, 6.55, {size:18, weight:"800", color:"#8a5a00"});
+  } else {
+    text(c, T("waiting", "منتظر"), 196, 620, {align:"center", size:13, weight:"700", color:"#94a3b8"});
   }
 
-  const sendPub = easeInOut((t-6.6)/2.4);
-  if(t >= 6.6 && t < 9.4){
-    const x = lerp(730, 470, sendPub);
-    drawLock(c, x, 318, 0.8, true, "#f0b429");
-    mathText(c, faDigits(A.pub), x, 356, {align:"center", size:13, weight:"800", color:"#8a5a00"});
+  card(c, 824, 256, 360, 448, 20, "#fffdf8", bobHot ? "#1d4e89" : "#e4dccb");
+  if(bobHot) ideaMarkActive(c, 824, 256, 360, 448, 20, "#1d4e89", t);
+  const bobDecrypts = t >= 18.8;
+  text(c, bobDecrypts ? T("Bob decrypts with d", "زال با d رمزگشایی می‌کند") : T("Bob generates the keys", "زال کلیدها را می‌سازد"), 844, 286, {size:17, weight:"800", color:"#1d4e89"});
+  if(!bobDecrypts && t >= 6.08){
+    ideaLine(c, pLab+",   "+qLab, 844, 312, t, 0.35, {size:15, weight:"800", color:IDEA_PRIV});
+    ideaLine(c, "n = "+N(K.p)+" × "+N(K.q)+" = "+N(K.n), 844, 334, t, 1.4, {size:15, weight:"800", color:IDEA_PUB});
+    ideaLine(c, "φ(n) = "+N(K.p-1)+" × "+N(K.q-1)+" = "+N(K.phi), 844, 356, t, 2.2, {size:15, weight:"800", color:IDEA_PRIV});
+    ideaLine(c, eLab, 844, 378, t, 3.1, {size:15, weight:"800", color:IDEA_PUB});
+    ideaLine(c, N(K.e)+" × "+N(K.d)+" = "+N(K.e*K.d)+" ≡ 1 (mod "+N(K.phi)+")", 844, 400, t, 4.05, {size:13, weight:"800", color:IDEA_PRIV});
+    ideaLine(c, dLab, 844, 422, t, 4.55, {size:15, weight:"800", color:IDEA_PRIV});
   }
 
-  const flyC = easeInOut((t-13.5)/2.2);
-  if(t >= 13.5 && t < 16.0){
-    const x = lerp(470, 730, flyC);
-    drawLock(c, x, 318, 0.8, false, "#d64545");
-    mathText(c, "C = "+N(K.C), x, 356, {align:"center", size:14, weight:"800", color:"#9f1239"});
+  card(c, pubBox.x, pubBox.y, pubBox.w, pubBox.h, 14, IDEA_PUB_SOFT, IDEA_PUB);
+  text(c, cAtBob ? T("Public key and ciphertext", "کلید عمومی و رمز") : T("Public key, ready to send", "کلید عمومی، آمادهٔ ارسال"), 856, 468, {size:13, weight:"800", color:IDEA_PUB});
+  if(t >= 5.15){
+    ideaToken(c, cAtBob ? 900 : 910, 506, eLab, "pub", {size:12, h:24});
+    ideaToken(c, cAtBob ? 990 : 1010, 506, nLab, "pub", {size:12, h:24});
   }
+  if(cAtBob) ideaToken(c, 1088, 506, cLab, "pub", {size:12, h:24});
 
+  card(c, vaultBox.x, vaultBox.y, vaultBox.w, vaultBox.h, 14, IDEA_PRIV_SOFT, vaultHot ? IDEA_PRIV : IDEA_PRIV);
+  if(vaultHot) ideaMarkActive(c, vaultBox.x, vaultBox.y, vaultBox.w, vaultBox.h, 14, IDEA_PRIV, t);
+  drawLock(c, 862, 566, 0.42, false, IDEA_PRIV);
+  text(c, T("Private Vault", "گاوصندوق محرمانه"), 884, 570, {size:13, weight:"800", color:IDEA_PRIV});
+  vaultSlots.forEach(s=>{
+    if(s[3]) ideaToken(c, s[0], s[1], s[2], "priv", {size:12, h:24, minW:52});
+    else {
+      c.save(); c.globalAlpha = 0.35;
+      ideaToken(c, s[0], s[1], "·", "miss", {size:12, h:24, minW:52});
+      c.restore();
+    }
+  });
+
+  card(c, 392, 500, 416, 204, 16, "#fff", "#6b3fa8");
+  if(eveHot) ideaMarkActive(c, 392, 500, 416, 204, 16, "#6b3fa8", t);
+  text(c, T("Intercepted", "شنودشده"), 600, 528, {align:"center", size:16, weight:"800", color:"#6b3fa8"});
+  if(eveHasPub){
+    ideaToken(c, 468, 564, eLab, "pub", {size:13});
+    ideaToken(c, 568, 564, nLab, "pub", {size:13});
+  } else {
+    text(c, T("waiting on the wire", "منتظر روی خط"), 600, 564, {align:"center", size:13, weight:"700", color:"#94a3b8"});
+  }
+  if(eveHasC) ideaToken(c, 668, 564, cLab, "pub", {size:13});
+  else if(eveHasPub) ideaToken(c, 668, 564, "C = ?", "miss", {size:13, dim:true});
+  ideaToken(c, 520, 608, "d = ?", "miss", {size:13, dim:true, alpha: t>=8.55 ? 1 : 0.45});
+  drawLock(c, 590, 608, 0.38, false, "#94a3b8");
   if(t >= 14.8){
-    const a = fadeAt(t, 14.8);
-    c.save(); c.globalAlpha = a;
-    card(c, 448, 470, 304, 176, 16, "#fff", "#6b3fa8");
-    text(c, T("Eve intercepts", "دیو شنود می‌کند"), 600, 502, {align:"center", size:16, weight:"800", color:"#6b3fa8"});
-    mathText(c, faDigits(A.pub), 600, 532, {align:"center", size:15, weight:"800", color:"#1d2733"});
-    mathText(c, "C = "+N(K.C), 600, 560, {align:"center", size:16, weight:"800", color:"#9f1239"});
-    text(c, T("d stays hidden", "کلید خصوصی پنهان است"), 600, 590, {align:"center", size:14, weight:"800", color:"#6b3fa8"});
-    text(c, T("cannot open the lock", "قفل باز نمی‌شود"), 600, 618, {align:"center", size:13, weight:"700", color:"#5d6b7a"});
-    c.restore();
+    text(c, T("no p, q, or φ(n)", "بدون p، q یا φ(n)"), 600, 646, {align:"center", size:12, weight:"800", color:"#6b3fa8"});
+    text(c, T("cannot open the lock", "قفل باز نمی‌شود"), 600, 674, {align:"center", size:13, weight:"800", color:"#5d6b7a"});
+  } else if(eveHasPub){
+    text(c, T("public copy only", "فقط نسخهٔ عمومی"), 600, 656, {align:"center", size:13, weight:"700", color:"#5d6b7a"});
+  }
+
+  if(t < 6.08){
+    const pPark = t < 1.15 ? [930, 328] : [948, 328];
+    const qPark = t < 1.15 ? [1080, 328] : [1062, 328];
+    if(t >= 1.15 && t < 1.5){
+      const pMove = ideaFly(t, 1.15, 1.5, 930, 328, 948, 328);
+      const qMove = ideaFly(t, 1.15, 1.5, 1080, 328, 1062, 328);
+      pPark[0] = pMove[0]; qPark[0] = qMove[0];
+    }
+    if(t >= 0.35 && t < 5.18) ideaToken(c, pPark[0], pPark[1], pLab, "priv", {size:13});
+    if(t >= 0.7 && t < 5.36) ideaToken(c, qPark[0], qPark[1], qLab, "priv", {size:13});
+    if(t >= 1.2 && t < 1.7) mathText(c, "×", 1004, 334, {align:"center", size:20, weight:"800", color:IDEA_PRIV});
+    if(t >= 1.5 && t < 4.85) ideaToken(c, 1004, 364, nLab, "pub", {size:13});
+    if(t >= 2.25 && t < 5.54) ideaToken(c, 930, 400, phiLab, "priv", {size:12});
+    if(t >= 3.15 && t < 4.95) ideaToken(c, 1080, 364, eLab, "pub", {size:13});
+    if(t >= 4.15 && t < 5.72) ideaToken(c, 1080, 400, dLab, "priv", {size:13});
+    if(t >= 4.85 && t < 5.2){
+      if(t < 5.15){
+        const ePos = ideaFly(t, 4.95, 5.15, 1080, 364, 910, 506);
+        if(t >= 4.95) ideaToken(c, ePos[0], ePos[1], eLab, "pub", {size:13});
+      }
+      const nPos = ideaFly(t, 4.85, 5.12, 1004, 364, 1010, 506);
+      ideaToken(c, nPos[0], nPos[1], nLab, "pub", {size:13});
+    }
+    if(t >= 5.15){
+      const secrets = [
+        [pLab, 948, 328, 888, 616, 5.18, 5.36],
+        [qLab, 1062, 328, 972, 616, 5.36, 5.54],
+        [phiLab, 930, 400, 1056, 616, 5.54, 5.72],
+        [dLab, 1080, 400, 1004, 658, 5.72, 5.96]
+      ];
+      secrets.forEach(s=>{
+        if(t >= s[5] && t < s[6]){
+          const pos = ideaFlyVia(t, s[5], s[6], [
+            [s[1], s[2]],
+            [1136, s[2]],
+            [1136, s[4]],
+            [s[3], s[4]]
+          ]);
+          ideaToken(c, pos[0], pos[1], s[0], "priv", {size:12});
+        }
+      });
+    }
+  }
+
+  if(t >= 6.55 && t < 9.15){
+    const ePos = ideaFly(t, 6.55, 8.95, 800, 332, 400, 332);
+    const nPos = ideaFly(t, 6.7, 9.1, 800, 376, 400, 376);
+    ideaToken(c, ePos[0], ePos[1], eLab, "pub");
+    ideaToken(c, nPos[0], nPos[1], nLab, "pub");
+    const eNear = ePos[0] > 520 && ePos[0] < 700;
+    const nNear = nPos[0] > 520 && nPos[0] < 700;
+    if(eNear || nNear){
+      const tapX = eNear ? ePos[0] : nPos[0];
+      const tapY = eNear ? ePos[1] : nPos[1];
+      ideaReach(c, 600, 248, tapX, tapY - 8, 1);
+    }
+    if(t >= 7.7 && t < 8.55){
+      const ce = ideaFly(t, 7.7, 8.5, 600, 300, 468, 564);
+      const cn = ideaFly(t, 7.85, 8.55, 620, 310, 568, 564);
+      ideaToken(c, ce[0], ce[1], eLab, "pub", {size:13, alpha:0.95});
+      ideaToken(c, cn[0], cn[1], nLab, "pub", {size:13, alpha:0.95});
+    }
+  }
+
+  if(t >= 13.25 && t < 16.55){
+    const pos = t < 14.82
+      ? ideaFly(t, 13.25, 14.75, 390, 360, 600, 340)
+      : ideaFly(t, 14.82, 16.5, 600, 340, 800, 340);
+    ideaToken(c, pos[0], pos[1], cLab, "pub");
+    if(t >= 14.82 && pos[0] > 520 && pos[0] < 700) ideaReach(c, 600, 248, pos[0] + 28, pos[1] - 18, 1);
+    if(t >= 15.15 && t < 16.15){
+      const copy = ideaFly(t, 15.15, 16.1, 600, 320, 668, 564);
+      ideaToken(c, copy[0], copy[1], cLab, "pub", {size:13});
+    }
+  }
+
+  if(bobDecrypts){
+    ideaToken(c, 920, 328, cLab, "pub", {size:14});
+    if(t >= 19.15){
+      const pull = t < 19.7 ? easeInOut((t-19.15)/0.55) : 1;
+      const dx = lerp(1004, 1088, pull);
+      const dy = lerp(658, 328, pull);
+      ideaToken(c, dx, dy, dLab, "priv", {size:14});
+    }
+    if(t >= 19.7){
+      c.save(); c.globalAlpha = fadeAt(t, 19.7);
+      mathText(c, N(K.C)+"^"+N(K.d)+" mod "+N(K.n)+" = "+N(A.recovered), 1004, 378, {align:"center", size:15, weight:"800", color:"#1f7a45"});
+      c.restore();
+    }
+    if(t >= 20.35){
+      c.save(); c.globalAlpha = fadeAt(t, 20.35);
+      ideaToken(c, 960, 424, "M = "+N(A.recovered), "msg", {size:15});
+      drawLock(c, 1068, 424, 0.62, true, "#1f9d55");
+      c.restore();
+    }
   }
 }
 
@@ -1377,7 +1672,7 @@ const drawers = [drawIdea, drawTrap, drawPhi, drawKeys, drawClockScene, drawLab,
 
 function soundCuesFor(i){
   const cues = [{t:0.15, kind:"reveal"}];
-  if(i===0){ cues.push({t:1.3, kind:"tick"}, {t:2.2, kind:"tick"}, {t:4.1, kind:"reveal"}, {t:6.6, kind:"chime"}, {t:11.7, kind:"pluck", n:3}, {t:13.5, kind:"pluck", n:4}, {t:15.0, kind:"tick"}, {t:19.6, kind:"reveal"}, {t:20.6, kind:"chime"}); }
+  if(i===0){ cues.push({t:0.35, kind:"tick"}, {t:1.45, kind:"tick"}, {t:2.25, kind:"tick"}, {t:4.15, kind:"reveal"}, {t:5.35, kind:"chime"}, {t:6.55, kind:"chime"}, {t:8.0, kind:"tick"}, {t:11.65, kind:"pluck", n:3}, {t:13.25, kind:"pluck", n:4}, {t:15.4, kind:"tick"}, {t:19.7, kind:"reveal"}, {t:20.4, kind:"chime"}); }
   else if(i===1){ cues.push({t:1.2, kind:"tick"}, {t:4.0, kind:"tick"}, {t:8.0, kind:"reveal"}); }
   else if(i===2){ cues.push({t:3.6, kind:"pluck", n:1}, {t:6.4, kind:"pluck", n:2}, {t:9.0, kind:"reveal"}); }
   else if(i===3){ for(let b=0;b<8;b++) cues.push({t:2.4+b*0.7, kind:"tick"}); cues.push({t:11.0, kind:"reveal"}); cues.push({t:14.2, kind:"chime"}); cues.push({t:16.4, kind:"reveal"}); }
@@ -1552,9 +1847,42 @@ function updateBeats(){
   }
 }
 const MODE_KEY = "hesabanViewMode";
+const SPEED_KEY = "hesabanAnimSpeed";
+const SPEED_MUL = {slow:0.55, normal:1, fast:1.8};
 let viewMode = "animate";
+let animSpeed = "normal";
 let loopOn = false;
 let rafId = 0;
+function speedMul(){ return SPEED_MUL[animSpeed] || 1; }
+function persistSpeed(){
+  try{ localStorage.setItem(SPEED_KEY, animSpeed); }catch(e){}
+}
+function initialSpeed(){
+  try{
+    const s = localStorage.getItem(SPEED_KEY);
+    if(s === "slow" || s === "normal" || s === "fast") return s;
+    if(s === "0.55") return "slow";
+    if(s === "1" || s === "1.0" || s === "1x") return "normal";
+    if(s === "1.8") return "fast";
+  }catch(e){}
+  return "normal";
+}
+function applySpeedChrome(){
+  const u = U();
+  const toggle = document.getElementById("speedToggle");
+  if(!toggle) return;
+  toggle.setAttribute("aria-label", u.speedLabel);
+  toggle.querySelectorAll("button").forEach(btn=>{
+    const speed = btn.dataset.speed;
+    btn.textContent = speed === "slow" ? u.speedSlow : speed === "fast" ? u.speedFast : u.speedNormal;
+    btn.setAttribute("aria-pressed", speed === animSpeed ? "true" : "false");
+  });
+}
+function setAnimSpeed(next, persist){
+  animSpeed = next === "slow" || next === "fast" ? next : "normal";
+  if(persist) persistSpeed();
+  applySpeedChrome();
+}
 function isSlides(){ return viewMode === "slides"; }
 function currentBeatIndex(){
   const s = scenes[sceneIndex];
@@ -1665,7 +1993,12 @@ function setViewMode(next, persist){
   applyChrome();
 }
 
-function updatePlayBtn(){ playBtn.textContent = playing ? U().pause : U().play; }
+function updatePlayBtn(){
+  playBtn.classList.toggle("is-playing", playing);
+  playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+  const label = playBtn.querySelector(".play-label");
+  if(label) label.textContent = playing ? U().pause : U().play;
+}
 function goScene(i, autoplay){
   sceneIndex = (i + scenes.length) % scenes.length;
   sceneTime = 0; prevTime = 0; playing = !!autoplay;
@@ -1708,7 +2041,7 @@ function tick(ts){
   dt = clamp(dt, 0, 0.05);
   if(playing){
     prevTime = sceneTime;
-    sceneTime += dt;
+    sceneTime += dt * speedMul();
     const dur = scenes[sceneIndex].dur;
     if(sceneTime >= dur){
       fireSounds(prevTime, dur);
@@ -1736,6 +2069,9 @@ document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock();
 document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(1); else goScene(sceneIndex+1, false); });
 document.getElementById("modeToggle").querySelectorAll("button").forEach(btn=>{
   btn.addEventListener("click", ()=>{ setViewMode(btn.dataset.mode, true); });
+});
+document.getElementById("speedToggle").querySelectorAll("button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{ Snd.unlock(); setAnimSpeed(btn.dataset.speed, true); });
 });
 document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
 soundBtn.addEventListener("click", ()=>{
@@ -1772,6 +2108,7 @@ function applyChrome(){
   document.querySelector(".toggle span, .toggle").lastChild.textContent = " " + u.auto;
   document.querySelector(".hint").textContent = isSlides() ? u.hintSlides : u.hint;
   applyModeChrome();
+  applySpeedChrome();
   soundBtn.title = u.soundTitle;
   soundLabel.textContent = muted ? u.soundOff : u.soundOn;
   langBtn.title = u.langTitle;
@@ -1814,6 +2151,8 @@ if(q.has("t")) sceneTime = Math.max(0, Number(q.get("t"))||0);
 if(q.get("play")==="1") playing = true;
 viewMode = initialMode();
 if(q.get("mode")==="slides" || q.get("mode")==="animate") persistMode();
+animSpeed = initialSpeed();
+applySpeedChrome();
 
 const mMQ = window.matchMedia("(max-width: 768px)");
 const isMobile = ()=> mMQ.matches;
@@ -1823,7 +2162,7 @@ const M_TXT = {
 };
 const MT = ()=> M_TXT[lang] || M_TXT.en;
 const M_CROPS = [
-  {anim:[16,78,760,630], graph:[430,78,754,630]},
+  {anim:[12,56,790,652], graph:[398,56,790,652]},
   {anim:[20,80,600,620], graph:[600,80,580,620]},
   {anim:[20,80,620,620], graph:[620,80,560,620]},
   {anim:[20,80,600,620], graph:[620,80,560,620]},

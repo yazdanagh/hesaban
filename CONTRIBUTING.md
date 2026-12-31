@@ -16,8 +16,9 @@ Merging to `main` deploys the static site to [https://hesaban.online/](https://h
 ## How to add a new topic page
 
 1. Create `<topic>/index.html` as a bilingual, zero-backend page. Start from `exponents-logarithms/index.html` if you want a blank canvas. Load `../shared/nav.css` and `../shared/nav.js` with `data-root=".."`.
-2. Register the topic in `shared/nav.js` (the `TOPICS` list) and add a card on the root `index.html` hub.
-3. Open a pull request into `main`.
+2. For an interactive lesson with canvas scenes and playback, also load `../shared/hesaban-player.css` and `../shared/hesaban-player.js` (plain `<script src>`, so `file://` works). Keep that page's scenes, drawings, captions, and sandboxes in the topic folder; let `window.HesabanPlayer` own language, Animate / Slides, Play/Pause icons, Slow / Normal / Fast speed, sound toggle, and keyboard chrome.
+3. Register the topic in `shared/nav.js` (the `TOPICS` list) and add a card on the root `index.html` hub.
+4. Open a pull request into `main`.
 
 Keep topic work inside that topic folder whenever you can, so parallel pages do not collide.
 
@@ -44,7 +45,7 @@ You can also open the HTML files directly. Shared nav links use relative paths s
 ## Pre-PR checklist
 
 - [ ] Follow [GUIDELINES.md](GUIDELINES.md): visualization first, tight synced notes, bilingual EN/FA, and the shared navy + gold language.
-- [ ] Keep pages zero-backend, with no external CDN dependencies. Topic pages may load `shared/nav.css` and `shared/nav.js`.
+- [ ] Keep pages zero-backend, with no external CDN dependencies. Topic pages may load `shared/nav.css` and `shared/nav.js`. Interactive lesson pages should also load `shared/hesaban-player.css` and `shared/hesaban-player.js`.
 - [ ] Verify both English (`?lang=en`) and Farsi (`?lang=fa`). In Farsi RTL text, keep math formulas wrapped with `dir="ltr"` / `unicode-bidi: isolate`.
 - [ ] Verify both desktop (`> 768px`) and mobile (`<= 768px`) with no vertical or horizontal overflow. On `/distributions/` and `/rsa/`, the mobile `100dvh` layout should still fit one phone viewport under the slim shared nav.
 - [ ] Confirm the shared nav highlights the active topic and keeps `?lang=` when switching tabs.

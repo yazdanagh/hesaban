@@ -10,7 +10,7 @@ Hesaban is a curated set of high-craft interactive pages for math, from high sch
 
 3. **Built for quick review and experimentation:** Designed as a fast refresher and intuition playground rather than a learn-from-scratch course—keep copy concise, scannable, and synced to the visuals. A reader should be able to watch the idea, change a parameter, and check what happens.
 
-4. **Consistent experience across every page:** Every topic shares the same visual language, navigation, playback controls, and feel so moving between subjects feels seamless. Use the navy (`#123663`) and warm gold (`#f5b82e`) palette, the shared top navigation, and the same bilingual page chrome.
+4. **Consistent experience across every page:** Every topic shares the same visual language, navigation, playback controls, and feel so moving between subjects feels seamless. Use the navy (`#123663`) and warm gold (`#f5b82e`) palette, the shared top navigation, and the same bilingual page chrome. Interactive lesson pages load `shared/hesaban-player.css` and `shared/hesaban-player.js` so the header, language switcher, Animate / Slides toggle, Play/Pause icons, Slow / Normal / Fast speed control, and mobile layout stay one source of truth.
 
 5. **Memorable, sticky examples:** Anchor each topic in one vivid, unifying real-world scenario (like the Store Scenario tying all the probability distributions together) so the mental model sticks for years. New topics should find an equally concrete through-line.
 
@@ -22,6 +22,6 @@ Hesaban is a curated set of high-craft interactive pages for math, from high sch
 
 8. **Zero friction, anywhere:** Static, self-contained HTML with no backend or logins, crisp on both laptop and phone (no awkward scrolling between graphic and explanation), with optional, subtle sound cues (no voice). Pages should also open from a local static server or `file://`.
 
-9. **Animate and Slides modes:** Every interactive topic page offers a compact Animate / Slides toggle (انیمیشن / اسلاید), persisted in `localStorage` as `hesabanViewMode` and via `?mode=slides`. Slides mode turns the walkthrough into a static deck: each caption beat is one slide, Next/Prev step beat-by-beat across chapters, and the canvas shows the completed keyframe immediately with no timed playback.
+9. **Animate and Slides modes:** Every interactive topic page offers a compact Animate / Slides toggle (انیمیشن / اسلاید), persisted in `localStorage` as `hesabanViewMode` and via `?mode=slides`. Slides mode turns the walkthrough into a static deck: each caption beat is one slide, Next/Prev step beat-by-beat across chapters, and the canvas shows the completed keyframe immediately with no timed playback. Animate mode also offers Slow / Normal / Fast (`آهسته` / `عادی` / `سریع`, `0.55x` / `1x` / `1.8x`) persisted as `hesabanAnimSpeed`; the shared player hides that speed control in Slides mode.
 
 Read this file before adding or revising a topic. Then follow the practical steps in [CONTRIBUTING.md](CONTRIBUTING.md).

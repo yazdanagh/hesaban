@@ -61,6 +61,16 @@ jobs:
                   if source.strip():
                       check_source(f"{html_path} inline script {i+1}", source)
 
+          required_shared = [
+              root / "shared" / "nav.css",
+              root / "shared" / "nav.js",
+              root / "shared" / "hesaban-player.css",
+              root / "shared" / "hesaban-player.js",
+          ]
+          missing_shared = [str(p) for p in required_shared if not p.is_file()]
+          if missing_shared:
+              sys.exit("Missing shared assets: " + ", ".join(missing_shared))
+
           shared_js = sorted((root / "shared").rglob("*.js")) if (root / "shared").exists() else []
           if not shared_js:
               sys.exit("No JavaScript files found under shared/")
@@ -166,7 +176,7 @@ jobs:
           rm -rf "${stage}/.git" "${stage}/.github"
           rm -f "${stage}/README.md" "${stage}/CONTRIBUTING.md" "${stage}/GUIDELINES.md"
 
-          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/rsa2/index.html" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
+          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -f "${stage}/shared/nav.css" ] && [ -f "${stage}/shared/nav.js" ] && [ -f "${stage}/shared/hesaban-player.css" ] && [ -f "${stage}/shared/hesaban-player.js" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/rsa2/index.html" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
             :
           else
             echo "Staged site is missing required files" >&2
@@ -231,7 +241,11 @@ jobs:
             https://hesaban.online/exponents-logarithms/ \
             https://hesaban.online/rsa/ \
             https://hesaban.online/rsa2/ \
-            https://hesaban.online/contributors/
+            https://hesaban.online/contributors/ \
+            https://hesaban.online/shared/hesaban-player.css \
+            https://hesaban.online/shared/hesaban-player.js \
+            https://hesaban.online/shared/nav.css \
+            https://hesaban.online/shared/nav.js
           do
             status="$(curl -fsS -o /dev/null -w '%{http_code}' "${url}")"
             if [ "${status}" != "200" ]; then

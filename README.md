@@ -18,7 +18,9 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 ├── index.html                        # Top-level Hesaban home/hub page
 ├── shared/
 │   ├── nav.css                       # Shared top navigation styles
-│   └── nav.js                        # Topic list, nav renderer, language sync
+│   ├── nav.js                        # Topic list, nav renderer, language sync
+│   ├── hesaban-player.css            # Shared lesson-player chrome and mobile layout
+│   └── hesaban-player.js             # Shared playback, language, mode, and speed controls
 ├── distributions/
 │   └── index.html                    # 9-scene Probability Distributions explainer
 ├── exponents-logarithms/

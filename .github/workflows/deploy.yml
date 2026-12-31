@@ -10,6 +10,7 @@ on:
       - distributions/**
       - exponents-logarithms/**
       - rsa/**
+      - rsa2/**
       - contributors/**
       - adm/**
       - "**/*.html"
@@ -175,7 +176,7 @@ jobs:
           rm -rf "${stage}/.git" "${stage}/.github"
           rm -f "${stage}/README.md" "${stage}/CONTRIBUTING.md" "${stage}/GUIDELINES.md"
 
-          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -f "${stage}/shared/nav.css" ] && [ -f "${stage}/shared/nav.js" ] && [ -f "${stage}/shared/hesaban-player.css" ] && [ -f "${stage}/shared/hesaban-player.js" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
+          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -f "${stage}/shared/nav.css" ] && [ -f "${stage}/shared/nav.js" ] && [ -f "${stage}/shared/hesaban-player.css" ] && [ -f "${stage}/shared/hesaban-player.js" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/rsa2/index.html" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
             :
           else
             echo "Staged site is missing required files" >&2
@@ -239,6 +240,7 @@ jobs:
             https://hesaban.online/distributions/ \
             https://hesaban.online/exponents-logarithms/ \
             https://hesaban.online/rsa/ \
+            https://hesaban.online/rsa2/ \
             https://hesaban.online/contributors/ \
             https://hesaban.online/shared/hesaban-player.css \
             https://hesaban.online/shared/hesaban-player.js \

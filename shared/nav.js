@@ -19,6 +19,13 @@
       fa: "توان و لگاریتم"
     },
     {
+      id: "number-theory",
+      path: "number-theory/index.html",
+      match: "/number-theory",
+      en: "Number Theory",
+      fa: "نظریه اعداد"
+    },
+    {
       id: "rsa",
       path: "rsa/index.html",
       match: "/rsa",

@@ -36,6 +36,7 @@ Then check:
 - Hub, Farsi: [http://localhost:8000/?lang=fa](http://localhost:8000/?lang=fa)
 - Distributions: [http://localhost:8000/distributions/?lang=en](http://localhost:8000/distributions/?lang=en)
 - Exponents & Logarithms: [http://localhost:8000/exponents-logarithms/?lang=fa](http://localhost:8000/exponents-logarithms/?lang=fa)
+- Number Theory: [http://localhost:8000/number-theory/?lang=en](http://localhost:8000/number-theory/?lang=en)
 - RSA Cryptography: [http://localhost:8000/rsa/?lang=en](http://localhost:8000/rsa/?lang=en)
 - Contributors: [http://localhost:8000/contributors/?lang=fa](http://localhost:8000/contributors/?lang=fa)
 - Mobile layout in DevTools at `390x844`

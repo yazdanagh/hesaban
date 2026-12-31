@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Congruences &amp; the Chinese Remainder Theorem — Hesaban</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.65%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.2%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22g%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.5%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23123663%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035V52H7Z%22%20fill%3D%22url%28%23a%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.5%22%20filter%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%2053h50%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="../../shared/nav.css">
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/lesson.css">
+<script>
+(function(){
+  try{
+    var q = new URLSearchParams(location.search).get("lang");
+    var s = null;
+    try { s = localStorage.getItem("probLang"); } catch(e) {}
+    var lang = (q === "fa" || q === "en") ? q : ((s === "fa" || s === "en") ? s : "en");
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  }catch(e){}
+})();
+</script>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">Number theory · synchronized clocks</div>
+      <h1>Congruences &amp; the Chinese Remainder Theorem</h1>
+      <p class="sub">Wrap a number line into a clock, undo multiplication, and rebuild a tick from three remainders.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn ghost lang-toggle" id="langBtn" type="button" title="Switch language / تغییر زبان" aria-label="Switch language / تغییر زبان">
+        <span class="lo lo-en" data-lang="en" lang="en">EN</span><span class="sep" aria-hidden="true">/</span><span class="lo lo-fa" data-lang="fa" lang="fa">فارسی</span>
+      </button>
+      <button class="btn ghost" id="soundBtn" aria-pressed="true" title="Toggle sound (M)">
+        <span id="soundLabel">Sound On</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="chapters" id="chapters" aria-label="Scenes"></nav>
+  <div class="lesson-nav" id="lessonNav">
+    <a data-dir="prev" href="#"></a>
+    <a data-dir="next" href="#"></a>
+  </div>
+
+  <main class="stage">
+    <section class="canvas-card" aria-label="Animation stage">
+      <div class="canvas-wrap"><canvas id="cv"></canvas></div>
+      <div class="scene-progress" aria-hidden="true"><i id="prog"></i></div>
+    </section>
+    <aside class="notes" id="notes">
+      <div class="notes-head">
+        <div class="kicker"><i></i><span id="kicker">Scene 1</span></div>
+        <h2 id="sceneTitle">Congruences &amp; the Chinese Remainder Theorem</h2>
+      </div>
+      <div class="beats" id="beats"></div>
+      <div class="controls-side" id="params"></div>
+    </aside>
+  </main>
+
+  <footer class="bar">
+    <div class="mode-toggle" id="modeToggle" role="group" aria-label="View mode">
+      <button type="button" data-mode="animate" aria-pressed="true">Animate</button>
+      <button type="button" data-mode="slides" aria-pressed="false">Slides</button>
+    </div>
+    <div class="transport">
+      <button class="btn" id="prevBtn" title="Previous scene (Left arrow)">Previous</button>
+      <button class="btn play" id="playBtn" title="Play or pause (Space)">Play</button>
+      <button class="btn" id="replayBtn" title="Replay this scene">Replay</button>
+      <button class="btn" id="nextBtn" title="Next scene (Right arrow)">Next</button>
+      <label class="toggle"><input type="checkbox" id="autoAdv" checked> Auto-advance</label>
+    </div>
+    <div class="time" id="timeLabel">0:00 / 0:14</div>
+    <div class="hint">Space play/pause · ← → scenes · M mute</div>
+  </footer>
+</div>
+<script src="../shared/math.js"></script>
+<script src="../shared/draw.js"></script>
+<script src="../shared/lesson.js"></script>
+<script src="./page.js"></script>
+<script src="../../shared/nav.js" data-root="../.."></script>
+</body>
+</html>

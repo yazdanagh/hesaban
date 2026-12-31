@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Theory — Hesaban</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.65%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.2%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22g%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.5%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23123663%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035V52H7Z%22%20fill%3D%22url%28%23a%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.5%22%20filter%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%2053h50%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="../shared/nav.css">
+<link rel="stylesheet" href="./shared/fonts.css">
+<script>
+(function(){
+  try{
+    var q = new URLSearchParams(location.search).get("lang");
+    var s = null;
+    try { s = localStorage.getItem("probLang"); } catch(e) {}
+    var lang = (q === "fa" || q === "en") ? q : ((s === "fa" || s === "en") ? s : "en");
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  --bg:#f3eee4; --paper:#fffdf8; --ink:#1d2733; --muted:#5d6b7a; --line:#e4dccb;
+  --navy:#123663; --navy2:#1d4e89; --gold:#f5b82e; --gold-soft:#f3d7a1;
+  --shadow:0 10px 30px rgba(28,36,48,.10), 0 2px 6px rgba(28,36,48,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%}
+body{
+  min-height:100%;
+  color:var(--ink);
+  font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #fff8ea 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #e7f0fb 0%, transparent 55%),
+    var(--bg);
+}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:22px 18px 36px}
+.hero{
+  background:linear-gradient(135deg,#0e2748 0%, #173e6e 55%, #1d4e89 100%);
+  color:#fff;border-radius:22px;padding:28px 26px 24px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset-inline-end:-40px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle, rgba(245,184,46,.22), transparent 70%);pointer-events:none;
+}
+.hero-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft);font-weight:800}
+h1{margin:8px 0 8px;font-family:"Fraunces",Georgia,"Times New Roman",serif;font-weight:650;font-size:clamp(26px,4vw,42px);letter-spacing:-.02em;line-height:1.15}
+.lead{margin:0;max-width:46rem;color:#d5e4f6;font-size:16px;line-height:1.55}
+.lang-toggle{
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;
+  border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.lang-toggle .lo{opacity:.6}
+.lang-toggle .lo.on{opacity:1;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--gold-soft)}
+.lang-toggle .sep{opacity:.45}
+.lang-toggle .lo-fa{font-family:"Vazirmatn","Geeza Pro","Segoe UI",Tahoma,sans-serif;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{
+  display:flex;flex-direction:column;gap:10px;min-width:0;
+  background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;
+  box-shadow:var(--shadow);text-decoration:none;color:inherit;
+  transition:transform .12s ease, box-shadow .15s ease;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(28,36,48,.12)}
+.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.badge{
+  display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;
+  font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+}
+.badge.live{background:#e7f6ee;color:#1f7a45}
+.card h2{margin:0;font-family:"Fraunces",Georgia,"Times New Roman",serif;font-size:24px;line-height:1.2;color:var(--navy)}
+.card p{margin:0;color:#334155;font-size:15px;line-height:1.5}
+.card .mods{margin:0;color:#5d6b7a;font-size:13.5px;font-weight:800}
+.card .go{margin-top:auto;font-weight:800;color:var(--navy2);font-size:14px}
+.math{font-family:"Fraunces",Georgia,serif;unicode-bidi:isolate}
+html[lang="fa"] body, html[lang="fa"] h1, html[lang="fa"] h2, html[lang="fa"] button, html[lang="fa"] .card{
+  font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+html[lang="fa"] h1, html[lang="fa"] h2{font-weight:800;letter-spacing:0;line-height:1.4}
+html[lang="fa"] .eyebrow, html[lang="fa"] .badge{letter-spacing:0;text-transform:none}
+html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
+@media (max-width:768px){
+  .wrap{padding:12px 12px 24px}
+  .hero{padding:18px 16px 16px;border-radius:18px}
+  h1{font-size:26px}
+  .grid{grid-template-columns:1fr;gap:12px}
+  .card h2{font-size:21px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <p class="eyebrow" id="eyebrow">Phase 1 · route to RSA</p>
+      <button class="lang-toggle" id="langBtn" type="button" title="Switch language / تغییر زبان" aria-label="Switch language / تغییر زبان">
+        <span class="lo lo-en" data-lang="en" lang="en">EN</span><span class="sep" aria-hidden="true">/</span><span class="lo lo-fa" data-lang="fa" lang="fa">فارسی</span>
+      </button>
+    </div>
+    <h1 id="title">Number Theory</h1>
+    <p class="lead" id="lead">Six workshop modules lead from unique factorization to Euler’s theorem, then into the existing RSA lesson.</p>
+  </section>
+
+  <section class="grid" aria-label="Lessons">
+    <a class="card" id="cardDiv" href="./divisibility/index.html">
+      <div class="card-top"><span class="badge live" id="badgeDiv">Live</span></div>
+      <h2 id="divTitle">Divisibility &amp; the Euclidean Algorithm</h2>
+      <p class="mods" id="divMods">Modules 1–2 · primes, sieves, Bézout</p>
+      <p id="divDesc">Factor 360, sieve a tray of blanks, tile a 252 × 105 panel, and write 21 as an integer combination.</p>
+      <span class="go" id="divGo">Open the lesson →</span>
+    </a>
+    <a class="card" id="cardCong" href="./congruences/index.html">
+      <div class="card-top"><span class="badge live" id="badgeCong">Live</span></div>
+      <h2 id="congTitle">Congruences &amp; the Chinese Remainder Theorem</h2>
+      <p class="mods" id="congMods">Modules 3–4 · clocks, inverses, CRT</p>
+      <p id="congDesc">Wrap −3 onto seat 8 of an 11-clock, invert 7, and rebuild the tick 23 from remainders modulo 3, 5 and 7.</p>
+      <span class="go" id="congGo">Open the lesson →</span>
+    </a>
+    <a class="card" id="cardPow" href="./periodic-powers/index.html">
+      <div class="card-top"><span class="badge live" id="badgePow">Live</span></div>
+      <h2 id="powTitle">Fermat &amp; Euler</h2>
+      <p class="mods" id="powMods">Modules 5–6 · fast powers and φ(n)</p>
+      <p id="powDesc">Shuffle an 11-clock, compute 3¹³ mod 17 by repeated squaring, and count the four coprime residues modulo 10.</p>
+      <span class="go" id="powGo">Open the lesson →</span>
+    </a>
+    <a class="card" id="cardRsa" href="../rsa/index.html">
+      <div class="card-top"><span class="badge live" id="badgeRsa">Live</span></div>
+      <h2 id="rsaTitle">RSA Cryptography</h2>
+      <p class="mods" id="rsaMods">Course destination · existing lesson</p>
+      <p id="rsaDesc">See how unique factorization, inverses, fast powers and Euler’s theorem lock and unlock a message.</p>
+      <span class="go" id="rsaGo">Open the explainer →</span>
+    </a>
+  </section>
+</main>
+<script>
+(function(){
+  "use strict";
+  var COPY = {
+    en: {
+      docTitle: "Number Theory — Hesaban",
+      eyebrow: "Phase 1 · route to RSA",
+      title: "Number Theory",
+      lead: "Six workshop modules lead from unique factorization to Euler’s theorem, then into the existing RSA lesson.",
+      live: "Live",
+      divTitle: "Divisibility & the Euclidean Algorithm",
+      divMods: "Modules 1–2 · primes, sieves, Bézout",
+      divDesc: "Factor 360, sieve a tray of blanks, tile a 252 × 105 panel, and write 21 as an integer combination.",
+      divGo: "Open the lesson →",
+      congTitle: "Congruences & the Chinese Remainder Theorem",
+      congMods: "Modules 3–4 · clocks, inverses, CRT",
+      congDesc: "Wrap −3 onto seat 8 of an 11-clock, invert 7, and rebuild the tick 23 from remainders modulo 3, 5 and 7.",
+      congGo: "Open the lesson →",
+      powTitle: "Fermat & Euler",
+      powMods: "Modules 5–6 · fast powers and φ(n)",
+      powDesc: "Shuffle an 11-clock, compute 3¹³ mod 17 by repeated squaring, and count the four coprime residues modulo 10.",
+      powGo: "Open the lesson →",
+      rsaTitle: "RSA Cryptography",
+      rsaMods: "Course destination · existing lesson",
+      rsaDesc: "See how unique factorization, inverses, fast powers and Euler’s theorem lock and unlock a message.",
+      rsaGo: "Open the explainer →",
+      langTitle: "Switch language / تغییر زبان",
+      lessons: "Lessons"
+    },
+    fa: {
+      docTitle: "نظریه اعداد — حسابان",
+      eyebrow: "فاز ۱ · مسیر تا RSA",
+      title: "نظریه اعداد",
+      lead: "شش پیمانهٔ کارگاهی از تجزیهٔ یکتا تا قضیهٔ اویلر می‌روند و سپس به درس موجود RSA می‌رسند.",
+      live: "زنده",
+      divTitle: "بخش‌پذیری و الگوریتم اقلیدس",
+      divMods: "پیمانه‌های ۱–۲ · عددهای اول، غربال، بزو",
+      divDesc: "۳۶۰ را تجزیه کنید، سینی قطعه‌ها را غربال کنید، تختهٔ ۲۵۲ × ۱۰۵ را کاشی کنید، و ۲۱ را به‌صورت ترکیب صحیح بنویسید.",
+      divGo: "← باز کردن درس",
+      congTitle: "همنهشتی و قضیه باقی‌مانده چینی",
+      congMods: "پیمانه‌های ۳–۴ · ساعت، وارون، باقی چینی",
+      congDesc: "۳− را روی جایگاه ۸ ساعت ۱۱ بنشانید، ۷ را وارون کنید، و تیک ۲۳ را از باقی‌های پیمانهٔ ۳، ۵ و ۷ بازسازی کنید.",
+      congGo: "← باز کردن درس",
+      powTitle: "قضیه‌های فرما و اویلر",
+      powMods: "پیمانه‌های ۵–۶ · توان سریع و φ(n)",
+      powDesc: "ساعت ۱۱ را جابه‌جا کنید، ۳¹³ به پیمانهٔ ۱۷ را با مربع‌سازی پیاپی حساب کنید، و چهار ماندهٔ اول نسبت به ۱۰ را بشمارید.",
+      powGo: "← باز کردن درس",
+      rsaTitle: "رمزنگاری RSA",
+      rsaMods: "مقصد دوره · درس موجود",
+      rsaDesc: "ببینید تجزیهٔ یکتا، وارون، توان سریع و قضیهٔ اویلر چگونه پیامی را قفل و باز می‌کنند.",
+      rsaGo: "← باز کردن آموزش",
+      langTitle: "تغییر زبان / Switch language",
+      lessons: "درس‌ها"
+    }
+  };
+  var lang = "en";
+  function initialLang(){
+    var q = new URLSearchParams(location.search).get("lang");
+    if(q === "fa" || q === "en") return q;
+    try{
+      var s = localStorage.getItem("probLang");
+      if(s === "fa" || s === "en") return s;
+    }catch(e){}
+    return "en";
+  }
+  function withLang(href){
+    return href.split("?")[0] + "?lang=" + encodeURIComponent(lang);
+  }
+  function apply(){
+    var u = COPY[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    document.title = u.docTitle;
+    document.getElementById("eyebrow").textContent = u.eyebrow;
+    document.getElementById("title").textContent = u.title;
+    document.getElementById("lead").textContent = u.lead;
+    ["Div","Cong","Pow","Rsa"].forEach(function(k){
+      document.getElementById("badge"+k).textContent = u.live;
+    });
+    document.getElementById("divTitle").textContent = u.divTitle;
+    document.getElementById("divMods").textContent = u.divMods;
+    document.getElementById("divDesc").textContent = u.divDesc;
+    document.getElementById("divGo").textContent = u.divGo;
+    document.getElementById("congTitle").textContent = u.congTitle;
+    document.getElementById("congMods").textContent = u.congMods;
+    document.getElementById("congDesc").textContent = u.congDesc;
+    document.getElementById("congGo").textContent = u.congGo;
+    document.getElementById("powTitle").textContent = u.powTitle;
+    document.getElementById("powMods").textContent = u.powMods;
+    document.getElementById("powDesc").textContent = u.powDesc;
+    document.getElementById("powGo").textContent = u.powGo;
+    document.getElementById("rsaTitle").textContent = u.rsaTitle;
+    document.getElementById("rsaMods").textContent = u.rsaMods;
+    document.getElementById("rsaDesc").textContent = u.rsaDesc;
+    document.getElementById("rsaGo").textContent = u.rsaGo;
+    document.getElementById("langBtn").title = u.langTitle;
+    document.querySelector(".grid").setAttribute("aria-label", u.lessons);
+    document.getElementById("cardDiv").href = withLang("./divisibility/index.html");
+    document.getElementById("cardCong").href = withLang("./congruences/index.html");
+    document.getElementById("cardPow").href = withLang("./periodic-powers/index.html");
+    document.getElementById("cardRsa").href = withLang("../rsa/index.html");
+    document.querySelectorAll("#langBtn .lo").forEach(function(el){
+      el.classList.toggle("on", el.dataset.lang === lang);
+    });
+    if(window.HesabanNav) window.HesabanNav.refresh(lang);
+    try{ window.dispatchEvent(new CustomEvent("hesaban:lang", {detail:{lang:lang}})); }catch(e){}
+  }
+  function setLang(next, persist){
+    lang = next === "fa" ? "fa" : "en";
+    if(persist){
+      try{ localStorage.setItem("probLang", lang); }catch(e){}
+      try{
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }catch(e){}
+    }
+    apply();
+  }
+  document.getElementById("langBtn").addEventListener("click", function(){
+    setLang(lang === "fa" ? "en" : "fa", true);
+  });
+  lang = initialLang();
+  apply();
+})();
+</script>
+<script src="../shared/nav.js" data-root=".."></script>
+</body>
+</html>

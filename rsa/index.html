@@ -70,6 +70,9 @@ html[lang="fa"] .clock-tip p{line-height:1.8}
   .toggle-row{min-height:40px}
   .toggle-row input{width:22px;height:22px}
 }
+@media (max-width:768px){
+  #prevLesson{display:none !important}
+}
 </style>
 </head>
 <body>
@@ -135,6 +138,7 @@ html[lang="fa"] .clock-tip p{line-height:1.8}
     </div>
     <div class="time" id="timeLabel">0:00 / 0:14</div>
     <div class="hint">Space play/pause · ← → scenes · M mute</div>
+    <a id="prevLesson" href="../number-theory/periodic-powers/index.html" style="color:#1d4e89;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap">← Previous lesson</a>
   </footer>
 </div>
 <script src="../shared/hesaban-player.js"></script>
@@ -1736,6 +1740,11 @@ function applyChrome(){
   langBtn.querySelectorAll(".lo").forEach(el=> el.classList.toggle("on", el.dataset.lang === lang));
   langBtn.setAttribute("aria-pressed", lang === "fa" ? "true" : "false");
   updatePlayBtn();
+  const prevLesson = document.getElementById("prevLesson");
+  if(prevLesson){
+    prevLesson.textContent = lang==="fa" ? "→ درس قبل" : "← Previous lesson";
+    prevLesson.href = "../number-theory/periodic-powers/index.html?lang=" + encodeURIComponent(lang);
+  }
   if(window.HesabanNav) window.HesabanNav.refresh(lang);
   try{ window.dispatchEvent(new CustomEvent("hesaban:lang", {detail:{lang:lang}})); }catch(e){}
 }

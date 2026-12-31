@@ -8,6 +8,7 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 - Hub, Farsi / فارسی: https://hesaban.online/?lang=fa
 - Probability Distributions: https://hesaban.online/distributions/
 - Exponents & Logarithms: https://hesaban.online/exponents-logarithms/
+- Number Theory: https://hesaban.online/number-theory/
 - RSA Cryptography: https://hesaban.online/rsa/
 - Contributors: https://hesaban.online/contributors/
 
@@ -25,6 +26,12 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 │   └── index.html                    # 9-scene Probability Distributions explainer
 ├── exponents-logarithms/
 │   └── index.html                    # Bilingual starter page, ready to populate
+├── number-theory/
+│   ├── index.html                    # Phase 1 course index
+│   ├── divisibility/index.html       # Modules 1–2
+│   ├── congruences/index.html        # Modules 3–4
+│   ├── periodic-powers/index.html    # Modules 5–6
+│   └── shared/                       # Fonts, playback, math, and canvas helpers
 ├── rsa/
 │   └── index.html                    # 7-scene RSA Cryptography explainer
 ├── contributors/
@@ -48,6 +55,14 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 7. Normal
 8. Uniform
 9. Lognormal
+
+## Number Theory
+
+Phase 1 of the bilingual Number Theory course lives under `number-theory/`. Three animated lessons cover Modules 1–6 and then link into RSA:
+
+1. Divisibility & the Euclidean Algorithm — `/number-theory/divisibility/`
+2. Congruences & the Chinese Remainder Theorem — `/number-theory/congruences/`
+3. Fermat & Euler — `/number-theory/periodic-powers/`
 
 ## RSA Cryptography
 

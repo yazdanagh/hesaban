@@ -130,6 +130,13 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
 }
 .ip{font-variant-numeric:tabular-nums;font-weight:800}
 .muted{color:var(--muted)}
+.session-loc{
+  display:inline-flex;align-items:flex-start;gap:6px;min-width:0;max-width:14em;
+}
+.session-loc .place{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;
+}
+.visits-table{width:100%;border-collapse:collapse;min-width:0}
 .geo-section-head{
   display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;
   margin:0 0 12px;
@@ -313,14 +320,15 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
   <section class="section card">
     <div class="card-head">
       <h2>Recent Visits</h2>
-      <input class="search" id="search" type="search" placeholder="Filter by IP, page, or source" aria-label="Filter recent visits by IP, page, or source">
+      <input class="search" id="search" type="search" placeholder="Filter by IP, location, page, or source" aria-label="Filter recent visits by IP, location, page, or source">
     </div>
     <div class="table-wrap">
-      <table>
+      <table class="visits-table">
         <thead>
           <tr>
             <th>Time</th>
             <th>IP</th>
+            <th>Location</th>
             <th>Kind</th>
             <th>Device</th>
             <th>Pages</th>
@@ -438,7 +446,10 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
         languages: ["en"],
         source: "direct",
         pageviews: 8,
-        requests: 19
+        requests: 19,
+        country: "United States",
+        country_code: "US",
+        city: "Santa Clara"
       },
       {
         ip: "198.51.100.42",
@@ -451,7 +462,9 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
         languages: ["fa"],
         source: "chatgpt.com",
         pageviews: 5,
-        requests: 12
+        requests: 12,
+        country: "Iran",
+        country_code: "IR"
       },
       {
         ip: "203.0.113.18",
@@ -551,6 +564,41 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
   function visitorShare(visitors, total){
     if(!total) return "0%";
     return Math.round((num(visitors) / total) * 100) + "%";
+  }
+  function sessionLocation(session){
+    var city = String(session && session.city || "").trim();
+    var country = String(session && session.country || "").trim();
+    var code = String(session && session.country_code || "").trim().toUpperCase();
+    if(!city && !country){
+      return { empty: true, label: "—", title: "", search: "" };
+    }
+    var compactCountry = /^[A-Z]{2}$/.test(code) && code !== "XX" && code !== "ZZ" && code !== "UN" ? code : country;
+    var label;
+    var title;
+    if(city && country){
+      label = city + ", " + compactCountry;
+      title = city + ", " + country;
+    }else if(country){
+      label = country;
+      title = country;
+    }else{
+      label = city;
+      title = city;
+    }
+    return {
+      empty: false,
+      flag: flagEmoji(code),
+      label: label,
+      title: title,
+      search: [city, country, code].filter(Boolean).join(" ")
+    };
+  }
+  function locationHtml(session){
+    var loc = sessionLocation(session);
+    if(loc.empty) return '<span class="muted">—</span>';
+    return '<span class="session-loc" title="' + esc(loc.title) + '">' +
+      '<span class="geo-flag" aria-hidden="true">' + loc.flag + "</span>" +
+      '<span class="place">' + esc(loc.label) + "</span></span>";
   }
 
   function setBanner(kind, text){
@@ -796,7 +844,8 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
       session.source,
       (session.pages || []).join(" "),
       session.device,
-      session.browser
+      session.browser,
+      sessionLocation(session).search
     ].join(" ").toLowerCase();
     return hay.indexOf(q) !== -1;
   }
@@ -820,7 +869,7 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
     var body = $("sessionBody");
     var cards = $("sessionCards");
     if(!rows.length){
-      body.innerHTML = '<tr><td colspan="8" class="muted">No visits match this filter.</td></tr>';
+      body.innerHTML = '<tr><td colspan="9" class="muted">No visits match this filter.</td></tr>';
       cards.innerHTML = '<p class="empty">No visits match this filter.</p>';
       return;
     }
@@ -828,6 +877,7 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
       return "<tr>" +
         "<td>" + esc(formatWhen(s.last_seen)) + "</td>" +
         '<td class="ip">' + esc(s.ip) + "</td>" +
+        "<td>" + locationHtml(s) + "</td>" +
         "<td><span class=\"badge " + (s.is_bot ? "bot" : "human") + "\">" + (s.is_bot ? "Bot" : "Human") + "</span></td>" +
         "<td>" + esc(s.device || "—") + '<div class="muted">' + esc(s.browser || "") + "</div></td>" +
         "<td>" + pagesPills(s.pages) + "</td>" +
@@ -841,6 +891,7 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
         '<div class="row"><strong class="ip">' + esc(s.ip) + "</strong>" +
         '<span class="badge ' + (s.is_bot ? "bot" : "human") + '">' + (s.is_bot ? "Bot" : "Human") + "</span></div>" +
         '<div class="sub">' + esc(formatWhen(s.last_seen)) + " · " + esc(s.device || "—") + " · " + esc(s.browser || "") + "</div>" +
+        '<div class="sub">' + locationHtml(s) + "</div>" +
         '<div class="sub">' + pagesPills(s.pages) + "</div>" +
         '<div class="sub">' + esc((s.languages || []).map(langLabel).join(", ") || "Unspecified") +
         " · " + esc(s.source || "direct") +

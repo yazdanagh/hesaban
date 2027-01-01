@@ -27,7 +27,6 @@ const state = {
   sieveN: 50, sieveStep: 0, sieveAuto: true,
   euA: 48, euB: 18,
   bzA: 48, bzB: 18,
-  invA: 7, invM: 26,
   predDiv: "", predDivDone: false,
   predSieve: "", predSieveDone: false,
   predEu: "", predEuDone: false,
@@ -59,20 +58,24 @@ function U(){
     eyebrow:"نظریه اعداد · باقی‌مانده، عدد اول و ب‌م‌م",
     h1:"بخش‌پذیری و الگوریتم اقلیدس",
     sub:"۱۲ را به دسته‌های برابر تقسیم کنید، ۴۸ و ۱۸ را تجزیه کنید، عددهای اول را غربال کنید، سپس مستطیل را تا ب‌م‌م کاشی کنید.",
-    sceneOf:(i)=>"صحنهٔ "+faNum(i)+" از "+faNum(6),
-    sceneTag:(i)=>"صحنهٔ "+faNum(i)+"/"+faNum(6),
-    groups:{Div:"بخش‌پذیری", Prime:"اول", Sieve:"غربال", Euclid:"اقلیدس", Bezout:"بزو", Bridge:"وارون"},
+    sceneOf:(i)=>"صحنهٔ "+faNum(i)+" از "+faNum(5),
+    sceneTag:(i)=>"صحنهٔ "+faNum(i)+"/"+faNum(5),
+    groups:{Div:"بخش‌پذیری", Prime:"اول", Sieve:"غربال", Euclid:"اقلیدس", Bezout:"بزو"},
     prevLesson:"→ نظریه اعداد", nextLesson:"همنهشتی ←",
+    nextHandoff:"درس بعد: همنهشتی و باقی چینی",
+    nextHandoffNote:"وارون‌های پیمانه‌ای در درس همنهشتی می‌آیند.",
     replay:"پخش دوبارهٔ این صحنه"
   } : {
     docTitle:"Divisibility & the Euclidean Algorithm — Hesaban",
     eyebrow:"Number theory · remainders, primes, and gcd",
     h1:"Divisibility & the Euclidean Algorithm",
     sub:"Group 12 into equal piles, factor 48 and 18, sieve primes, then tile a rectangle down to the gcd.",
-    sceneOf:(i)=>"Scene "+i+" of 6",
-    sceneTag:(i)=>"scene "+i+"/6",
-    groups:{Div:"Divisibility", Prime:"Primes", Sieve:"Sieve", Euclid:"Euclid", Bezout:"Bézout", Bridge:"Inverses"},
+    sceneOf:(i)=>"Scene "+i+" of 5",
+    sceneTag:(i)=>"scene "+i+"/5",
+    groups:{Div:"Divisibility", Prime:"Primes", Sieve:"Sieve", Euclid:"Euclid", Bezout:"Bézout"},
     prevLesson:"← Number theory", nextLesson:"Congruences →",
+    nextHandoff:"Next lesson: Congruences & CRT",
+    nextHandoffNote:"Modular inverses come next in Congruences & CRT.",
     replay:"Replay this scene"
   };
 }
@@ -212,20 +215,12 @@ const scenes = [
       {at:4.0, html:"<h3>Rewrite the last remainder</h3><p>"+M("6 = 18 − 1·12")+". The remainder 12 is still written in terms of 48 and 18.</p>"},
       {at:8.2, html:"<h3>Substitute 12</h3><p>"+M("12 = 48 − 2·18")+", so "+M("6 = 18 − (48 − 2·18) = 3·18 − 48")+".</p>"},
       {at:12.6, cls:"formula", html:"<h3>One valid pair</h3><p>"+M("18·3 + 48·(−1) = 6")+". The gcd is the smallest positive integer of the form "+M("ax + by")+". Other pairs exist: "+M("(x, y)")+" is not unique.</p>"},
-      {at:16.8, cls:"example", html:"<h3>Check a pair yourself</h3><p>Edit "+M("(a, b)")+" in this chapter. The page shows one pair "+M("(x, y)")+" and the live value of "+M("ax + by")+".</p>"}
-    ]},
-  {id:"bridge", short:"Inverse", group:"Bridge", dur:18, title:"Inverses & the RSA Bridge",
-    beats:[
-      {at:0, html:"<h3>When an inverse exists</h3><p>For "+M("m &gt; 1")+", "+M("a")+" has a multiplicative inverse modulo "+M("m")+" exactly when "+M("gcd(a, m) = 1")+".</p>"},
-      {at:3.8, html:"<h3>7 modulo 26</h3><p>Bézout gives "+M("7·15 + 26·(−4) = 1")+". Reducing modulo 26, "+M("7·15 ≡ 1")+", so "+M("7⁻¹ ≡ 15 (mod 26)")+".</p>"},
-      {at:8.4, html:"<h3>6 modulo 26 fails</h3><p>"+M("gcd(6, 26) = 2")+". No integer "+M("x")+" satisfies "+M("6x ≡ 1 (mod 26)")+", because every combination of 6 and 26 is a multiple of 2.</p>"},
-      {at:12.6, cls:"formula", html:"<h3>RSA needs that inverse</h3><p>RSA chooses "+M("e")+" coprime to "+M("φ(n)")+" and sets the private exponent "+M("d = e⁻¹ mod φ(n)")+". Without Bézout, that private key cannot be built.</p>"},
-      {at:15.6, cls:"example", html:"<h3>Next lessons</h3><p>Congruences continue this story on the clock. RSA uses the inverse as a private key. Open <a href='../congruences/index.html'>Congruences</a> or <a href='../../rsa/index.html'>RSA</a>.</p>"}
+      {at:16.8, cls:"example", html:"<h3>Next: Congruences &amp; CRT</h3><p>Edit "+M("(a, b)")+" in this chapter. The page shows one pair "+M("(x, y)")+" and the live value of "+M("ax + by")+". Modular inverses come next in <a href='../congruences/index.html'>Congruences &amp; CRT</a>.</p>"}
     ]}
 ];
 
-const FA_SHORT = ["تقسیم","تجزیه","غربال","اقلیدس","بزو","وارون"];
-const FA_TITLE = ["بخش‌پذیری و باقی‌مانده","عددهای اول و تجزیهٔ یکتا","غربال اراتستن","ب‌م‌م و الگوریتم اقلیدس","اتحاد بزو و اقلیدس گسترش‌یافته","وارون و پل RSA"];
+const FA_SHORT = ["تقسیم","تجزیه","غربال","اقلیدس","بزو"];
+const FA_TITLE = ["بخش‌پذیری و باقی‌مانده","عددهای اول و تجزیهٔ یکتا","غربال اراتستن","ب‌م‌م و الگوریتم اقلیدس","اتحاد بزو و اقلیدس گسترش‌یافته"];
 const FA_BEATS = [
   [
     "<h3>دوازده مهره</h3><p>با "+M("b = 12")+" مهره آغاز کنید. مقسوم‌علیه مثبت "+M("a")+" می‌کوشد آن‌ها را در دسته‌های هم‌اندازهٔ "+M("a")+" بچیند.</p>",
@@ -260,14 +255,7 @@ const FA_BEATS = [
     "<h3>آخرین باقی را بازنویسی کنید</h3><p>"+M("6 = 18 − 1·12")+". باقی ۱۲ هنوز برحسب ۴۸ و ۱۸ نوشته می‌شود.</p>",
     "<h3>۱۲ را جایگزین کنید</h3><p>"+M("12 = 48 − 2·18")+"، پس "+M("6 = 18 − (48 − 2·18) = 3·18 − 48")+".</p>",
     "<h3>یک جفت معتبر</h3><p>"+M("18·3 + 48·(−1) = 6")+". ب‌م‌م کوچک‌ترین عدد صحیح مثبت به‌شکل "+M("ax + by")+" است. جفت‌های دیگری هم هست: "+M("(x, y)")+" یکتا نیست.</p>",
-    "<h3>خودتان یک جفت را بیازمایید</h3><p>در همین فصل "+M("(a, b)")+" را عوض کنید. صفحه یک جفت "+M("(x, y)")+" و مقدار زندهٔ "+M("ax + by")+" را نشان می‌دهد.</p>"
-  ],
-  [
-    "<h3>کی وارون هست</h3><p>برای "+M("m &gt; 1")+"، عدد "+M("a")+" دقیقاً وقتی وارون ضربی به پیمانهٔ "+M("m")+" دارد که "+M("gcd(a, m) = 1")+".</p>",
-    "<h3>۷ به پیمانهٔ ۲۶</h3><p>بزو می‌دهد "+M("7·15 + 26·(−4) = 1")+". به پیمانهٔ ۲۶، "+M("7·15 ≡ 1")+"، پس "+M("7⁻¹ ≡ 15 (mod 26)")+".</p>",
-    "<h3>۶ به پیمانهٔ ۲۶ شکست می‌خورد</h3><p>"+M("gcd(6, 26) = 2")+". هیچ عدد صحیح "+M("x")+" در "+M("6x ≡ 1 (mod 26)")+" صدق نمی‌کند، چون هر ترکیب ۶ و ۲۶ مضرب ۲ است.</p>",
-    "<h3>RSA به آن وارون نیاز دارد</h3><p>RSA عدد "+M("e")+" را نسبت به "+M("φ(n)")+" اول انتخاب می‌کند و نمای خصوصی را "+M("d = e⁻¹ mod φ(n)")+" می‌گذارد. بدون بزو آن کلید خصوصی ساخته نمی‌شود.</p>",
-    "<h3>درس‌های بعد</h3><p>همنهشتی همین داستان را روی ساعت ادامه می‌دهد. RSA وارون را کلید خصوصی می‌کند. <a href='../congruences/index.html'>همنهشتی</a> یا <a href='../../rsa/index.html'>RSA</a> را باز کنید.</p>"
+    "<h3>بعد: همنهشتی و باقی چینی</h3><p>در همین فصل "+M("(a, b)")+" را عوض کنید. صفحه یک جفت "+M("(x, y)")+" و مقدار زندهٔ "+M("ax + by")+" را نشان می‌دهد. وارون‌های پیمانه‌ای در <a href='../congruences/index.html'>همنهشتی و باقی چینی</a> می‌آیند.</p>"
   ]
 ];
 
@@ -629,54 +617,12 @@ function drawBezout(c, t){
   if(subP>0){ /* substitution already listed by beat */ }
 }
 
-function drawBridge(c, t){
-  D.workshop(c, W, H);
-  const a = state.invA, m = state.invM;
-  const g = MathNT.gcd(a, m);
-  const inv = MathNT.modInv(a, m);
-  const bix = beatIndex(t, 5);
-  D.text(c, T("Modular inverses", "وارون‌های پیمانه‌ای"), 48, 44, {size:24, weight:"800", color:COL.ink});
-  const leftHot = state.invA===7;
-  D.card(c, 50, 90, 540, 560, 18, leftHot ? "#f4fff8" : "#fff", leftHot ? COL.gcd : "#e4dccb");
-  D.card(c, 620, 90, 530, 560, 18, !leftHot ? "#fff5f5" : "#fff", !leftHot ? COL.remainder : "#e4dccb");
-  D.text(c, T("Coprime: inverse exists", "نسبت به هم اول: وارون هست"), 74, 130, {size:20, weight:"800", color:COL.gcd});
-  D.text(c, T("Shared factor: no inverse", "عامل مشترک: وارون نیست"), 644, 130, {size:20, weight:"800", color:COL.remainder});
-
-  const p1 = (isSlides()||reduced()) ? 1 : D.progress(t, 3.8, 7.6);
-  D.text(c, "gcd(7, 26) = 1", 74, 180, {size:24, weight:"800", color:COL.ink});
-  if(p1>0.2 || bix>=1){
-    D.text(c, "7·15 + 26·(−4) = 1", 74, 230, {size:24, weight:"800", color:COL.ink});
-    D.text(c, "7·15 = 105 = 4·26 + 1", 74, 274, {size:20, weight:"800", color:"#334155"});
-    D.text(c, "7⁻¹ ≡ 15 (mod 26)", 74, 324, {size:26, weight:"800", color:COL.gcd});
-  }
-  const p2 = (isSlides()||reduced()) ? 1 : D.progress(t, 8.4, 11.8);
-  D.text(c, "gcd(6, 26) = 2", 644, 180, {size:24, weight:"800", color:COL.ink});
-  if(p2>0.2 || bix>=2){
-    D.text(c, T("2 divides every 6x + 26y", "۲ هر ۶x + ۲۶y را می‌شمارد"), 644, 230, {size:20, weight:"800"});
-    D.text(c, T("so 6x ≢ 1 (mod 26)", "پس ۶x ≢ ۱ (mod ۲۶)"), 644, 274, {size:22, weight:"800", color:COL.remainder});
-    D.text(c, T("no inverse", "وارون ندارد"), 644, 324, {size:26, weight:"800", color:COL.remainder});
-  }
-  D.formulaBar(c, 74, 380, 490, [
-    T("current pair","جفت جاری"),
-    "gcd("+N(a)+", "+N(m)+") = "+N(g),
-    inv==null ? T("inverse does not exist","وارون وجود ندارد") : (N(a)+"⁻¹ ≡ "+N(inv)+" (mod "+N(m)+")")
-  ]);
-  if(bix>=3){
-    D.card(c, 644, 380, 480, 230, 16, "#fff9ee", "#f0b429");
-    D.text(c, "d = e⁻¹ mod φ(n)", 668, 430, {size:24, weight:"800", color:COL.ink});
-    D.text(c, T("RSA private exponent", "نمای خصوصی RSA"), 668, 470, {size:18, weight:"800"});
-    D.text(c, T("Needs gcd(e, φ(n)) = 1", "نیاز دارد gcd(e, φ(n)) = 1"), 668, 510, {size:18, weight:"800", color:COL.gcd});
-    D.text(c, T("Then ed ≡ 1 (mod φ(n))", "سپس ed ≡ ۱ (mod φ(n))"), 668, 548, {size:18, weight:"800"});
-  }
-}
-
 function draw(scene, t){
   if(scene===0) drawDiv(ctx, t);
   else if(scene===1) drawFactor(ctx, t);
   else if(scene===2) drawSieve(ctx, t);
   else if(scene===3) drawEuclid(ctx, t);
-  else if(scene===4) drawBezout(ctx, t);
-  else drawBridge(ctx, t);
+  else drawBezout(ctx, t);
 }
 
 function currentBeatIndex(){
@@ -791,11 +737,8 @@ function renderParams(){
       html += '<p class="math" dir="ltr">'+pack.a+'·('+pack.x+') + '+pack.b+'·('+pack.y+') = '+pack.check+'</p>';
     }
     html += '<div class="check" data-scope="bezout"><h3>'+T("Self-check","خودآزمایی")+'</h3><p>'+T("Does your pair satisfy ax + by = gcd? Enter ax+by.","آیا جفت شما ax + by = gcd را می‌سازد؟ مقدار ax+by را وارد کنید.")+'</p><div class="row"><input id="checkBz" type="number" value="'+state.checkBz+'"><button class="btn small solid" id="checkBzBtn" type="button">'+T("Check","بررسی")+'</button></div>'+(state.checkBzDone?'<p class="'+(Number(state.checkBz)=== (pack.ok?pack.g:NaN)?"ok":"bad")+'">'+(Number(state.checkBz)===(pack.ok?pack.g:NaN)?T("Yes, that equals the gcd.","بله، برابر ب‌م‌م است.") : T("That is not the gcd.","این مقدار ب‌م‌م نیست."))+'</p>':'')+'</div>';
-  } else if(sid==="bridge"){
-    html += '<div class="picks" data-scope="bridge"><button type="button" data-inv="7,26" aria-pressed="'+(state.invA===7)+'">7 mod 26</button><button type="button" data-inv="6,26" aria-pressed="'+(state.invA===6)+'">6 mod 26</button></div>';
-    const inv = MathNT.modInv(state.invA, state.invM);
-    html += '<p class="math" dir="ltr">gcd('+state.invA+', '+state.invM+') = '+MathNT.gcd(state.invA, state.invM)+'</p>';
-    html += '<p class="math" dir="ltr">'+(inv==null ? T("no inverse","وارون ندارد") : (state.invA+"⁻¹ ≡ "+inv+" (mod "+state.invM+")"))+'</p>';
+    const nextHref = (window.HesabanNav && HesabanNav.withLang) ? HesabanNav.withLang("../congruences/index.html", lang) : "../congruences/index.html?lang="+lang;
+    html += '<div class="check" data-scope="bezout"><h3>'+U().nextHandoff+'</h3><p>'+U().nextHandoffNote+'</p><a class="btn small solid" id="nextLessonBtn" href="'+nextHref+'">'+U().nextLesson+'</a></div>';
   }
   if(state.err) html += '<p class="err">'+state.err+'</p>';
   html += '<div class="side-actions"><button class="btn small solid" id="simBtn" type="button">'+U().replay+'</button></div>';
@@ -906,10 +849,6 @@ function bindParams(){
   if(checkBzBtn) checkBzBtn.addEventListener("click", ()=>{
     state.checkBz = document.getElementById("checkBz").value; state.checkBzDone = true; renderParams();
   });
-
-  paramsEl.querySelectorAll("[data-inv]").forEach(btn=> btn.addEventListener("click", ()=>{
-    const p = btn.dataset.inv.split(",").map(Number); state.invA=p[0]; state.invM=p[1]; pauseForParam(); renderNotes();
-  }));
 }
 
 function updatePlayBtn(){

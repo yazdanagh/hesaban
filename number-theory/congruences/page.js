@@ -1161,26 +1161,38 @@ function liveBuildBeat(html, i){
   return html;
 }
 
-function stageFirstOn(){
-  return !isMobile() && !isSlides();
-}
 function beatHtml(i){
   const s = scenes[sceneIndex];
   let html = lang==="fa" ? FA_BEATS[sceneIndex][i] : isolateEn(s.beats[i].html);
   if(sceneIndex===5) html = liveBuildBeat(html, i);
   return html;
 }
-function syncStageCaption(){
+function slideStepLabel(i, n){
+  const f = (x)=> lang==="fa" ? faNum(x) : String(x);
+  return f(i+1) + " / " + f(n);
+}
+function syncStageCaption(force){
   const cap = document.getElementById("stageCap");
   const body = document.getElementById("stageCapBody");
+  const step = document.getElementById("stageStep");
+  const dots = document.getElementById("stageDots");
   if(!cap || !body) return;
-  const on = stageFirstOn();
-  document.body.classList.toggle("stage-first", on);
-  cap.hidden = !on;
-  if(!on) return;
+  const s = scenes[sceneIndex];
   const i = currentBeatIndex();
-  const key = sceneIndex + ":" + i + ":" + lang;
-  if(cap.dataset.key !== key){
+  const n = s.beats.length;
+  const key = sceneIndex + ":" + i + ":" + lang + ":" + (sceneIndex===5 ? JSON.stringify([state.c6mods, state.c6rems]) : "");
+  if(step) step.textContent = slideStepLabel(i, n);
+  if(dots && dots.childElementCount !== n){
+    dots.innerHTML = "";
+    for(let k=0;k<n;k++) dots.appendChild(document.createElement("i"));
+  }
+  if(dots){
+    [...dots.children].forEach((d,k)=>{
+      d.classList.toggle("seen", k <= i);
+      d.classList.toggle("cur", k === i);
+    });
+  }
+  if(force || cap.dataset.key !== key){
     cap.dataset.key = key;
     body.innerHTML = beatHtml(i);
     cap.classList.remove("in");
@@ -1193,60 +1205,14 @@ function renderNotes(){
   document.documentElement.style.setProperty("--accent", COLORS[sceneIndex % COLORS.length]);
   document.getElementById("kicker").textContent = U().sceneOf(sceneIndex+1) + " · " + U().groups[s.group];
   document.getElementById("sceneTitle").textContent = lang==="fa" ? FA_TITLE[sceneIndex] : s.title;
-  beatsEl.innerHTML = s.beats.map((b,i)=>{
-    return '<div class="beat '+(b.cls||"")+'" data-i="'+i+'">'+beatHtml(i)+'</div>';
-  }).join("");
+  beatsEl.innerHTML = "";
   updateBeats();
   renderParams();
   [...chapters.children].forEach((el,i)=> el.setAttribute("aria-current", i===sceneIndex ? "true" : "false"));
-  if(isMobile()){ mBuildDots(); mApplyView(); mSyncCaption(); mScrollPill(); }
+  if(isMobile()){ mApplyView(); mSyncCaption(); mScrollPill(); }
 }
 
 function updateBeats(){
-  const s = scenes[sceneIndex];
-  const stage = stageFirstOn();
-  const cur = currentBeatIndex();
-  let latest = null;
-  let loggedCount = 0;
-  beatsEl.querySelectorAll(".beat").forEach((node,i)=>{
-    if(stage){
-      const logged = i < cur;
-      node.classList.toggle("on", logged);
-      node.classList.toggle("logged", logged);
-      node.classList.toggle("stage-hidden", !logged);
-      if(logged){
-        loggedCount += 1;
-        latest = node;
-        if(node.dataset.logged !== "1"){
-          node.dataset.logged = "1";
-          node.classList.remove("just-logged");
-          void node.offsetWidth;
-          node.classList.add("just-logged");
-        }
-      }
-    } else {
-      node.classList.remove("stage-hidden", "logged", "just-logged");
-      const on = sceneTime >= s.beats[i].at;
-      node.classList.toggle("on", on);
-      if(on) latest = node;
-    }
-  });
-  let empty = document.getElementById("recapEmpty");
-  if(stage && loggedCount === 0){
-    if(!empty){
-      empty = document.createElement("p");
-      empty.id = "recapEmpty";
-      empty.className = "recap-empty";
-      beatsEl.appendChild(empty);
-    }
-    empty.textContent = T("Earlier notes settle here as the stage advances.", "با پیشروی صحنه، یادداشت‌های قبلی اینجا جمع می‌شوند.");
-  } else if(empty){
-    empty.remove();
-  }
-  if(latest && latest.dataset.seen !== "1"){
-    latest.dataset.seen = "1";
-    if(!isMobile()) latest.scrollIntoView({block:"nearest"});
-  }
   syncStageCaption();
   mSyncCaption();
 }
@@ -1346,10 +1312,14 @@ function renderParams(){
     const nextHref = (window.HesabanNav && HesabanNav.withLang) ? HesabanNav.withLang("../periodic-powers/index.html", lang) : "../periodic-powers/index.html?lang="+lang;
     html += '<div class="ctrl-bar handoff"><p>'+U().nextHandoffNote+'</p><a class="btn small solid" id="nextLessonBtn" href="'+nextHref+'">'+U().nextLesson+'</a></div>';
   }
-  html += '<div class="side-actions"><button class="btn small solid" id="simBtn" type="button">'+U().replay+'</button></div>';
+  html += '<div class="rail-transport">';
+  html += '<button class="btn small play" id="railPlay" type="button" aria-pressed="'+(playing?"true":"false")+'"><span class="play-label">'+(playing ? (lang==="fa"?"توقف":"Pause") : (lang==="fa"?"پخش":"Play"))+'</span></button>';
+  html += '<button class="btn small solid" id="simBtn" type="button">'+U().replay+'</button>';
+  html += '</div>';
   paramsEl.innerHTML = html;
   bindParams();
   applyInvalidChrome(false);
+  syncRailPlay();
 }
 
 function keepFocusRender(){
@@ -1368,6 +1338,8 @@ function bindNumber(id, apply){
 function bindParams(){
   const sim = document.getElementById("simBtn");
   if(sim) sim.addEventListener("click", ()=>{ Snd.unlock(); restartScene(); });
+  const railPlay = document.getElementById("railPlay");
+  if(railPlay) railPlay.addEventListener("click", ()=>{ playBtn.click(); });
 
   function applyC1(){
     const aEl = document.getElementById("c1a"), nEl = document.getElementById("c1n");
@@ -1497,7 +1469,7 @@ function bindParams(){
       const live = liveC6();
       const box = document.getElementById("c6Live");
       if(box && live.coprime) box.textContent = "s = "+live.selectors.rows.map(r=>r.si).join(", ")+" · x ≡ "+live.system.x+" (mod "+live.system.N+")";
-      beatsEl.querySelectorAll(".beat").forEach((node, bi)=>{ node.innerHTML = liveBuildBeat("", bi); });
+      syncStageCaption(true);
     });
   });
   const c6Reset = document.getElementById("c6Reset");
@@ -1539,8 +1511,17 @@ function bindParams(){
   });
 }
 
+function syncRailPlay(){
+  const rail = document.getElementById("railPlay");
+  if(!rail) return;
+  rail.setAttribute("aria-pressed", playing ? "true" : "false");
+  rail.classList.toggle("is-playing", playing);
+  const label = rail.querySelector(".play-label");
+  if(label) label.textContent = playing ? (lang==="fa" ? "توقف" : "Pause") : (lang==="fa" ? "پخش" : "Play");
+}
 function updatePlayBtn(){
   if(Player) Player.updatePlayBtn(playing);
+  syncRailPlay();
 }
 
 function resize(){
@@ -1561,14 +1542,11 @@ function drawScene(){
   const cssW = canvas._cssW || canvas.clientWidth;
   const cssH = canvas._cssH || canvas.clientHeight;
   syncStageCaption();
-  const cap = document.getElementById("stageCap");
-  const capH = (stageFirstOn() && cap && !cap.hidden) ? Math.ceil(cap.getBoundingClientRect().height) + 18 : 0;
-  const availH = Math.max(120, cssH - capH);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
   if(v === "full"){
-    const s = Math.min(cssW / W, availH / H);
-    const ox = (cssW - W*s)/2, oy = (availH - H*s)/2;
+    const s = Math.min(cssW / W, cssH / H);
+    const ox = (cssW - W*s)/2, oy = (cssH - H*s)/2;
     ctx.setTransform(dpr*s, 0, 0, dpr*s, dpr*ox, dpr*oy);
     paintStage();
   } else {
@@ -1726,6 +1704,9 @@ function mBuildDots(){
 }
 function mSyncCaption(){
   if(!isMobile()) return;
+  mTab = "controls";
+  mApplyTab();
+  return;
   const n = scenes[sceneIndex].beats.length;
   if(mDots.children.length !== n) mBuildDots();
   let latest = -1;

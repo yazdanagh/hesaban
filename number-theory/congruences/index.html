@@ -78,69 +78,90 @@
   padding:7px 9px;font-size:12.5px;font-weight:800;color:#7a4b00;line-height:1.35;
 }
 .beats, .beat, .beat p, .beat h3, .beat li{overflow-wrap:break-word;max-width:100%}
-.stage-cap{
-  position:absolute; left:10px; right:10px; bottom:10px; z-index:4;
-  display:none; pointer-events:none;
-  background:rgba(255,253,248,.94);
-  border:1px solid #e4dccb; border-radius:14px;
-  box-shadow:0 10px 24px rgba(28,36,48,.12);
-  padding:8px 12px 9px;
-  backdrop-filter:blur(8px);
+@media (min-width:981px){
+  main.stage{grid-template-columns:minmax(0,1fr) 320px;gap:12px}
 }
-body.stage-first .stage-cap{display:block}
-.stage-cap.in{animation:stageCapIn .38s ease}
-.stage-cap h3{margin:0 0 2px;font-size:13.5px;letter-spacing:.02em;color:#123056}
-.stage-cap p{margin:0;font-size:13px;line-height:1.32;color:#243140;font-weight:700}
-.stage-cap .math{font-family:"Fraunces",Georgia,serif}
-html[lang="fa"] .stage-cap{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
-html[lang="fa"] .stage-cap p{line-height:1.38}
+.slide-text{
+  flex:0 0 auto;
+  display:flex;flex-direction:column;gap:6px;
+  margin:0;padding:10px 16px 12px;
+  background:linear-gradient(180deg,#fffdf8,#fbf6ec);
+  border-top:1px solid #e4dccb;
+  min-height:118px;
+}
+.slide-meta{display:flex;align-items:center;gap:10px;min-width:0}
+.slide-step{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-width:52px;padding:3px 9px;border-radius:999px;
+  background:#123056;color:#fff;font-size:12.5px;font-weight:800;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;
+}
+.slide-dots{display:inline-flex;align-items:center;gap:6px}
+.slide-dots i{
+  width:8px;height:8px;border-radius:50%;background:#d8cfbf;display:block;
+}
+.slide-dots i.seen{background:color-mix(in srgb, var(--accent,#1d4e89) 45%, #fff)}
+.slide-dots i.cur{background:var(--accent,#1d4e89);transform:scale(1.25)}
+.slide-text.in #stageCapBody{animation:stageCapIn .38s ease}
+.slide-text h3{
+  margin:0 0 4px;font-size:1.12rem;line-height:1.3;letter-spacing:.01em;
+  color:#123056;font-weight:800;
+}
+.slide-text p, .slide-text li{
+  margin:0;font-size:1.125rem;line-height:1.5;color:#1d2733;font-weight:700;
+}
+.slide-text .math{font-family:"Fraunces",Georgia,serif;font-size:1.08em}
+html[lang="fa"] .slide-text,
+html[lang="fa"] .slide-step{
+  font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+html[lang="fa"] .slide-text h3{letter-spacing:0;line-height:1.45;font-size:1.14rem}
+html[lang="fa"] .slide-text p, html[lang="fa"] .slide-text li{line-height:1.65;font-size:1.12rem}
 @keyframes stageCapIn{
-  from{opacity:0; transform:translateY(10px)}
+  from{opacity:0; transform:translateY(8px)}
   to{opacity:1; transform:none}
 }
-.beat.stage-hidden{display:none}
-.beat.on{clip-path:inset(0 0 0 0)}
-.beat.just-logged{animation:wipe .75s ease forwards, logPulse .7s ease}
-@keyframes logPulse{
-  0%{box-shadow:0 0 0 0 rgba(245,184,46,0)}
-  35%{box-shadow:0 0 0 4px rgba(245,184,46,.42)}
-  100%{box-shadow:0 0 0 0 rgba(245,184,46,0)}
-}
-.recap-empty{
-  margin:8px 4px; font-size:12.5px; font-weight:800; color:#5d6b7a;
-}
-@media (prefers-reduced-motion: reduce){
-  .stage-cap.in, .beat.just-logged, .beat.on{animation:none}
-  .beat.on{clip-path:none}
-}
-@media (max-width:768px){
-  body.stage-first .stage-cap, .stage-cap{display:none !important}
-}
-.notes-head{padding:6px 10px 5px}
-.notes h2{font-size:17px;margin:2px 0 0}
-.beats{padding:5px 8px 4px;gap:3px;overflow:hidden}
-.beat{padding:4px 7px;border-radius:9px}
-.beat h3{font-size:12.5px;margin:0 0 1px}
-.beat p{font-size:12.5px;line-height:1.28}
-html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.32}
+.notes .beats, .notes .m-capbar{display:none !important}
+.notes-head{padding:10px 12px 8px}
+.notes h2{font-size:16px;margin:2px 0 0;line-height:1.25}
 .handoff{align-items:center}
 .handoff p{margin:0;font-size:12px;font-weight:800;color:#334155;flex:1 1 140px}
 .controls-side, .notes .controls-side{
-  overflow:hidden;padding:5px 8px 6px;gap:5px;
+  overflow:hidden;padding:10px 12px 12px;gap:8px;flex:1 1 auto;border-top:0;
 }
 .ctrl-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
 .ctrl-bar .num-row{flex:1 1 160px;min-width:0}
 .ctrl-bar .picks, .ctrl-bar .side-actions{flex:0 1 auto}
-.side-actions{display:flex;gap:6px;flex-wrap:wrap}
-.side-actions .btn, .picks button{min-height:32px}
+.side-actions, .rail-transport{display:flex;gap:6px;flex-wrap:wrap}
+.side-actions .btn, .picks button, .rail-transport .btn{min-height:34px}
+.rail-transport{margin-top:auto;padding-top:4px}
+.rail-transport .btn.play{min-width:0;flex:1 1 auto;justify-content:center}
 #nextLessonBtn{align-self:flex-start;text-decoration:none}
+.num-row.four{grid-template-columns:1fr 1fr}
 html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .legend-mini, html[lang="fa"] .err, html[lang="fa"] .live, html[lang="fa"] .note-warn{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
-@media (max-width:768px){
-  .notes .controls-side{padding:8px 10px;gap:8px}
-  .side-actions .btn, .picks button{min-height:40px}
+@media (prefers-reduced-motion: reduce){
+  .slide-text.in #stageCapBody{animation:none}
 }
+@media (max-width:980px){
+  .slide-text{padding:8px 12px 10px;min-height:0}
+}
+@media (max-width:768px){
+  .canvas-wrap, .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{
+    max-height:32dvh;aspect-ratio:5/3;
+  }
+  .slide-text{padding:7px 10px 8px;gap:4px}
+  .slide-text h3{font-size:1.02rem}
+  .slide-text p, .slide-text li{font-size:1.02rem;line-height:1.45}
+  html[lang="fa"] .slide-text h3, html[lang="fa"] .slide-text p, html[lang="fa"] .slide-text li{font-size:1.02rem;line-height:1.55}
+  .notes .controls-side{
+    display:flex !important;padding:8px 10px;gap:8px;overflow:auto;
+  }
+  .side-actions .btn, .picks button, .rail-transport .btn{min-height:40px}
+  .rail-transport{margin-top:0}
+}
+body.slides-mode .rail-transport #railPlay{display:none}
 </style>
 </head>
 <body>
@@ -167,9 +188,13 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .legend-mini
     <section class="canvas-card" aria-label="Animation stage">
       <div class="canvas-wrap">
         <canvas id="cv"></canvas>
-        <div class="stage-cap" id="stageCap" hidden aria-live="polite">
-          <div id="stageCapBody"></div>
+      </div>
+      <div class="slide-text" id="stageCap" aria-live="polite">
+        <div class="slide-meta">
+          <span class="slide-step" id="stageStep">1 / 4</span>
+          <div class="slide-dots" id="stageDots" aria-hidden="true"></div>
         </div>
+        <div id="stageCapBody"></div>
       </div>
       <div class="scene-progress" aria-hidden="true"><i id="prog"></i></div>
     </section>

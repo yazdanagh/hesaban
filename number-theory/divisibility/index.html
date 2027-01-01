@@ -21,28 +21,43 @@
 })();
 </script>
 <style>
-.lesson-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.lesson-links a{color:#1d4e89;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
-.num-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.num-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .num-row.one{grid-template-columns:1fr}
-.num-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:#334155}
+.num-field{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:800;color:#334155;min-width:0}
 .num-field input{
-  width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
-  font:800 16px/1.2 "Fraunces",Georgia,serif;color:#123056;background:#fff;
+  width:100%;border:1px solid var(--line);border-radius:9px;padding:6px 8px;
+  font:800 15px/1.2 "Fraunces",Georgia,serif;color:#123056;background:#fff;
 }
 .num-field input:focus{outline:3px solid #f3d7a1;outline-offset:1px}
-.picks{display:flex;flex-wrap:wrap;gap:6px}
+.num-field input[aria-invalid="true"],
+.num-field input.is-invalid{
+  border-color:#c81e1e;
+  background:#fdecec;
+  box-shadow:0 0 0 1px #c81e1e;
+}
+.num-field input.is-invalid{animation:inputShake .38s ease}
+@keyframes inputShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-5px)}
+  40%{transform:translateX(5px)}
+  60%{transform:translateX(-3px)}
+  80%{transform:translateX(3px)}
+}
+@media (prefers-reduced-motion: reduce){
+  .num-field input.is-invalid{animation:none}
+}
+.picks{display:flex;flex-wrap:wrap;gap:5px}
 .picks button{
   border:1px solid var(--line);background:#fff;color:#123056;border-radius:999px;
-  padding:6px 10px;font-weight:800;font-size:12.5px;cursor:pointer;
+  padding:5px 9px;font-weight:800;font-size:12px;cursor:pointer;
 }
 .picks button[aria-pressed="true"]{background:#1d4e89;color:#fff;border-color:transparent}
 .check{
-  border:1px solid #f0e0c2;background:#fff9ee;border-radius:14px;padding:10px 12px;
-  display:flex;flex-direction:column;gap:8px;
+  border:1px solid #f0e0c2;background:#fff9ee;border-radius:12px;padding:7px 9px;
+  display:flex;flex-direction:column;gap:5px;
 }
-.check h3{margin:0;font-size:13.5px}
-.check p{margin:0;font-size:13.5px;line-height:1.4;color:#243140}
+.check h3{margin:0;font-size:12.5px}
+.check p{margin:0;font-size:12.5px;line-height:1.35;color:#243140}
 .check .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .check input[type=number]{
   width:72px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:800;
@@ -52,15 +67,43 @@
 .legend-mini{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:800}
 .legend-mini span{display:inline-flex;align-items:center;gap:5px}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
-.err{color:#b42318;font-size:12.5px;font-weight:800;margin:0}
+.err{
+  display:flex;align-items:flex-start;gap:8px;margin:0;
+  border:1px solid #f0b4b4;border-inline-start:4px solid #c81e1e;
+  background:#fdecec;color:#8f1d1d;border-radius:12px;
+  padding:8px 10px;font-size:12.5px;font-weight:800;line-height:1.4;
+}
+.err .warn-ico{
+  flex:0 0 auto;width:18px;height:18px;border-radius:50%;
+  display:inline-grid;place-items:center;background:#c81e1e;color:#fff;
+  font-size:12px;font-weight:900;line-height:1;
+}
 .beats, .beat, .beat p, .beat h3, .beat li{overflow-wrap:break-word;max-width:100%}
-.controls-side{overflow:auto}
+.notes-head{padding:6px 10px 5px}
+.notes h2{font-size:17px;margin:2px 0 0}
+.beats{padding:5px 8px 4px;gap:3px;overflow:hidden}
+.beat{padding:4px 7px;border-radius:9px}
+.beat h3{font-size:12.5px;margin:0 0 1px}
+.beat p{font-size:12.5px;line-height:1.28}
+html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.42}
+.handoff{align-items:center}
+.handoff p{margin:0;font-size:12px;font-weight:800;color:#334155;flex:1 1 140px}
+.controls-side, .notes .controls-side{
+  overflow:hidden;padding:5px 8px 6px;gap:5px;
+}
+.ctrl-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.ctrl-bar .num-row{flex:1 1 160px;min-width:0}
+.ctrl-bar .picks, .ctrl-bar .side-actions{flex:0 1 auto}
+.side-actions{display:flex;gap:6px;flex-wrap:wrap}
+.side-actions .btn, .picks button{min-height:32px}
+.bz-live{margin:0;font-size:13px}
 #nextLessonBtn{align-self:flex-start;text-decoration:none}
-html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .check, html[lang="fa"] .legend-mini{
+html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .check, html[lang="fa"] .legend-mini, html[lang="fa"] .err{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
 @media (max-width:768px){
-  .lesson-links{display:none}
+  .notes .controls-side{padding:8px 10px;gap:8px}
+  .side-actions .btn, .picks button{min-height:40px}
 }
 </style>
 </head>
@@ -91,7 +134,7 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .check, html
     </section>
     <aside class="notes" id="notes">
       <div class="notes-head">
-        <div class="kicker"><i></i><span id="kicker">Scene 1 of 5</span></div>
+        <div class="kicker"><i></i><span id="kicker">Scene 1 of 6</span></div>
         <h2 id="sceneTitle">Divisibility &amp; Remainders</h2>
       </div>
       <div class="beats" id="beats"></div>
@@ -127,10 +170,6 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .check, html
     </div>
     <div class="time" id="timeLabel">0:00 / 0:18</div>
     <div class="hint">Space play/pause · ← → scenes · M mute</div>
-    <div class="lesson-links">
-      <a id="prevLesson" href="../index.html">← Number theory</a>
-      <a id="nextLesson" href="../congruences/index.html">Congruences →</a>
-    </div>
   </footer>
 </div>
 <script src="../shared/math.js"></script>

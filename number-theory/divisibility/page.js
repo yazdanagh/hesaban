@@ -23,15 +23,13 @@ const Snd = Player.createSound({filteredTick:true});
 
 const state = {
   divB: 12, divA: 3, divTouched: false,
-  facN: 48, facM: 18, facMode: "pair",
+  facN: 48, facTouched: false,
   sieveN: 50, sieveStep: 0, sieveAuto: true,
+  gcdA: 48, gcdB: 18,
   euA: 48, euB: 18,
   bzA: 48, bzB: 18,
-  predDiv: "", predDivDone: false,
-  predSieve: "", predSieveDone: false,
-  predEu: "", predEuDone: false,
-  checkBz: "", checkBzDone: false,
-  err: ""
+  err: "",
+  invalid: {}
 };
 
 let lang = Player.lang || "en";
@@ -58,9 +56,9 @@ function U(){
     eyebrow:"نظریه اعداد · باقی‌مانده، عدد اول و ب‌م‌م",
     h1:"بخش‌پذیری و الگوریتم اقلیدس",
     sub:"۱۲ را به دسته‌های برابر تقسیم کنید، ۴۸ و ۱۸ را تجزیه کنید، عددهای اول را غربال کنید، سپس مستطیل را تا ب‌م‌م کاشی کنید.",
-    sceneOf:(i)=>"صحنهٔ "+faNum(i)+" از "+faNum(5),
-    sceneTag:(i)=>"صحنهٔ "+faNum(i)+"/"+faNum(5),
-    groups:{Div:"بخش‌پذیری", Prime:"اول", Sieve:"غربال", Euclid:"اقلیدس", Bezout:"بزو"},
+    sceneOf:(i)=>"صحنهٔ "+faNum(i)+" از "+faNum(6),
+    sceneTag:(i)=>"صحنهٔ "+faNum(i)+"/"+faNum(6),
+    groups:{Div:"بخش‌پذیری", Prime:"اول", Sieve:"غربال", Gcd:"ب‌م‌م", Euclid:"اقلیدس", Bezout:"بزو"},
     prevLesson:"→ نظریه اعداد", nextLesson:"همنهشتی ←",
     nextHandoff:"درس بعد: همنهشتی و باقی چینی",
     nextHandoffNote:"وارون‌های پیمانه‌ای در درس همنهشتی می‌آیند.",
@@ -70,9 +68,9 @@ function U(){
     eyebrow:"Number theory · remainders, primes, and gcd",
     h1:"Divisibility & the Euclidean Algorithm",
     sub:"Group 12 into equal piles, factor 48 and 18, sieve primes, then tile a rectangle down to the gcd.",
-    sceneOf:(i)=>"Scene "+i+" of 5",
-    sceneTag:(i)=>"scene "+i+"/5",
-    groups:{Div:"Divisibility", Prime:"Primes", Sieve:"Sieve", Euclid:"Euclid", Bezout:"Bézout"},
+    sceneOf:(i)=>"Scene "+i+" of 6",
+    sceneTag:(i)=>"scene "+i+"/6",
+    groups:{Div:"Divisibility", Prime:"Primes", Sieve:"Sieve", Gcd:"GCD", Euclid:"Euclid", Bezout:"Bézout"},
     prevLesson:"← Number theory", nextLesson:"Congruences →",
     nextHandoff:"Next lesson: Congruences & CRT",
     nextHandoffNote:"Modular inverses come next in Congruences & CRT.",
@@ -182,80 +180,93 @@ const scenes = [
       {at:0, html:"<h3>Twelve counters</h3><p>Start with "+M("b = 12")+" items. A positive divisor "+M("a")+" tries to pack them into equal groups of size "+M("a")+".</p>"},
       {at:4.2, html:"<h3>Groups of 3</h3><p>Four complete groups appear and nothing is left over: "+M("12 = 3 × 4")+". The remainder is "+M("0")+", so "+M("3 | 12")+".</p>"},
       {at:9.0, html:"<h3>Groups of 5</h3><p>Two groups of 5 fit, and "+M("2")+" counters remain: "+M("12 = 5 × 2 + 2")+". The remainder is not zero, so "+M("5 ∤ 12")+".</p>"},
-      {at:14.0, cls:"formula", html:"<h3>Definition and division algorithm</h3><p>"+M("a | b")+" means "+M("b = a·k")+" for some integer "+M("k")+", with "+M("a ≠ 0")+". For a positive divisor, "+M("b = q·a + r")+" with "+M("0 ≤ r &lt; a")+".</p>"},
-      {at:17.2, cls:"example", html:"<h3>Try your own pair</h3><p>Edit "+M("(b, a)")+" in this chapter. The piles and the equation update together. Predict the remainder before you reveal it.</p>"}
+      {at:14.0, cls:"formula", html:"<h3>Definition and division algorithm</h3><p>"+M("a | b")+" means "+M("b = a·k")+" for some integer "+M("k")+", with "+M("a ≠ 0")+". For a positive divisor, "+M("b = q·a + r")+" with "+M("0 ≤ r &lt; a")+".</p>"}
     ]},
   {id:"factor", short:"Factor", group:"Prime", dur:22, title:"Primes & Unique Factorization",
     beats:[
-      {at:0, html:"<h3>Prime and composite</h3><p>A prime is an integer "+M("p &gt; 1")+" with exactly two positive divisors: "+M("1")+" and "+M("p")+". The integer "+M("1")+" is neither prime nor composite.</p>"},
-      {at:4.0, html:"<h3>Factor tree of 48</h3><p>Split composite nodes until every leaf is prime. The tree collapses to "+M("48 = 2⁴ × 3")+".</p>"},
-      {at:9.0, html:"<h3>Factor tree of 18</h3><p>The same process gives "+M("18 = 2 × 3²")+". Order of splitting can change; the prime pile cannot.</p>"},
-      {at:13.6, cls:"formula", html:"<h3>Shared primes make the gcd</h3><p>Pair the shared prime powers: "+M("gcd(48, 18) = 2^min(4,1) × 3^min(1,2) = 2 × 3 = 6")+".</p>"},
-      {at:18.4, cls:"example", html:"<h3>Fundamental theorem</h3><p>Every integer greater than 1 factors into primes in exactly one way, apart from order. Change the number or pair in this chapter to watch another tree.</p>"}
+      {at:0, html:"<h3>Prime and composite</h3><p>A prime "+M("p &gt; 1")+" has exactly two positive divisors. "+M("1")+" is neither prime nor composite.</p>"},
+      {at:4.0, html:"<h3>One path: 48 = 2 × 24</h3><p>Split composite nodes until every leaf is prime. This path ends at "+M("2⁴ × 3")+".</p>"},
+      {at:9.0, html:"<h3>Another path: 48 = 6 × 8</h3><p>A different first split still ends at the same prime leaves "+M("2, 2, 2, 2, 3")+".</p>"},
+      {at:13.6, cls:"formula", html:"<h3>Fundamental theorem</h3><p>Every integer greater than 1 factors into primes in exactly one way, apart from order: "+M("48 = 2⁴ × 3")+".</p>"},
+      {at:18.4, cls:"example", html:"<h3>Read the prime pile</h3><p>Composite numbers have more than two positive divisors. The prime pile is the fingerprint of the number.</p>"}
     ]},
   {id:"sieve", short:"Sieve", group:"Sieve", dur:22, title:"Sieve of Eratosthenes",
     beats:[
-      {at:0, html:"<h3>List every prime up to N</h3><p>The sieve is an efficient way to list <em>all primes up to N</em>. It is not a gcd algorithm. Default "+M("N = 50")+".</p>"},
-      {at:4.0, html:"<h3>Keep 2, cross its multiples</h3><p>Highlight the prime "+M("2")+", then cross out "+M("4, 6, 8, …")+". The first newly crossed multiple is "+M("2² = 4")+".</p>"},
-      {at:8.4, html:"<h3>Then 3, 5 and 7</h3><p>The next surviving prime starts at its square: "+M("9")+", "+M("25")+", and "+M("49")+" when those values are still ≤ N.</p>"},
-      {at:13.6, cls:"formula", html:"<h3>Stop at √N</h3><p>Every composite "+M("n ≤ N")+" has a prime factor "+M("≤ √n ≤ √N")+". After primes "+M("p ≤ √N")+" have acted, every remaining unmarked integer is prime.</p>"},
-      {at:18.2, cls:"example", html:"<h3>The surviving list</h3><p>For "+M("N = 50")+" the primes are "+M("2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47")+". Use the N slider and step control in this chapter.</p>"}
+      {at:0, html:"<h3>List every prime up to N</h3><p>The sieve lists all primes up to "+M("N")+", default "+M("N = 50")+".</p>"},
+      {at:4.0, html:"<h3>Keep 2, cross its multiples</h3><p>Keep "+M("2")+", then cross "+M("4, 6, 8, …")+" starting at "+M("2²")+".</p>"},
+      {at:8.4, html:"<h3>Then 3, 5 and 7</h3><p>Each next prime starts crossing at its square.</p>"},
+      {at:13.6, cls:"formula", html:"<h3>Stop at √N</h3><p>Every composite "+M("n ≤ N")+" has a prime factor "+M("≤ √N")+".</p>"},
+      {at:18.2, cls:"example", html:"<h3>The surviving list</h3><p>For "+M("N = 50")+" the primes are "+M("2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47")+".</p>"}
     ]},
-  {id:"euclid", short:"Euclid", group:"Euclid", dur:22, title:"GCD & Euclidean Algorithm",
+  {id:"gcdfact", short:"GCD", group:"Gcd", dur:20, title:"GCD from Prime Factorization",
     beats:[
-      {at:0, html:"<h3>Greatest common divisor</h3><p>"+M("gcd(a, b)")+" is the largest positive integer that divides both, for integers not both zero. Reuse "+M("(48, 18)")+" from the factor trees.</p>"},
+      {at:0, html:"<h3>Greatest common divisor</h3><p>"+M("gcd(a, b)")+" is the largest positive integer that divides both. Start from the prime piles of "+M("48")+" and "+M("18")+".</p>"},
+      {at:4.0, html:"<h3>Write both fingerprints</h3><p>"+M("48 = 2⁴ × 3")+" and "+M("18 = 2 × 3²")+".</p>"},
+      {at:8.4, html:"<h3>Keep the shared powers</h3><p>Take the smaller exponent of each shared prime: "+M("2^min(4,1) × 3^min(1,2)")+".</p>"},
+      {at:12.8, cls:"formula", html:"<h3>The shared product is the gcd</h3><p>"+M("gcd(48, 18) = 2 × 3 = 6")+".</p>"},
+      {at:16.6, cls:"example", html:"<h3>Factoring large numbers is slow</h3><p>This method needs the full prime factorization. Euclid’s algorithm finds the same gcd without factoring.</p>"}
+    ]},
+  {id:"euclid", short:"Euclid", group:"Euclid", dur:22, title:"The Euclidean Algorithm",
+    beats:[
+      {at:0, html:"<h3>Same pair, faster method</h3><p>Reuse "+M("(48, 18)")+". Euclid finds "+M("gcd(a, b)")+" without writing prime factors.</p>"},
       {at:4.2, html:"<h3>First tiling</h3><p>Two 18-squares fit in a 48 × 18 rectangle, leaving a 12-wide strip: "+M("48 = 2·18 + 12")+".</p>"},
       {at:8.6, html:"<h3>Tile the leftover</h3><p>The strip is 18 × 12. One 12-square fits, remainder 6: "+M("18 = 1·12 + 6")+".</p>"},
       {at:12.8, html:"<h3>Last square fills exactly</h3><p>"+M("12 = 2·6 + 0")+". The last nonzero remainder is "+M("gcd(48, 18) = 6")+".</p>"},
-      {at:17.0, cls:"formula", html:"<h3>The invariant</h3><p>"+M("gcd(a, b) = gcd(b, a mod b)")+" for "+M("b &gt; 0")+". If "+M("a = qb + r")+", every common divisor of "+M("a")+" and "+M("b")+" also divides "+M("r = a − qb")+", and conversely. Also "+M("gcd(a, 0) = |a|")+" for "+M("a ≠ 0")+". "+M("gcd(0, 0)")+" is left undefined.</p>"}
+      {at:17.0, cls:"formula", html:"<h3>The invariant</h3><p>"+M("gcd(a, b) = gcd(b, a mod b)")+" for "+M("b &gt; 0")+". Common divisors of "+M("a")+" and "+M("b")+" also divide "+M("r = a − qb")+". "+M("gcd(a, 0) = |a|")+" for "+M("a ≠ 0")+".</p>"}
     ]},
   {id:"bezout", short:"Bézout", group:"Bezout", dur:20, title:"Bézout & Extended Euclid",
     beats:[
-      {at:0, html:"<h3>Continue Euclid backwards</h3><p>Bézout’s identity says there exist integers "+M("x, y")+" with "+M("ax + by = gcd(a, b)")+". Start from the same "+M("(48, 18)")+" divisions.</p>"},
-      {at:4.0, html:"<h3>Rewrite the last remainder</h3><p>"+M("6 = 18 − 1·12")+". The remainder 12 is still written in terms of 48 and 18.</p>"},
-      {at:8.2, html:"<h3>Substitute 12</h3><p>"+M("12 = 48 − 2·18")+", so "+M("6 = 18 − (48 − 2·18) = 3·18 − 48")+".</p>"},
-      {at:12.6, cls:"formula", html:"<h3>One valid pair</h3><p>"+M("18·3 + 48·(−1) = 6")+". The gcd is the smallest positive integer of the form "+M("ax + by")+". Other pairs exist: "+M("(x, y)")+" is not unique.</p>"},
-      {at:16.8, cls:"example", html:"<h3>Next: Congruences &amp; CRT</h3><p>Edit "+M("(a, b)")+" in this chapter. The page shows one pair "+M("(x, y)")+" and the live value of "+M("ax + by")+". Modular inverses come next in <a href='../congruences/index.html'>Congruences &amp; CRT</a>.</p>"}
+      {at:0, html:"<h3>Continue Euclid backwards</h3><p>There exist integers "+M("x, y")+" with "+M("ax + by = gcd(a, b)")+".</p>"},
+      {at:4.0, html:"<h3>Rewrite the last remainder</h3><p>"+M("6 = 18 − 1·12")+".</p>"},
+      {at:8.2, html:"<h3>Substitute 12</h3><p>"+M("12 = 48 − 2·18")+", so "+M("6 = 3·18 − 48")+".</p>"},
+      {at:12.6, cls:"formula", html:"<h3>One valid pair</h3><p>"+M("18·3 + 48·(−1) = 6")+". Other pairs "+M("(x, y)")+" also work.</p>"},
+      {at:16.8, cls:"example", html:"<h3>Next: Congruences &amp; CRT</h3><p>Modular inverses come next in <a href='../congruences/index.html'>Congruences &amp; CRT</a>.</p>"}
     ]}
 ];
 
-const FA_SHORT = ["تقسیم","تجزیه","غربال","اقلیدس","بزو"];
-const FA_TITLE = ["بخش‌پذیری و باقی‌مانده","عددهای اول و تجزیهٔ یکتا","غربال اراتستن","ب‌م‌م و الگوریتم اقلیدس","اتحاد بزو و اقلیدس گسترش‌یافته"];
+const FA_SHORT = ["تقسیم","تجزیه","غربال","ب‌م‌م","اقلیدس","بزو"];
+const FA_TITLE = ["بخش‌پذیری و باقی‌مانده","عددهای اول و تجزیهٔ یکتا","غربال اراتستن","ب‌م‌م از تجزیهٔ اول","الگوریتم اقلیدس","اتحاد بزو و اقلیدس گسترش‌یافته"];
 const FA_BEATS = [
   [
     "<h3>دوازده مهره</h3><p>با "+M("b = 12")+" مهره آغاز کنید. مقسوم‌علیه مثبت "+M("a")+" می‌کوشد آن‌ها را در دسته‌های هم‌اندازهٔ "+M("a")+" بچیند.</p>",
     "<h3>دسته‌های ۳تایی</h3><p>چهار دستهٔ کامل ساخته می‌شود و چیزی نمی‌ماند: "+M("12 = 3 × 4")+". باقی "+M("0")+" است، پس "+M("3 | 12")+".</p>",
     "<h3>دسته‌های ۵تایی</h3><p>دو دستهٔ ۵تایی جا می‌شود و "+M("2")+" مهره می‌ماند: "+M("12 = 5 × 2 + 2")+". باقی صفر نیست، پس "+M("5 ∤ 12")+".</p>",
-    "<h3>تعریف و الگوریتم تقسیم</h3><p>"+M("a | b")+" یعنی "+M("b = a·k")+" برای عدد صحیحی مثل "+M("k")+"، با "+M("a ≠ 0")+". برای مقسوم‌علیه مثبت، "+M("b = q·a + r")+" با "+M("0 ≤ r &lt; a")+".</p>",
-    "<h3>جفت خودتان را بیازمایید</h3><p>در همین فصل "+M("(b, a)")+" را عوض کنید. دسته‌ها و معادله با هم به‌روز می‌شوند. پیش از آشکار شدن، باقی را پیش‌بینی کنید.</p>"
+    "<h3>تعریف و الگوریتم تقسیم</h3><p>"+M("a | b")+" یعنی "+M("b = a·k")+" برای عدد صحیحی مثل "+M("k")+"، با "+M("a ≠ 0")+". برای مقسوم‌علیه مثبت، "+M("b = q·a + r")+" با "+M("0 ≤ r &lt; a")+".</p>"
   ],
   [
-    "<h3>اول و مرکب</h3><p>عدد اول عدد صحیحی "+M("p &gt; 1")+" است با دقیقاً دو مقسوم‌علیه مثبت: "+M("1")+" و "+M("p")+". عدد "+M("1")+" نه اول است و نه مرکب.</p>",
-    "<h3>درخت تجزیهٔ ۴۸</h3><p>گره‌های مرکب را بشکنید تا هر برگ اول شود. درخت به "+M("48 = 2⁴ × 3")+" می‌رسد.</p>",
-    "<h3>درخت تجزیهٔ ۱۸</h3><p>همان کار "+M("18 = 2 × 3²")+" می‌دهد. ترتیب شکستن ممکن است عوض شود؛ تودهٔ اول عوض نمی‌شود.</p>",
-    "<h3>عامل‌های مشترک ب‌م‌م را می‌سازند</h3><p>توان‌های اول مشترک را جفت کنید: "+M("gcd(48, 18) = 2^min(4,1) × 3^min(1,2) = 2 × 3 = 6")+".</p>",
-    "<h3>قضیهٔ بنیادی</h3><p>هر عدد صحیح بزرگ‌تر از ۱، صرف‌نظر از ترتیب، دقیقاً به یک شکل حاصل‌ضرب عددهای اول است. عدد یا جفت را در همین فصل عوض کنید.</p>"
+    "<h3>اول و مرکب</h3><p>عدد اول "+M("p &gt; 1")+" دقیقاً دو مقسوم‌علیه مثبت دارد. "+M("1")+" نه اول است و نه مرکب.</p>",
+    "<h3>یک مسیر: ۴۸ = ۲ × ۲۴</h3><p>گره‌های مرکب را تا اول شدن برگ‌ها بشکنید. این مسیر به "+M("2⁴ × 3")+" می‌رسد.</p>",
+    "<h3>مسیر دیگر: ۴۸ = ۶ × ۸</h3><p>شکست نخست دیگر هم به همان برگ‌های اول "+M("2, 2, 2, 2, 3")+" می‌رسد.</p>",
+    "<h3>قضیهٔ بنیادی</h3><p>هر عدد صحیح بزرگ‌تر از ۱، صرف‌نظر از ترتیب، دقیقاً به یک شکل حاصل‌ضرب عددهای اول است: "+M("48 = 2⁴ × 3")+".</p>",
+    "<h3>تودهٔ اول را بخوانید</h3><p>عدد مرکب بیش از دو مقسوم‌علیه مثبت دارد. تودهٔ اول اثر انگشت عدد است.</p>"
   ],
   [
-    "<h3>همهٔ عددهای اول تا N</h3><p>غربال روشی کارآمد برای فهرست کردن <em>همهٔ عددهای اول تا N</em> است، نه الگوریتم ب‌م‌م. پیش‌فرض "+M("N = 50")+".</p>",
-    "<h3>۲ را نگه دارید، مضرب‌هایش را خط بزنید</h3><p>عدد اول "+M("2")+" را برجسته کنید، سپس "+M("4, 6, 8, …")+" را خط بزنید. نخستین مضرب تازه‌خط‌خورده "+M("2² = 4")+" است.</p>",
-    "<h3>سپس ۳، ۵ و ۷</h3><p>عدد اول بازماندهٔ بعدی از مربع خودش آغاز می‌کند: "+M("9")+"، "+M("25")+" و "+M("49")+" اگر هنوز ≤ N باشند.</p>",
-    "<h3>در √N بایستید</h3><p>هر عدد مرکب "+M("n ≤ N")+" عامل اولی "+M("≤ √n ≤ √N")+" دارد. پس از اثر عددهای اول "+M("p ≤ √N")+"، هر عدد علامت‌نخوردهٔ باقی‌مانده اول است.</p>",
-    "<h3>فهرست بازماندگان</h3><p>برای "+M("N = 50")+" عددهای اول "+M("2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47")+" هستند. لغزندهٔ N و گام در همین فصل است.</p>"
+    "<h3>همهٔ عددهای اول تا N</h3><p>غربال همهٔ عددهای اول تا "+M("N")+" را فهرست می‌کند. پیش‌فرض "+M("N = 50")+".</p>",
+    "<h3>۲ را نگه دارید، مضرب‌هایش را خط بزنید</h3><p>"+M("2")+" را نگه دارید و از "+M("2²")+" مضرب‌ها را خط بزنید.</p>",
+    "<h3>سپس ۳، ۵ و ۷</h3><p>هر عدد اول بعدی از مربع خودش خط زدن را آغاز می‌کند.</p>",
+    "<h3>در √N بایستید</h3><p>هر عدد مرکب "+M("n ≤ N")+" عامل اولی "+M("≤ √N")+" دارد.</p>",
+    "<h3>فهرست بازماندگان</h3><p>برای "+M("N = 50")+" عددهای اول "+M("2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47")+" هستند.</p>"
   ],
   [
-    "<h3>بزرگ‌ترین مقسوم‌علیه مشترک</h3><p>"+M("gcd(a, b)")+" بزرگ‌ترین عدد صحیح مثبتی است که هر دو را می‌شمارد، برای دو عدد که هر دو صفر نیستند. همان "+M("(48, 18)")+" درخت‌ها را دوباره به کار ببرید.</p>",
+    "<h3>بزرگ‌ترین مقسوم‌علیه مشترک</h3><p>"+M("gcd(a, b)")+" بزرگ‌ترین عدد صحیح مثبتی است که هر دو را می‌شمارد. از تودهٔ اول "+M("48")+" و "+M("18")+" آغاز کنید.</p>",
+    "<h3>هر دو اثر انگشت را بنویسید</h3><p>"+M("48 = 2⁴ × 3")+" و "+M("18 = 2 × 3²")+".</p>",
+    "<h3>توان‌های مشترک را نگه دارید</h3><p>از هر عدد اول مشترک نمای کوچک‌تر را بردارید: "+M("2^min(4,1) × 3^min(1,2)")+".</p>",
+    "<h3>حاصل‌ضرب مشترک همان ب‌م‌م است</h3><p>"+M("gcd(48, 18) = 2 × 3 = 6")+".</p>",
+    "<h3>تجزیهٔ عددهای بزرگ کند است</h3><p>این روش به تجزیهٔ کامل نیاز دارد. الگوریتم اقلیدس همان ب‌م‌م را بی‌تجزیه پیدا می‌کند.</p>"
+  ],
+  [
+    "<h3>همان جفت، روش سریع‌تر</h3><p>همان "+M("(48, 18)")+" را به کار ببرید. اقلیدس "+M("gcd(a, b)")+" را بی‌نوشتن عامل‌های اول پیدا می‌کند.</p>",
     "<h3>کاشی نخست</h3><p>دو مربع ۱۸ در مستطیل ۴۸ × ۱۸ جا می‌شود و نواری به پهنای ۱۲ می‌ماند: "+M("48 = 2·18 + 12")+".</p>",
     "<h3>نوار باقی را کاشی کنید</h3><p>نوار ۱۸ × ۱۲ است. یک مربع ۱۲ جا می‌شود و باقی ۶ است: "+M("18 = 1·12 + 6")+".</p>",
     "<h3>آخرین مربع دقیقاً پر می‌کند</h3><p>"+M("12 = 2·6 + 0")+". آخرین باقی ناصفر "+M("gcd(48, 18) = 6")+" است.</p>",
-    "<h3>ناوردا</h3><p>"+M("gcd(a, b) = gcd(b, a mod b)")+" برای "+M("b &gt; 0")+". اگر "+M("a = qb + r")+"، هر مقسوم‌علیه مشترک "+M("a")+" و "+M("b")+" باقی "+M("r = a − qb")+" را هم می‌شمارد و برعکس. همچنین "+M("gcd(a, 0) = |a|")+" برای "+M("a ≠ 0")+". مقدار "+M("gcd(0, 0)")+" تعریف‌نشده می‌ماند.</p>"
+    "<h3>ناوردا</h3><p>"+M("gcd(a, b) = gcd(b, a mod b)")+" برای "+M("b &gt; 0")+". مقسوم‌علیه‌های مشترک "+M("a")+" و "+M("b")+" باقی "+M("r = a − qb")+" را هم می‌شمارند. "+M("gcd(a, 0) = |a|")+" برای "+M("a ≠ 0")+".</p>"
   ],
   [
-    "<h3>اقلیدس را از عقب ادامه دهید</h3><p>اتحاد بزو می‌گوید عددهای صحیحی "+M("x, y")+" هستند که "+M("ax + by = gcd(a, b)")+". از همان تقسیم‌های "+M("(48, 18)")+" آغاز کنید.</p>",
-    "<h3>آخرین باقی را بازنویسی کنید</h3><p>"+M("6 = 18 − 1·12")+". باقی ۱۲ هنوز برحسب ۴۸ و ۱۸ نوشته می‌شود.</p>",
-    "<h3>۱۲ را جایگزین کنید</h3><p>"+M("12 = 48 − 2·18")+"، پس "+M("6 = 18 − (48 − 2·18) = 3·18 − 48")+".</p>",
-    "<h3>یک جفت معتبر</h3><p>"+M("18·3 + 48·(−1) = 6")+". ب‌م‌م کوچک‌ترین عدد صحیح مثبت به‌شکل "+M("ax + by")+" است. جفت‌های دیگری هم هست: "+M("(x, y)")+" یکتا نیست.</p>",
-    "<h3>بعد: همنهشتی و باقی چینی</h3><p>در همین فصل "+M("(a, b)")+" را عوض کنید. صفحه یک جفت "+M("(x, y)")+" و مقدار زندهٔ "+M("ax + by")+" را نشان می‌دهد. وارون‌های پیمانه‌ای در <a href='../congruences/index.html'>همنهشتی و باقی چینی</a> می‌آیند.</p>"
+    "<h3>اقلیدس را از عقب ادامه دهید</h3><p>عددهای صحیحی "+M("x, y")+" هستند که "+M("ax + by = gcd(a, b)")+".</p>",
+    "<h3>آخرین باقی را بازنویسی کنید</h3><p>"+M("6 = 18 − 1·12")+".</p>",
+    "<h3>۱۲ را جایگزین کنید</h3><p>"+M("12 = 48 − 2·18")+"، پس "+M("6 = 3·18 − 48")+".</p>",
+    "<h3>یک جفت معتبر</h3><p>"+M("18·3 + 48·(−1) = 6")+". جفت‌های دیگری "+M("(x, y)")+" هم کار می‌کنند.</p>",
+    "<h3>بعد: همنهشتی و باقی چینی</h3><p>وارون‌های پیمانه‌ای در <a href='../congruences/index.html'>همنهشتی و باقی چینی</a> می‌آیند.</p>"
   ]
 ];
 
@@ -267,7 +278,7 @@ function beatIndex(t, scene){
 }
 
 function liveDivBeat(html, i){
-  if(i < 4) return html;
+  if(i < scenes[0].beats.length-1) return html;
   const d = divmod(state.divB, state.divA);
   return html + "<p class='math' dir='ltr'>"+d.b+" = "+d.a+" × "+d.q+" + "+d.r+"</p>";
 }
@@ -381,58 +392,116 @@ function drawTree(c, node, x, y, w, reveal, depth, maxDepth){
   }
 }
 
+function pathTree48A(){
+  return {n:48, leaf:false,
+    left:{n:2, leaf:true, prime:true},
+    right:{n:24, leaf:false,
+      left:{n:2, leaf:true, prime:true},
+      right:{n:12, leaf:false,
+        left:{n:2, leaf:true, prime:true},
+        right:{n:6, leaf:false,
+          left:{n:2, leaf:true, prime:true},
+          right:{n:3, leaf:true, prime:true}}}}};
+}
+function pathTree48B(){
+  return {n:48, leaf:false,
+    left:{n:6, leaf:false, left:{n:2, leaf:true, prime:true}, right:{n:3, leaf:true, prime:true}},
+    right:{n:8, leaf:false,
+      left:{n:2, leaf:true, prime:true},
+      right:{n:4, leaf:false, left:{n:2, leaf:true, prime:true}, right:{n:2, leaf:true, prime:true}}}};
+}
+
 function drawFactor(c, t){
   D.workshop(c, W, H);
   const bix = beatIndex(t, 1);
-  const n = state.facN, m = state.facM;
+  const n = state.facN;
   D.text(c, T("Prime factorization", "تجزیه به عامل‌های اول"), 48, 44, {size:24, weight:"800", color:COL.ink});
   drawLegend(c, [
     {color:COL.prime, label:T("prime","اول")},
-    {color:"#d9c7a4", label:T("1: neither","۱: هیچ‌کدام")},
-    {color:COL.gcd, label:T("shared gcd","ب‌م‌م مشترک")}
+    {color:"#fff9ee", label:T("composite","مرکب")},
+    {color:"#d9c7a4", label:T("1: neither","۱: هیچ‌کدام")}
   ], 48, 60);
 
-  if(state.facMode === "one"){
+  const demo = !state.facTouched && n===48;
+  if(!demo){
     const tree = factorTree(n);
     const depth = treeDepth(tree);
     const reveal = (isSlides()||reduced()) ? 1 : D.progress(t, 1.0, 8.5);
-    drawTree(c, tree, 360, 110, 520, Math.max(reveal, bix>=1?0.35:0.1), 0, depth);
-    D.formulaBar(c, 740, 120, 400, [
+    drawTree(c, tree, 420, 120, 560, Math.max(reveal, 0.2), 0, depth);
+    D.formulaBar(c, 740, 140, 400, [
       N(n) + " = " + factorPretty(n),
-      MathNT.isPrime(n) ? T("prime","اول") : (n===1 ? T("neither","هیچ‌کدام") : T("composite","مرکب")),
+      MathNT.isPrime(n) ? T("prime","اول") : T("composite","مرکب"),
       T("unique up to order","یکتا صرف‌نظر از ترتیب")
     ]);
     return;
   }
 
-  const leftReveal = (isSlides()||reduced()) ? 1 : (bix>=1 ? D.progress(t, 4.0, 8.4) : D.progress(t, 0.6, 3.4)*0.35);
+  const leftReveal = (isSlides()||reduced()) ? 1 : (bix>=1 ? D.progress(t, 4.0, 8.4) : D.progress(t, 0.6, 3.4)*0.4);
   const rightReveal = (isSlides()||reduced()) ? 1 : (bix>=2 ? D.progress(t, 9.0, 13.0) : 0);
-  const pairP = (isSlides()||reduced()) ? 1 : (bix>=3 ? D.progress(t, 13.6, 17.4) : 0);
-  const tL = factorTree(n), tR = factorTree(m);
-  D.text(c, N(n), 250, 108, {size:18, weight:"800", align:"center", color:COL.ink});
-  D.text(c, N(m), 700, 108, {size:18, weight:"800", align:"center", color:COL.ink});
-  drawTree(c, tL, 250, 118, 400, Math.max(leftReveal, 0.12), 0, treeDepth(tL));
-  if(rightReveal>0) drawTree(c, tR, 700, 118, 400, rightReveal, 0, treeDepth(tR));
+  D.text(c, T("48 = 2 × 24", "۴۸ = ۲ × ۲۴"), 250, 108, {size:18, weight:"800", align:"center", color:COL.ink});
+  drawTree(c, pathTree48A(), 250, 120, 400, Math.max(leftReveal, 0.15), 0, 5);
+  if(rightReveal>0){
+    D.text(c, T("48 = 6 × 8", "۴۸ = ۶ × ۸"), 820, 108, {size:18, weight:"800", align:"center", color:COL.ink});
+    drawTree(c, pathTree48B(), 820, 120, 400, rightReveal, 0, 4);
+  }
+  D.card(c, 48, 530, 1104, 150, 18, COL.paper, "#e4dccb");
+  D.text(c, "48 = 2 × 2 × 2 × 2 × 3 = 2⁴ × 3", 76, 582, {size:24, weight:"800", color:COL.ink});
+  D.text(c, T("Both paths end at the same prime pile.", "هر دو مسیر به همان تودهٔ اول می‌رسند."), 76, 624, {size:20, weight:"800", color:COL.prime});
+  const leaves = [2,2,2,2,3];
+  leaves.forEach((p,i)=>{
+    D.rr(c, 760+i*56, 600, 48, 42, 10);
+    c.fillStyle = COL.prime; c.fill();
+    D.text(c, N(p), 784+i*56, 628, {size:18, weight:"800", align:"center", color:"#fff"});
+  });
+}
 
-  const g = gcdFromFactors(n, m);
-  const y = 500;
-  D.card(c, 48, y, 1104, 184, 18, COL.paper, "#e4dccb");
-  D.text(c, N(n)+" = "+factorPretty(n), 76, y+42, {size:22, weight:"800", color:COL.ink});
-  D.text(c, N(m)+" = "+factorPretty(m), 76, y+78, {size:22, weight:"800", color:COL.ink});
-  if(pairP>0.15 || bix>=3){
-    D.text(c, "gcd("+N(n)+", "+N(m)+") = "+(g.parts.join(" × ")||"1")+" = "+N(g.g), 76, y+128, {size:24, weight:"800", color:COL.gcd});
-    const leavesL = collectLeaves(tL, []);
-    const leavesR = collectLeaves(tR, []).slice();
-    let px = 76;
-    leavesL.forEach(p=>{
-      const idx = leavesR.indexOf(p);
-      const shared = idx !== -1 && pairP > 0.4;
-      if(idx !== -1) leavesR.splice(idx,1);
-      D.rr(c, px, y+150, 44, 40, 10);
+function drawGcdFactors(c, t){
+  D.workshop(c, W, H);
+  const a = state.gcdA, b = state.gcdB;
+  const bix = beatIndex(t, 3);
+  const g = gcdFromFactors(a, b);
+  D.text(c, T("GCD from prime factors", "ب‌م‌م از عامل‌های اول"), 48, 44, {size:24, weight:"800", color:COL.ink});
+  drawLegend(c, [
+    {color:COL.prime, label:T("prime","اول")},
+    {color:COL.gcd, label:T("shared","مشترک")}
+  ], 48, 60);
+
+  const showB = (isSlides()||reduced()) ? 1 : (bix>=1 ? 1 : D.progress(t, 0.8, 3.4));
+  const pairP = (isSlides()||reduced()) ? 1 : (bix>=2 ? D.progress(t, 8.4, 12.2) : 0);
+  D.card(c, 60, 110, 520, 250, 18, COL.paper, "#e4dccb");
+  D.card(c, 620, 110, 520, 250, 18, COL.paper, "#e4dccb");
+  D.text(c, N(a)+" = "+factorPretty(a), 88, 160, {size:26, weight:"800", color:COL.ink});
+  if(showB>0.2) D.text(c, N(b)+" = "+factorPretty(b), 648, 160, {size:26, weight:"800", color:COL.ink});
+
+  function pile(factors, x, y, other){
+    let px = x;
+    const rest = other.slice();
+    factors.forEach(p=>{
+      const idx = rest.indexOf(p);
+      const shared = idx !== -1 && pairP > 0.35;
+      if(idx !== -1) rest.splice(idx,1);
+      D.rr(c, px, y, 48, 42, 10);
       c.fillStyle = shared ? COL.gcd : COL.prime; c.fill();
-      D.text(c, N(p), px+22, y+176, {size:16, weight:"800", align:"center", color:"#fff"});
-      px += 52;
+      D.text(c, N(p), px+24, y+28, {size:18, weight:"800", align:"center", color:"#fff"});
+      px += 56;
     });
+  }
+  const leavesA = MathNT.factorize(a).flatMap(f => Array(f.e).fill(f.p));
+  const leavesB = MathNT.factorize(b).flatMap(f => Array(f.e).fill(f.p));
+  pile(leavesA, 88, 200, leavesB);
+  if(showB>0.2) pile(leavesB, 648, 200, leavesA);
+
+  D.card(c, 60, 390, 1080, 270, 18, COL.paper, "#e4dccb");
+  const parts = g.primes.map(p=>{
+    const ea = (g.map[p]&&g.map[p].a)||0, eb = (g.map[p]&&g.map[p].b)||0;
+    return p+"^min("+ea+","+eb+")";
+  });
+  if(pairP>0.2 || bix>=2){
+    D.text(c, "gcd("+a+", "+b+") = "+(parts.join(" × ")||"1"), 88, 450, {size:24, weight:"800", color:COL.ink});
+    D.text(c, "= "+(g.parts.join(" × ")||"1")+" = "+g.g, 88, 500, {size:28, weight:"800", color:COL.gcd});
+  }
+  if(bix>=4 || isSlides()){
+    D.text(c, T("Factoring large numbers is slow. Euclid finds the same gcd without factoring.", "تجزیهٔ عددهای بزرگ کند است. اقلیدس همان ب‌م‌م را بی‌تجزیه پیدا می‌کند."), 88, 560, {size:18, weight:"800", color:"#334155"});
   }
 }
 
@@ -550,7 +619,7 @@ function drawEuclid(c, t){
     D.formulaBar(c, 80, 120, 700, [T("gcd(0, 0) is undefined", "gcd(0, 0) تعریف نشده است")]);
     return;
   }
-  const bix = beatIndex(t, 3);
+  const bix = beatIndex(t, 4);
   let show = pack.steps.length;
   if(!isSlides() && !reduced() && state.euA===48 && state.euB===18){
     show = bix<=0 ? 0 : bix===1 ? 1 : bix===2 ? 2 : pack.steps.length;
@@ -588,7 +657,7 @@ function drawBezout(c, t){
     return;
   }
   const eu = euclidPack(state.bzA, state.bzB);
-  const bix = beatIndex(t, 4);
+  const bix = beatIndex(t, 5);
   const showEq = (isSlides()||reduced()) ? eu.steps.length : Math.min(eu.steps.length, Math.max(1, bix+1));
   eu.steps.forEach((st,i)=>{
     if(i>=showEq) return;
@@ -621,7 +690,8 @@ function draw(scene, t){
   if(scene===0) drawDiv(ctx, t);
   else if(scene===1) drawFactor(ctx, t);
   else if(scene===2) drawSieve(ctx, t);
-  else if(scene===3) drawEuclid(ctx, t);
+  else if(scene===3) drawGcdFactors(ctx, t);
+  else if(scene===4) drawEuclid(ctx, t);
   else drawBezout(ctx, t);
 }
 
@@ -699,7 +769,49 @@ function pauseForParam(){
 }
 
 function field(id, label, value){
-  return '<label class="num-field"><span>'+label+'</span><input id="'+id+'" type="number" inputmode="numeric" value="'+value+'"></label>';
+  const shown = (state.invalid && state.invalid[id] != null) ? state.invalid[id] : value;
+  const bad = !!(state.invalid && Object.prototype.hasOwnProperty.call(state.invalid, id));
+  return '<label class="num-field"><span>'+label+'</span><input id="'+id+'" type="number" inputmode="numeric" value="'+shown+'"'+(bad?' aria-invalid="true" class="is-invalid"':'')+'></label>';
+}
+
+function clearInvalid(){
+  state.err = "";
+  state.invalid = {};
+}
+
+function applyInvalidChrome(shake){
+  paramsEl.querySelectorAll("input[type=number]").forEach(inp=>{
+    const bad = !!(state.invalid && Object.prototype.hasOwnProperty.call(state.invalid, inp.id));
+    inp.classList.toggle("is-invalid", bad);
+    if(bad) inp.setAttribute("aria-invalid", "true");
+    else inp.removeAttribute("aria-invalid");
+    if(bad && shake){
+      inp.classList.remove("is-invalid");
+      void inp.offsetWidth;
+      inp.classList.add("is-invalid");
+    }
+  });
+  let box = document.getElementById("inputWarn");
+  if(state.err){
+    if(!box){
+      box = document.createElement("div");
+      box.id = "inputWarn";
+      box.className = "err";
+      box.setAttribute("role", "alert");
+      const sim = document.getElementById("simBtn");
+      if(sim && sim.parentNode) sim.parentNode.parentNode.insertBefore(box, sim.parentNode);
+      else paramsEl.appendChild(box);
+    }
+    box.innerHTML = '<span class="warn-ico" aria-hidden="true">!</span><span>'+state.err+'</span>';
+  } else if(box){
+    box.remove();
+  }
+}
+
+function rejectInputs(invalidMap, msg){
+  state.invalid = invalidMap;
+  state.err = msg;
+  applyInvalidChrome(true);
 }
 
 function renderParams(){
@@ -708,45 +820,37 @@ function renderParams(){
   state.err = state.err || "";
   if(sid==="div"){
     html += '<div class="legend-mini"><span><i class="sw" style="background:'+COL.divisor+'"></i>'+T("divisor","مقسوم‌علیه")+'</span><span><i class="sw" style="background:'+COL.remainder+'"></i>'+T("remainder","باقی")+'</span></div>';
-    html += '<div class="num-row">'+field("divB", T("Dividend b","مقسوم b"), state.divB)+field("divA", T("Divisor a","مقسوم‌علیه a"), state.divA)+'</div>';
-    html += '<div class="picks" data-scope="div"><button type="button" data-div="12,3" aria-pressed="'+(state.divB===12&&state.divA===3)+'">12 ÷ 3</button><button type="button" data-div="12,5" aria-pressed="'+(state.divB===12&&state.divA===5)+'">12 ÷ 5</button></div>';
-    html += '<div class="check" data-scope="div"><h3>'+T("Predict the remainder","باقی را پیش‌بینی کنید")+'</h3><p>'+T("What is "+state.divB+" mod "+state.divA+"?","باقی "+N(state.divB)+" بر "+N(state.divA)+" چیست؟")+'</p><div class="row"><input id="predDiv" type="number" value="'+state.predDiv+'"><button class="btn small solid" id="predDivBtn" type="button">'+T("Check","بررسی")+'</button></div>'+(state.predDivDone?'<p class="'+(Number(state.predDiv)===divmod(state.divB,state.divA).r?"ok":"bad")+'">'+(Number(state.predDiv)===divmod(state.divB,state.divA).r?T("Correct.","درست است.") : T("The remainder is ","باقی برابر است با ")+N(divmod(state.divB,state.divA).r))+'</p>':'')+'</div>';
+    html += '<div class="ctrl-bar"><div class="num-row">'+field("divB", T("Dividend b","مقسوم b"), state.divB)+field("divA", T("Divisor a","مقسوم‌علیه a"), state.divA)+'</div>';
+    html += '<div class="picks" data-scope="div"><button type="button" id="chapterReset">'+T("Reset","بازنشانی")+'</button></div></div>';
   } else if(sid==="factor"){
-    html += '<div class="picks" data-scope="factor"><button type="button" data-facmode="pair" aria-pressed="'+(state.facMode==="pair")+'">'+T("Pair 48 & 18","جفت ۴۸ و ۱۸")+'</button><button type="button" data-facmode="one" aria-pressed="'+(state.facMode==="one")+'">'+T("One number","یک عدد")+'</button></div>';
-    html += '<div class="num-row">'+field("facN", T("First n","عدد نخست n"), state.facN)+(state.facMode==="pair"?field("facM", T("Second m","عدد دوم m"), state.facM):"")+'</div>';
-    html += '<div class="picks" data-scope="factor"><button type="button" data-fac="48,18">48 &amp; 18</button><button type="button" data-facn="48">48</button><button type="button" data-facn="18">18</button><button type="button" data-facn="17">17</button></div>';
+    html += '<div class="ctrl-bar"><div class="num-row one">'+field("facN", T("Number n","عدد n"), state.facN)+'</div>';
+    html += '<div class="picks" data-scope="factor"><button type="button" id="factorReset">'+T("Reset","بازنشانی")+'</button></div></div>';
   } else if(sid==="sieve"){
     html += '<label class="param"><span>'+T("Limit N","حد N")+'</span><input type="range" id="sieveN" min="20" max="100" step="1" value="'+state.sieveN+'"><output id="sieveNOut">'+N(state.sieveN)+'</output></label>';
     html += '<div class="picks" data-scope="sieve"><button type="button" id="sievePrev" >'+T("Prev step","گام قبل")+'</button><button type="button" id="sieveNext">'+T("Next step","گام بعد")+'</button><button type="button" id="sieveReset">'+T("Reset","بازنشانی")+'</button></div>';
-    const snap = sieveSnapshot(state.sieveN, state.sieveStep);
-    const ask = snap.current ? (snap.current*snap.current) : "";
-    html += '<div class="check" data-scope="sieve"><h3>'+T("Predict before crossing","پیش از خط زدن پیش‌بینی کنید")+'</h3><p>'+(snap.current ? T("Will "+ask+" be crossed when we process "+snap.current+"?","آیا با پردازش "+N(snap.current)+" عدد "+N(ask)+" خط می‌خورد؟") : T("The sieve is complete.","غربال تمام شده است."))+'</p><div class="row"><button class="btn small" data-spred="yes" type="button">'+T("Yes","بله")+'</button><button class="btn small" data-spred="no" type="button">'+T("No","خیر")+'</button></div>'+(state.predSieveDone?'<p class="ok">'+T("Checked. Multiples start at p².","بررسی شد. مضرب‌ها از p² آغاز می‌شوند.")+'</p>':'')+'</div>';
+  } else if(sid==="gcdfact"){
+    html += '<div class="ctrl-bar"><div class="num-row">'+field("gcdA", "a", state.gcdA)+field("gcdB", "b", state.gcdB)+'</div>';
+    html += '<div class="picks" data-scope="gcdfact"><button type="button" id="gcdReset">'+T("Reset","بازنشانی")+'</button></div></div>';
   } else if(sid==="euclid"){
-    html += '<div class="num-row">'+field("euA", "a", state.euA)+field("euB", "b", state.euB)+'</div>';
-    html += '<div class="picks" data-scope="euclid"><button type="button" data-eu="48,18">48, 18</button><button type="button" data-eu="18,0">18, 0</button><button type="button" data-eu="0,0">0, 0</button></div>';
-    const pack = euclidPack(state.euA, state.euB);
-    const nextR = pack.ok && pack.steps.length ? pack.steps[0].r : "";
-    html += '<div class="check" data-scope="euclid"><h3>'+T("Predict next remainder","باقی بعدی را پیش‌بینی کنید")+'</h3><p>'+T("What is "+state.euA+" mod "+(state.euB||1)+"?","باقی "+N(state.euA)+" بر "+N(state.euB||1)+"؟")+'</p><div class="row"><input id="predEu" type="number" value="'+state.predEu+'"><button class="btn small solid" id="predEuBtn" type="button">'+T("Check","بررسی")+'</button></div>'+(state.predEuDone?'<p>'+T("First remainder: ","باقی نخست: ")+N(nextR)+'</p>':'')+'</div>';
+    html += '<div class="ctrl-bar"><div class="num-row">'+field("euA", "a", state.euA)+field("euB", "b", state.euB)+'</div>';
+    html += '<div class="picks" data-scope="euclid"><button type="button" data-eu="48,18">48, 18</button><button type="button" data-eu="18,0">18, 0</button><button type="button" data-eu="0,0">0, 0</button></div></div>';
   } else if(sid==="bezout"){
-    html += '<div class="num-row">'+field("bzA", "a", state.bzA)+field("bzB", "b", state.bzB)+'</div>';
-    html += '<div class="picks" data-scope="bezout"><button type="button" data-bz="48,18">48, 18</button><button type="button" data-bz="18,48">18, 48</button><button type="button" data-bz="7,26">7, 26</button></div>';
+    html += '<div class="ctrl-bar"><div class="num-row">'+field("bzA", "a", state.bzA)+field("bzB", "b", state.bzB)+'</div>';
+    html += '<div class="picks" data-scope="bezout"><button type="button" data-bz="48,18">48, 18</button><button type="button" data-bz="18,48">18, 48</button><button type="button" data-bz="7,26">7, 26</button></div></div>';
     const pack = bezoutPack(state.bzA, state.bzB);
     if(pack.ok){
-      html += '<p class="math" dir="ltr">x = '+pack.x+', y = '+pack.y+'</p>';
-      html += '<p class="math" dir="ltr">'+pack.b+'·('+pack.y+') + '+pack.a+'·('+pack.x+') = '+pack.check+'</p>';
-      html += '<p class="math" dir="ltr">'+pack.a+'·('+pack.x+') + '+pack.b+'·('+pack.y+') = '+pack.check+'</p>';
+      html += '<p class="math bz-live" dir="ltr">x = '+pack.x+', y = '+pack.y+' · '+pack.b+'·('+pack.y+') + '+pack.a+'·('+pack.x+') = '+pack.check+'</p>';
     }
-    html += '<div class="check" data-scope="bezout"><h3>'+T("Self-check","خودآزمایی")+'</h3><p>'+T("Does your pair satisfy ax + by = gcd? Enter ax+by.","آیا جفت شما ax + by = gcd را می‌سازد؟ مقدار ax+by را وارد کنید.")+'</p><div class="row"><input id="checkBz" type="number" value="'+state.checkBz+'"><button class="btn small solid" id="checkBzBtn" type="button">'+T("Check","بررسی")+'</button></div>'+(state.checkBzDone?'<p class="'+(Number(state.checkBz)=== (pack.ok?pack.g:NaN)?"ok":"bad")+'">'+(Number(state.checkBz)===(pack.ok?pack.g:NaN)?T("Yes, that equals the gcd.","بله، برابر ب‌م‌م است.") : T("That is not the gcd.","این مقدار ب‌م‌م نیست."))+'</p>':'')+'</div>';
     const nextHref = (window.HesabanNav && HesabanNav.withLang) ? HesabanNav.withLang("../congruences/index.html", lang) : "../congruences/index.html?lang="+lang;
-    html += '<div class="check" data-scope="bezout"><h3>'+U().nextHandoff+'</h3><p>'+U().nextHandoffNote+'</p><a class="btn small solid" id="nextLessonBtn" href="'+nextHref+'">'+U().nextLesson+'</a></div>';
+    html += '<div class="ctrl-bar handoff"><p>'+U().nextHandoffNote+'</p><a class="btn small solid" id="nextLessonBtn" href="'+nextHref+'">'+U().nextLesson+'</a></div>';
   }
-  if(state.err) html += '<p class="err">'+state.err+'</p>';
   html += '<div class="side-actions"><button class="btn small solid" id="simBtn" type="button">'+U().replay+'</button></div>';
   paramsEl.innerHTML = html;
   bindParams();
+  applyInvalidChrome(false);
 }
 
-function setErr(msg){ state.err = msg || ""; }
+function setErr(msg){ state.err = msg || ""; if(!msg) state.invalid = {}; }
 
 function bindParams(){
   const sim = document.getElementById("simBtn");
@@ -757,47 +861,73 @@ function bindParams(){
   function applyDiv(){
     const b = parseIntSafe(divB.value, 0, 60);
     const a = parseIntSafe(divA.value, 1, 24);
-    if(b==null || a==null){ setErr(T("Use b in 0…60 and a in 1…24.","b را در ۰…۶۰ و a را در ۱…۲۴ بگذارید.")); renderParams(); drawScene(); return; }
-    setErr(""); state.divB = b; state.divA = a; state.divTouched = true; state.predDivDone = false;
-    pauseForParam(); renderNotes();
+    if(b==null || a==null){
+      const bad = {};
+      if(b==null) bad.divB = divB.value;
+      if(a==null) bad.divA = divA.value;
+      rejectInputs(bad, T("Use b in 0…60 and a in 1…24.","b را در ۰…۶۰ و a را در ۱…۲۴ بگذارید."));
+      return;
+    }
+    clearInvalid(); state.divB = b; state.divA = a; state.divTouched = true;
+    pauseForParam();
+    const keep = document.activeElement && document.activeElement.id;
+    renderNotes();
+    if(keep && document.getElementById(keep)) document.getElementById(keep).focus();
   }
-  if(divB) divB.addEventListener("change", applyDiv);
-  if(divA) divA.addEventListener("change", applyDiv);
-  paramsEl.querySelectorAll("[data-div]").forEach(btn=> btn.addEventListener("click", ()=>{
-    const p = btn.dataset.div.split(",").map(Number);
-    state.divB = p[0]; state.divA = p[1]; state.divTouched = true; state.predDivDone = false; setErr("");
-    pauseForParam(); renderNotes();
-  }));
-  const predDivBtn = document.getElementById("predDivBtn");
-  if(predDivBtn) predDivBtn.addEventListener("click", ()=>{
-    state.predDiv = document.getElementById("predDiv").value;
-    state.predDivDone = true; renderParams();
+  if(divB){ divB.addEventListener("change", applyDiv); divB.addEventListener("input", applyDiv); }
+  if(divA){ divA.addEventListener("change", applyDiv); divA.addEventListener("input", applyDiv); }
+  const chapterReset = document.getElementById("chapterReset");
+  if(chapterReset) chapterReset.addEventListener("click", ()=>{
+    state.divB = 12; state.divA = 3; state.divTouched = false; clearInvalid();
+    pauseForParam(); restartScene(); renderNotes();
   });
 
-  paramsEl.querySelectorAll("[data-facmode]").forEach(btn=> btn.addEventListener("click", ()=>{
-    state.facMode = btn.dataset.facmode; pauseForParam(); renderNotes();
-  }));
   const facN = document.getElementById("facN");
-  const facM = document.getElementById("facM");
   function applyFac(){
     const n = parseIntSafe(facN.value, 2, 360);
-    const m = facM ? parseIntSafe(facM.value, 2, 360) : state.facM;
-    if(n==null || m==null){ setErr(T("Use integers from 2 to 360.","عدد صحیح از ۲ تا ۳۶۰ وارد کنید.")); renderParams(); return; }
-    setErr(""); state.facN = n; state.facM = m; pauseForParam(); renderNotes();
+    if(n==null){
+      rejectInputs({facN: facN.value}, T("Use an integer from 2 to 360.","عدد صحیح از ۲ تا ۳۶۰ وارد کنید."));
+      return;
+    }
+    clearInvalid(); state.facN = n; state.facTouched = n !== 48; pauseForParam();
+    const keep = document.activeElement && document.activeElement.id;
+    renderNotes();
+    if(keep && document.getElementById(keep)) document.getElementById(keep).focus();
   }
-  if(facN) facN.addEventListener("change", applyFac);
-  if(facM) facM.addEventListener("change", applyFac);
-  paramsEl.querySelectorAll("[data-fac]").forEach(btn=> btn.addEventListener("click", ()=>{
-    state.facMode = "pair"; state.facN = 48; state.facM = 18; pauseForParam(); renderNotes();
-  }));
-  paramsEl.querySelectorAll("[data-facn]").forEach(btn=> btn.addEventListener("click", ()=>{
-    state.facMode = "one"; state.facN = Number(btn.dataset.facn); pauseForParam(); renderNotes();
-  }));
+  if(facN){ facN.addEventListener("change", applyFac); facN.addEventListener("input", applyFac); }
+  const factorReset = document.getElementById("factorReset");
+  if(factorReset) factorReset.addEventListener("click", ()=>{
+    clearInvalid(); state.facN = 48; state.facTouched = false; pauseForParam(); restartScene(); renderNotes();
+  });
+
+  const gcdA = document.getElementById("gcdA");
+  const gcdB = document.getElementById("gcdB");
+  function applyGcd(){
+    const a = parseIntSafe(gcdA.value, 2, 360);
+    const b = parseIntSafe(gcdB.value, 2, 360);
+    if(a==null || b==null){
+      const bad = {};
+      if(a==null) bad.gcdA = gcdA.value;
+      if(b==null) bad.gcdB = gcdB.value;
+      rejectInputs(bad, T("Use integers from 2 to 360.","عدد صحیح از ۲ تا ۳۶۰ وارد کنید."));
+      return;
+    }
+    clearInvalid(); state.gcdA = a; state.gcdB = b; pauseForParam();
+    const keep = document.activeElement && document.activeElement.id;
+    renderNotes();
+    if(keep && document.getElementById(keep)) document.getElementById(keep).focus();
+  }
+  if(gcdA){ gcdA.addEventListener("change", applyGcd); gcdA.addEventListener("input", applyGcd); }
+  if(gcdB){ gcdB.addEventListener("change", applyGcd); gcdB.addEventListener("input", applyGcd); }
+  const gcdReset = document.getElementById("gcdReset");
+  if(gcdReset) gcdReset.addEventListener("click", ()=>{
+    clearInvalid(); state.gcdA = 48; state.gcdB = 18; pauseForParam(); restartScene(); renderNotes();
+  });
 
   const sieveN = document.getElementById("sieveN");
   if(sieveN) sieveN.addEventListener("input", ()=>{
     state.sieveN = Number(sieveN.value);
-    state.sieveStep = 0; state.sieveAuto = false; state.predSieveDone = false;
+    state.sieveStep = 0; state.sieveAuto = false;
     document.getElementById("sieveNOut").textContent = N(state.sieveN);
     pauseForParam(); renderParams();
   });
@@ -807,48 +937,55 @@ function bindParams(){
   if(sievePrev) sievePrev.addEventListener("click", ()=>{ state.sieveAuto=false; state.sieveStep=Math.max(0, state.sieveStep-1); pauseForParam(); renderParams(); });
   if(sieveNext) sieveNext.addEventListener("click", ()=>{
     const max = primesForSieve(state.sieveN).length;
-    state.sieveAuto=false; state.sieveStep=Math.min(max, state.sieveStep+1); state.predSieveDone=false; pauseForParam(); renderParams();
+    state.sieveAuto=false; state.sieveStep=Math.min(max, state.sieveStep+1); pauseForParam(); renderParams();
   });
-  if(sieveReset) sieveReset.addEventListener("click", ()=>{ state.sieveAuto=true; state.sieveStep=0; pauseForParam(); renderNotes(); });
-  paramsEl.querySelectorAll("[data-spred]").forEach(btn=> btn.addEventListener("click", ()=>{
-    state.predSieve = btn.dataset.spred; state.predSieveDone = true; renderParams();
-  }));
+  if(sieveReset) sieveReset.addEventListener("click", ()=>{ clearInvalid(); state.sieveN=50; state.sieveAuto=true; state.sieveStep=0; pauseForParam(); restartScene(); renderNotes(); });
 
   const euA = document.getElementById("euA");
   const euB = document.getElementById("euB");
   function applyEu(){
     const a = parseIntSafe(euA.value, 0, 240);
     const b = parseIntSafe(euB.value, 0, 240);
-    if(a==null || b==null){ setErr(T("Use integers from 0 to 240.","عدد صحیح از ۰ تا ۲۴۰ وارد کنید.")); renderParams(); return; }
-    setErr(""); state.euA=a; state.euB=b; state.predEuDone=false; pauseForParam(); renderNotes();
+    if(a==null || b==null){
+      const bad = {};
+      if(a==null) bad.euA = euA.value;
+      if(b==null) bad.euB = euB.value;
+      rejectInputs(bad, T("Use integers from 0 to 240.","عدد صحیح از ۰ تا ۲۴۰ وارد کنید."));
+      return;
+    }
+    clearInvalid(); state.euA=a; state.euB=b; pauseForParam();
+    const keep = document.activeElement && document.activeElement.id;
+    renderNotes();
+    if(keep && document.getElementById(keep)) document.getElementById(keep).focus();
   }
-  if(euA) euA.addEventListener("change", applyEu);
-  if(euB) euB.addEventListener("change", applyEu);
+  if(euA){ euA.addEventListener("change", applyEu); euA.addEventListener("input", applyEu); }
+  if(euB){ euB.addEventListener("change", applyEu); euB.addEventListener("input", applyEu); }
   paramsEl.querySelectorAll("[data-eu]").forEach(btn=> btn.addEventListener("click", ()=>{
-    const p = btn.dataset.eu.split(",").map(Number); state.euA=p[0]; state.euB=p[1]; setErr(""); pauseForParam(); renderNotes();
+    const p = btn.dataset.eu.split(",").map(Number); clearInvalid(); state.euA=p[0]; state.euB=p[1]; pauseForParam(); renderNotes();
   }));
-  const predEuBtn = document.getElementById("predEuBtn");
-  if(predEuBtn) predEuBtn.addEventListener("click", ()=>{
-    state.predEu = document.getElementById("predEu").value; state.predEuDone = true; renderParams();
-  });
 
   const bzA = document.getElementById("bzA");
   const bzB = document.getElementById("bzB");
   function applyBz(){
     const a = parseIntSafe(bzA.value, -240, 240);
     const b = parseIntSafe(bzB.value, -240, 240);
-    if(a==null || b==null || (a===0 && b===0)){ setErr(T("Use integers from −240 to 240, not both zero.","عدد صحیح از ۲۴۰− تا ۲۴۰، نه هر دو صفر.")); renderParams(); return; }
-    setErr(""); state.bzA=a; state.bzB=b; state.checkBzDone=false; pauseForParam(); renderNotes();
+    if(a==null || b==null || (a===0 && b===0)){
+      const bad = {};
+      if(a==null || (a===0 && b===0)) bad.bzA = bzA.value;
+      if(b==null || (a===0 && b===0)) bad.bzB = bzB.value;
+      rejectInputs(bad, T("Use integers from −240 to 240, not both zero.","عدد صحیح از ۲۴۰− تا ۲۴۰، نه هر دو صفر."));
+      return;
+    }
+    clearInvalid(); state.bzA=a; state.bzB=b; pauseForParam();
+    const keep = document.activeElement && document.activeElement.id;
+    renderNotes();
+    if(keep && document.getElementById(keep)) document.getElementById(keep).focus();
   }
-  if(bzA) bzA.addEventListener("change", applyBz);
-  if(bzB) bzB.addEventListener("change", applyBz);
+  if(bzA){ bzA.addEventListener("change", applyBz); bzA.addEventListener("input", applyBz); }
+  if(bzB){ bzB.addEventListener("change", applyBz); bzB.addEventListener("input", applyBz); }
   paramsEl.querySelectorAll("[data-bz]").forEach(btn=> btn.addEventListener("click", ()=>{
-    const p = btn.dataset.bz.split(",").map(Number); state.bzA=p[0]; state.bzB=p[1]; setErr(""); pauseForParam(); renderNotes();
+    const p = btn.dataset.bz.split(",").map(Number); clearInvalid(); state.bzA=p[0]; state.bzB=p[1]; pauseForParam(); renderNotes();
   }));
-  const checkBzBtn = document.getElementById("checkBzBtn");
-  if(checkBzBtn) checkBzBtn.addEventListener("click", ()=>{
-    state.checkBz = document.getElementById("checkBz").value; state.checkBzDone = true; renderParams();
-  });
 }
 
 function updatePlayBtn(){
@@ -971,11 +1108,6 @@ function applyPageChrome(){
     el.querySelector(".pname").textContent = lang==="fa" ? FA_SHORT[i] : scenes[i].short;
     el.querySelector(".tag").textContent = u.groups[scenes[i].group];
   });
-  const prev = document.getElementById("prevLesson");
-  const next = document.getElementById("nextLesson");
-  const withLang = (href)=> (window.HesabanNav && HesabanNav.withLang) ? HesabanNav.withLang(href, lang) : href.split("?")[0] + "?lang=" + lang;
-  if(prev){ prev.href = withLang("../index.html"); prev.textContent = u.prevLesson; }
-  if(next){ next.href = withLang("../congruences/index.html"); next.textContent = u.nextLesson; }
   mChrome();
 }
 

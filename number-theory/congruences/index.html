@@ -126,12 +126,33 @@
 .beat h3{font-size:1.12rem;line-height:1.3;margin:0 0 6px;color:#123056}
 .beat p, .beat li{font-size:1.08rem;line-height:1.55;font-weight:700;color:#1d2733}
 .beat .math{font-weight:800}
+.beat .work{
+  margin-top:8px;padding-top:8px;border-top:1px solid #efe6d6;
+  display:flex;flex-direction:column;gap:3px;
+}
+.beat .work .math{
+  display:block;font-family:"Fraunces",Georgia,serif;
+  font-size:1.02rem;line-height:1.4;font-weight:800;color:#123056;
+}
 html[lang="fa"] .beat-step, html[lang="fa"] .beat h3, html[lang="fa"] .beat p, html[lang="fa"] .beat li, html[lang="fa"] .stage-controls{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
 html[lang="fa"] .beat h3{letter-spacing:0;line-height:1.45}
 html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.7}
 .notes .m-capbar{display:none !important}
+.transport .chev{
+  width:40px;min-width:40px;height:40px;padding:0;justify-content:center;
+  border-radius:12px;
+}
+.transport .chev svg{width:18px;height:18px;display:block}
+.transport .chev:disabled{opacity:.35;cursor:default;transform:none}
+.transport .chev:disabled:hover{transform:none}
+@media (min-width:769px){
+  footer.bar{gap:8px;padding:8px 10px}
+  footer.bar .hint{display:none}
+  .transport{gap:6px}
+  .time{white-space:nowrap;min-width:0}
+}
 html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
@@ -149,6 +170,14 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
   .beat h3{font-size:1.02rem}
   .beat p, .beat li{font-size:1.02rem;line-height:1.5}
   html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.6}
+  .canvas-wrap, .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{
+    max-height:30dvh;
+  }
+  footer.bar{flex-wrap:wrap;justify-content:center}
+  .transport{flex:1 1 100%;justify-content:center;gap:4px}
+  .transport .chev{width:40px;min-width:40px;min-height:44px;flex:0 0 40px;padding:0}
+  .transport .btn.play, .transport #replayBtn{flex:0 1 auto;min-width:72px;padding-inline:10px}
+  .transport .toggle{flex:0 0 auto}
 }
 </style>
 </head>
@@ -199,7 +228,12 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
       <button type="button" data-mode="slides" aria-pressed="false">Slides</button>
     </div>
     <div class="transport">
-      <button class="btn" id="prevBtn" title="Previous scene (Left arrow)">Previous</button>
+      <button class="btn chev" id="prevSceneBtn" type="button" title="Previous scene" aria-label="Previous scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.2 6.2 5.4 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 6.2 12.4 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn chev" id="prevBeatBtn" type="button" title="Previous sub-slide" aria-label="Previous sub-slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6.2 8.7 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-pressed="false">
         <svg class="play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path class="play-tri" d="M4.6 2.7c0-.7.8-1.1 1.4-.7l7.2 4.6c.6.4.6 1.3 0 1.7L6 13.9c-.6.4-1.4 0-1.4-.7V2.7z"/>
@@ -211,7 +245,12 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
         <span class="play-label">Play</span>
       </button>
       <button class="btn" id="replayBtn" title="Replay this scene">Replay</button>
-      <button class="btn" id="nextBtn" title="Next scene (Right arrow)">Next</button>
+      <button class="btn chev" id="nextBeatBtn" type="button" title="Next sub-slide" aria-label="Next sub-slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.2 15.3 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn chev" id="nextSceneBtn" type="button" title="Next scene" aria-label="Next scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.8 6.2 11.6 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8 6.2 18.6 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <label class="toggle"><input type="checkbox" id="autoAdv" checked> Auto-advance</label>
     </div>
     <div class="speed-toggle" id="speedToggle" role="group" aria-label="Animation speed">

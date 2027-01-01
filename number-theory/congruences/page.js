@@ -296,33 +296,6 @@ function drawNumberLine(c, x, y, w, min, max, marks){
   return px;
 }
 
-function wrapCanvasLines(c, line, maxW, size){
-  c.save();
-  c.font = "800 " + size + "px Nunito, Segoe UI, sans-serif";
-  if(c.measureText(String(line)).width <= maxW){ c.restore(); return [String(line)]; }
-  const words = String(line).split(" ");
-  const out = [];
-  let cur = "";
-  words.forEach(word=>{
-    const next = cur ? cur + " " + word : word;
-    if(c.measureText(next).width <= maxW) cur = next;
-    else { if(cur) out.push(cur); cur = word; }
-  });
-  if(cur) out.push(cur);
-  c.restore();
-  return out.length ? out : [String(line)];
-}
-function formulaCard(c, x, y, w, lines, fill, size){
-  size = size || 16;
-  const lh = size + 8;
-  const wrapped = [];
-  lines.forEach(line=> wrapCanvasLines(c, line, w - 32, size).forEach(part=> wrapped.push(part)));
-  const h = 18 + wrapped.length * lh;
-  D.card(c, x, y, w, h, 14, fill || "#fffdf8", "#e4dccb");
-  wrapped.forEach((line,i)=> D.text(c, line, x+16, y+22+i*lh, {size:size, weight:"800", color:COL.ink}));
-  return h;
-}
-
 function classPack(a, n){
   const p = divmodSigned(a, n);
   return {a:a, n:n, r:p.r, q:p.q, neg:p.r - n, pos:p.r + n, pos2:p.r + 2*n, farNeg:p.r - 2*n};
@@ -651,9 +624,9 @@ function drawClass(c, t){
   const miss = (!live && n===11 && r===8) ? 7 : classNonExample(r, n);
   const showMiss = (!live && b>=3) || (live && uWrap > 0.92);
   const conflict = showMiss ? [miss] : [];
-  const cx = 360, cy = 400, R = 124;
+  const cx = 600, cy = 390, R = 156;
   const reachMax = Math.max(-win.min, win.max);
-  const spacing = Math.min(28, 300 / Math.max(1, -win.min), 780 / Math.max(1, win.max));
+  const spacing = Math.min(30, 500 / Math.max(1, -win.min), 500 / Math.max(1, win.max));
   const layout = {
     min: win.min, max: win.max, n:n, cx:cx, cy:cy, R:R,
     spacing: spacing,
@@ -684,8 +657,7 @@ function drawClass(c, t){
     highlight: [r],
     match: chips.length >= 2,
     conflict: showMiss,
-    label: T("mod ","پیمانهٔ ") + N(n),
-    sub: T("seat ", "جایگاه ") + N(current)
+    label: T("mod ","پیمانهٔ ") + N(n)
   });
   if(chips.length){
     const seat = D.clockPoint(cx, cy, R, r, n);
@@ -703,25 +675,6 @@ function drawClass(c, t){
     chips.forEach((v,i)=> drawBadge(c, signedN(v), bx, by - ((chips.length-1)*13) + i*26, COL.target, "#3a2a05"));
   }
 
-  const stage = uWrap <= 0 ? 0 : (!landedNeg && !landedR) ? 0 : (!landedPos ? 1 : (!landedPos2 ? 2 : 3));
-  const lines = [];
-  if(stage >= 1 || landedNeg){
-    lines.push(signed(pack.neg) + " = (−1) × " + n + " + " + r);
-    lines.push(classChainText(r, n, Math.max(1, stage)));
-  }
-  if(stage >= 2 || landedR){
-    lines.push(signed(r) + " = 0 × " + n + " + " + r);
-    lines.push(signed(pack.pos) + " = 1 × " + n + " + " + r);
-  }
-  if(stage >= 3 || landedPos2){
-    lines.push(signed(pack.pos2) + " = 2 × " + n + " + " + r);
-    lines.push("[" + r + "] = {…, " + pack.farNeg + ", " + pack.neg + ", " + r + ", " + pack.pos + ", " + pack.pos2 + ", …}");
-  }
-  if(showMiss) lines.push(miss + " ≢ " + r + " (mod " + n + ")");
-  if(live && stage < 1){
-    lines.push(signed(a) + " = (" + signed(pack.q) + ") × " + n + " + " + r);
-  }
-  if(lines.length) formulaCard(c, 700, 318, 460, lines, "#fffdf8", 14);
 }
 
 function arithJumpU(t, live){
@@ -739,55 +692,25 @@ function drawArith(c, t){
     const path = jumpPath(a, n, true);
     const u = arithJumpU(t, true);
     const g = MathNT.gcd(a, n);
-    const drawn = drawJumpClock(c, {
-      n:n, cx:320, cy:360, r:168, step:a, path:path, u:u, t:t,
+    drawJumpClock(c, {
+      n:n, cx:600, cy:360, r:200, step:a, path:path, u:u, t:t,
       showMiss: g>1, match: u>=1 && g===1,
-      label: T("step ","گام ")+N(a)+T(" on "," روی ")+N(n),
-      sub: N(uniqueSeats(hopProgress(path,u).landed).filter(s=>s!==0 || hopProgress(path,u).landed.length===1).length) + " / " + N(MathNT.jumpCount(a,n)) + T(" seats"," جایگاه")
+      label: T("mod ","پیمانهٔ ") + N(n)
     });
-    const vis = uniqueSeats(drawn.state.landed.filter((s,i,arr)=> !(s===0 && i===arr.length-1 && drawn.state.done)));
-    const count = drawn.state.done ? MathNT.jumpCount(a,n) : vis.length;
-    D.text(c, N(count) + " / " + N(MathNT.jumpCount(a,n)) + T(" seats visited"," جایگاه دیده‌شده"), 320, 560, {size:15, weight:"800", align:"center", color:COL.ink});
-    const hopLabel = drawn.state.k <= 0
-      ? T("Start at 0", "شروع از ۰")
-      : T("Jump ","پرش ") + drawn.state.k + ": " + drawn.state.from + " → " + drawn.state.to;
-    formulaCard(c, 620, 180, 520, [
-      "gcd(" + a + ", " + n + ") = " + g,
-      "seats visited = n / gcd = " + MathNT.jumpCount(a,n),
-      hopLabel,
-      "path: " + MathNT.jumpSeats(a,n).join(" → ") + " → 0"
-    ]);
     return;
   }
 
   if(b<=0){
-    formulaCard(c, 70, 90, 1060, [
-      "a ≡ b,  c ≡ d (mod n)",
-      "a+c ≡ b+d,   a−c ≡ b−d,   ac ≡ bd,   a^k ≡ b^k",
-      "division / cancellation needs gcd(k, n) = 1"
-    ]);
-    drawClock(c, {n:5, cx:300, cy:430, r:130, current:1, target:1, highlight:[1], match:true, label:"mod 5"});
-    drawClock(c, {n:6, cx:780, cy:430, r:130, current:2, highlight:[2], label:"mod 6"});
+    drawClock(c, {n:5, cx:340, cy:380, r:168, current:1, target:1, highlight:[1], match:true, label:"mod 5"});
+    drawClock(c, {n:6, cx:860, cy:380, r:168, current:2, highlight:[2], label:"mod 6"});
     return;
   }
 
   if(b===1){
     const u = beatProgress(t, 1, 1);
-    const left = u < 0.33 ? 17 : 2;
-    const right = u < 0.55 ? 23 : 3;
-    const prod = u < 0.78 ? (left*right) : 6;
-    const red = u < 0.9 ? prod : 1;
-    D.card(c, 70, 90, 500, 220, 16, "#fff", "#e4dccb");
-    D.text(c, "17 × 23  mod 5", 96, 130, {size:22, weight:"800", color:COL.ink});
-    D.text(c, left + "  ×  " + right + "  =  " + prod, 96, 180, {size:28, weight:"800", color:COL.residue});
-    D.text(c, "reduce →  " + red + "  (mod 5)", 96, 230, {size:22, weight:"800", color:COL.match});
-    D.card(c, 620, 90, 510, 220, 16, "#fff9ee", "#f0e0c2");
-    D.text(c, "direct check", 646, 130, {size:20, weight:"800", color:COL.ink});
-    D.text(c, "17 × 23 = 391", 646, 180, {size:24, weight:"800"});
-    D.text(c, "391 = 78 × 5 + 1", 646, 224, {size:22, weight:"800", color:COL.match});
-    D.text(c, "391 mod 5 = 1", 646, 268, {size:22, weight:"800", color:COL.match});
-    drawClock(c, {n:5, cx:320, cy:500, r:110, current: u>0.9 ? 1 : MathNT.mod(prod,5), target:1, match:u>0.9, label:"mod 5"});
-    drawClock(c, {n:5, cx:820, cy:500, r:110, current:1, target:1, match:true, label:"391 mod 5"});
+    const prod = u < 0.78 ? (u < 0.33 ? 17 : 2) * (u < 0.55 ? 23 : 3) : 6;
+    drawClock(c, {n:5, cx:340, cy:380, r:168, current: u>0.9 ? 1 : MathNT.mod(prod,5), target:1, match:u>0.9, label:"mod 5"});
+    drawClock(c, {n:5, cx:860, cy:380, r:168, current:1, target:1, match:true, label:"mod 5"});
     return;
   }
 
@@ -795,24 +718,19 @@ function drawArith(c, t){
     const u = arithJumpU(t, false);
     const path11 = jumpPath(7, 11, true);
     const path10 = jumpPath(4, 10, true);
-    const d11 = drawJumpClock(c, {
-      n:11, cx:300, cy:360, r:150, path:path11, u:u, t:t, match:u>=1,
-      label:T("step 7 on 11","گام ۷ روی ۱۱"),
-      sub: uniqueSeats(hopProgress(path11,u).landed).length + " / 11"
+    drawJumpClock(c, {
+      n:11, cx:340, cy:370, r:176, path:path11, u:u, t:t, match:u>=1,
+      label:"mod 11"
     });
-    const d10 = drawJumpClock(c, {
-      n:10, cx:860, cy:360, r:150, path:path10, u:u, t:t, showMiss:true,
-      label:T("step 4 on 10","گام ۴ روی ۱۰"),
-      sub: uniqueSeats(hopProgress(path10,u).landed.filter((s,i,arr)=> !(s===0 && i===arr.length-1 && u>=1))).length + " / 5"
+    drawJumpClock(c, {
+      n:10, cx:860, cy:370, r:176, path:path10, u:u, t:t, showMiss:true,
+      label:"mod 10"
     });
-    const h11 = d11.state.k<=0 ? "0" : (d11.state.from + " → " + d11.state.to);
-    const h10 = d10.state.k<=0 ? "0" : (d10.state.from + " → " + d10.state.to);
-    formulaCard(c, 400, 600, 400, ["n / gcd(a, n)", "7: " + h11 + "    4: " + h10], "#fffdf8", 15);
     return;
   }
 
-  drawClock(c, {n:6, cx:280, cy:390, r:150, current:2, highlight:[1,4], conflict:true, label:"2·1 ≡ 2·4 (mod 6)", sub:"1 ≢ 4"});
-  drawClock(c, {n:6, cx:860, cy:390, r:150, current:0, highlight:[2,3], match:false, conflict:true, label:"2 × 3 ≡ 0 (mod 6)", sub:"zero divisors"});
+  drawClock(c, {n:6, cx:340, cy:380, r:176, current:2, highlight:[1,4], conflict:true, label:"mod 6"});
+  drawClock(c, {n:6, cx:860, cy:380, r:176, current:0, highlight:[2,3], match:false, conflict:true, label:"mod 6"});
 }
 
 function invJumpU(t, live, b){
@@ -829,50 +747,23 @@ function drawInv(c, t){
   const storyFail = !live && b>=3;
   const a = live ? state.c3a : 7;
   const n = live ? state.c3n : 11;
-  const g = MathNT.gcd(a, n);
   const pack = inverseHopPack(a, n);
   const u = storyFail ? 1 : invJumpU(t, live, b);
 
   const st = hopProgress(pack.path, u);
   const landedOn1 = pack.ok && st.done;
   const shownRows = st.k;
-  const hopText = st.k <= 0
-    ? T("Start at 0", "شروع از ۰")
-    : T("Jump ","پرش ") + st.k + ": " + a + "×" + st.k + " ≡ " + (st.hopU>=0.999 ? st.to : st.from);
+  const hopCap = st.k <= 0 ? T("mod ","پیمانهٔ ") + N(n) : ("Jump " + st.k + " → seat " + (st.hopU>=0.999 ? st.to : st.from));
 
   drawJumpClock(c, {
-    n:n, cx: 286, cy: 400, r: 148,
+    n:n, cx: live || b<3 ? 340 : 300, cy: 370, r: live || b<3 ? 188 : 168,
     path: pack.path, u:u, t:t,
     goal: 1, pulseGoal: landedOn1,
     showMiss: !pack.ok, match: landedOn1,
-    label: N(a) + " · x ≡ 1 (mod " + N(n) + ")",
-    sub: landedOn1 ? T("Goal: 1  ·  landed","هدف: ۱  ·  رسید") : T("Goal: 1","هدف: ۱")
+    label: hopCap
   });
-  D.text(c, hopText, 286, 590, {size:15, weight:"800", align:"center", color:COL.ink});
 
-  const tableH = drawInvTable(c, 560, 70, 600, pack, Math.max(shownRows, (isSlides()||reduced()) ? pack.hops.length : shownRows), landedOn1, a, n);
-
-  const lines = [
-    a + "x ≡ 1 (mod " + n + ")",
-    "gcd(" + a + ", " + n + ") = " + g
-  ];
-  if(landedOn1){
-    lines.push(a + "⁻¹ ≡ " + pack.inv + " (mod " + n + ")");
-  } else if(!pack.ok && st.done){
-    lines.push("gcd ≠ 1");
-  }
-  let cardY = 70 + tableH + 10;
-  if(!live && b===2){
-    const steps = MathNT.euclidSteps(11, 7).steps;
-    const eu = beatProgress(t, 2, 2);
-    const shown = Math.max(1, Math.round(eu * (steps.length + 2)));
-    const elines = [];
-    steps.forEach((s,i)=>{ if(shown>i) elines.push(s.a + " = " + s.q + "·" + s.b + " + " + s.r); });
-    if(shown>steps.length) elines.push("1 = 2·4 − 1·7");
-    if(shown>steps.length+1) elines.push("7(−3) + 11(2) = 1");
-    cardY += formulaCard(c, 560, cardY, 600, elines, "#f8fbff", 13) + 8;
-  }
-  formulaCard(c, 560, cardY, 600, lines, landedOn1 ? "#eefaf1" : (!pack.ok && st.done ? "#fdecec" : "#fffdf8"), 14);
+  drawInvTable(c, 640, 90, 500, pack, Math.max(shownRows, (isSlides()||reduced()) ? pack.hops.length : shownRows), landedOn1, a, n);
 
   if(!live && b>=3){
     const fail = inverseHopPack(4, 10);
@@ -881,7 +772,7 @@ function drawInv(c, t){
       n:10, cx: 980, cy: 560, r: 78,
       path: fail.path, u: fu, t:t,
       goal: 1, showMiss: true, match: false,
-      label: "4 mod 10"
+      label: "mod 10"
     });
   }
 }
@@ -904,21 +795,10 @@ function residueGrid(c, a, b, n, x, y, cell){
 
 function drawLin(c, t){
   D.workshop(c, W, H);
-  const bix = beatIndex(t, 3);
   const live = state.c4Touched;
 
   if(live){
-    const sol = residueGrid(c, state.c4a, state.c4b, state.c4n, 60, 90, 52);
-    const lines = [
-      state.c4a + "x ≡ " + state.c4b + " (mod " + state.c4n + ")",
-      "gcd = " + sol.d
-    ];
-    if(!sol.ok) lines.push("no solution");
-    else lines.push(sol.sols.length + " solution(s): " + sol.sols.join(", "));
-    if(MathNT.mod(state.c4a, state.c4n)===0){
-      lines.push(MathNT.mod(state.c4b, state.c4n)===0 ? "0x ≡ 0: every residue works" : "0x ≡ b ≠ 0: no residue works");
-    }
-    formulaCard(c, 700, 120, 440, lines, sol.ok ? "#eefaf1" : "#fdecec");
+    residueGrid(c, state.c4a, state.c4b, state.c4n, 180, 160, 64);
     return;
   }
 
@@ -929,31 +809,23 @@ function drawLin(c, t){
   ];
   cases.forEach((cs,i)=>{
     const x = 40 + i*390;
-    D.card(c, x, 70, 370, 400, 16, "#fff", "#e4dccb");
-    D.text(c, cs.title, x+16, 100, {size:18, weight:"800", color:COL.ink});
-    const sol = residueGrid(c, cs.a, cs.b, cs.n, x+16, 120, 32);
-    const msg = !sol.ok ? "d = "+sol.d+" does not divide "+cs.b : sol.sols.length+" solution(s): "+sol.sols.join(", ");
-    D.text(c, "d = "+sol.d+"   "+msg, x+16, 200, {size:14, weight:"800", color: sol.ok ? COL.match : COL.conflict});
+    D.card(c, x, 120, 370, 460, 16, "#fff", "#e4dccb");
+    D.text(c, cs.title, x+16, 156, {size:18, weight:"800", color:COL.ink});
+    residueGrid(c, cs.a, cs.b, cs.n, x+16, 190, 32);
   });
-
-  if(bix>=1){
-    formulaCard(c, 40, 490, 1120, [
-      bix>=1 ? "4x ≡ 6 (mod 10)  →  2x ≡ 3 (mod 5)  →  x₀ = 4  →  4, 9" : "",
-      bix>=3 ? "0x ≡ 0 (mod 6)    0x ≡ 1 (mod 6)" : ""
-    ].filter(Boolean));
-  }
 }
 
 function drawCrt(c, t){
   D.workshop(c, W, H);
-  const pack = ch5Pack();
+  const storyThree = !state.c5Touched && beatIndex(t, 4) >= 3;
+  const pack = storyThree ? {mods:[3,5,7], rems:[2,3,2]} : ch5Pack();
   const mods = pack.mods, rems = pack.rems;
-  const sol = MathNT.crtSystem(rems, mods);
-  const period = sol.N;
   let tick = state.c5tick;
   if(!state.c5Touched){
     const b = beatIndex(t, 4);
-    if(isSlides() || reduced()){
+    if(storyThree){
+      tick = (isSlides() || reduced()) ? 23 : Math.min(23, Math.floor(D.progress(t, 17.6, 23.2) * 23));
+    } else if(isSlides() || reduced()){
       tick = state.c5clocks===3 ? (b>=3 ? 23 : 0) : (b>=1 ? 8 : 0);
     } else if(state.c5clocks===2){
       tick = Math.min(15, Math.floor(D.progress(t, 0.4, 11.5) * 15));
@@ -962,35 +834,18 @@ function drawCrt(c, t){
     }
   }
   tick = Math.max(0, tick|0);
-  D.text(c, T("Tick x = ", "تیک x = ") + N(tick), 40, 40, {size:22, weight:"800", color:COL.ink});
   const count = mods.length;
   mods.forEach((n,i)=>{
-    const cx = count===2 ? 320 + i*520 : 220 + i*380;
+    const cx = count===2 ? 340 + i*520 : 220 + i*380;
     const cur = MathNT.mod(tick, n);
     const hit = cur === rems[i];
     drawClock(c, {
-      n:n, cx:cx, cy: 280, r: count===2 ? 130 : 112,
+      n:n, cx:cx, cy: 370, r: count===2 ? 168 : 140,
       current: cur, target: rems[i],
       match: hit, highlight: hit ? [rems[i]] : [],
-      label: "x ≡ " + N(rems[i]) + " (mod " + N(n) + ")",
-      sub: hit ? T("target hit", "هدف خورده") : T("seat ", "جایگاه ") + N(cur)
+      label: "mod " + N(n)
     });
   });
-  const all = mods.every((n,i)=> MathNT.mod(tick, n)===rems[i]);
-  const lines = [
-    "clocks = " + mods.join(", "),
-    all ? "shared match at x = " + tick : "partial: not every target is hit",
-    sol.ok ? "x ≡ " + sol.x + " (mod " + sol.N + ")" : "incompatible"
-  ];
-  if(state.c5clocks===2){
-    const pairs = [];
-    for(let x=0;x<15;x++) pairs.push("(" + MathNT.mod(x,3) + "," + MathNT.mod(x,5) + ")");
-    lines.push("pairs 0..14: " + pairs.slice(0, 8).join(" "));
-    lines.push(pairs.slice(8).join(" ") + "  then repeats");
-  } else {
-    lines.push("first match 23, next 128 = 23 + 105");
-  }
-  formulaCard(c, 50, 500, 1100, lines, all ? "#eefaf1" : "#fffdf8");
 }
 
 function drawBuild(c, t){
@@ -999,11 +854,8 @@ function drawBuild(c, t){
   const b = beatIndex(t, 5);
 
   if(!live.coprime){
-    formulaCard(c, 80, 120, 1040, [
-      "gcd shared: " + live.mods.join(", ")
-    ], "#fff9ee");
     live.mods.forEach((n,i)=>{
-      drawClock(c, {n:n, cx:220+i*380, cy:430, r:110, current:live.rems[i], target:live.rems[i], label:"mod "+N(n)});
+      drawClock(c, {n:n, cx:220+i*380, cy:380, r:140, current:live.rems[i], target:live.rems[i], label:"mod "+N(n)});
     });
     return;
   }
@@ -1011,27 +863,13 @@ function drawBuild(c, t){
   const rows = live.selectors.rows;
   const u = beatProgress(t, 5, b);
   rows.forEach((row,i)=>{
-    const y = 70 + i*130;
+    const y = 80 + i*190;
     const show = b>0 || u > i/rows.length || isSlides() || reduced() || state.c6mods.join()!=="3,5,7";
-    D.card(c, 40, y, 720, 118, 14, show ? "#fff9ee" : "#fff", "#e4dccb");
-    D.text(c, "n = "+row.n+"    Nᵢ = "+row.Ni+"    uᵢ = "+row.ui+"    sᵢ = "+row.si, 60, y+36, {size:18, weight:"800", color:COL.ink});
-    D.text(c, "residues (" + row.residues.join(", ") + ")", 60, y+74, {size:18, weight:"800", color:COL.match});
-    D.text(c, "want " + live.rems[i] + "  →  term " + (live.rems[i]*row.si), 60, y+102, {size:16, weight:"700"});
+    D.card(c, 180, y, 840, 168, 14, show ? "#fff9ee" : "#fff", "#e4dccb");
+    D.text(c, "n = "+row.n+"    Nᵢ = "+row.Ni+"    uᵢ = "+row.ui+"    sᵢ = "+row.si, 210, y+48, {size:22, weight:"800", color:COL.ink});
+    D.text(c, "(" + row.residues.join(", ") + ")", 210, y+100, {size:22, weight:"800", color:COL.match});
+    D.text(c, live.rems[i] + " × " + row.si, 210, y+140, {size:20, weight:"700"});
   });
-
-  const sum = rows.reduce((s,row,i)=> s + live.rems[i]*row.si, 0);
-  const x = MathNT.mod(sum, live.selectors.N);
-  const lines = [
-    "N = " + live.selectors.N,
-    "selectors: " + rows.map(r=>r.si).join(", ")
-  ];
-  if(b>=1) lines.push("identity: " + rows.map(r=>"("+r.residues.join(",")+")").join("  "));
-  if(b>=2) lines.push(live.rems.map((r,i)=> r+"×"+rows[i].si).join(" + ") + " = " + sum);
-  if(b>=3 || b>=2) {
-    lines.push(sum + " ≡ " + x + " (mod " + live.selectors.N + ")");
-    lines.push("check: " + live.mods.map((n,i)=> x + " mod " + n + " = " + MathNT.mod(x,n)).join(" · "));
-  }
-  formulaCard(c, 790, 90, 370, lines, "#eefaf1");
 }
 
 function familyMarks(a, m, max){
@@ -1053,36 +891,25 @@ function drawShare(c, t){
   const pair = MathNT.crtPair(a, m, bb, n);
 
   const max = 36;
-  const y1 = 160, y2 = 280;
-  drawNumberLine(c, 60, y1, 1080, 0, max, familyMarks(a,m,max).map(v=>({v:v, color:COL.residue, label: v%12===MathNT.mod(a,m) || true ? "" : ""})));
-  D.text(c, "x ≡ " + N(a) + " (mod " + N(m) + ")", 60, y1-28, {size:16, weight:"800", color:COL.residue});
-  drawNumberLine(c, 60, y2, 1080, 0, max, familyMarks(bb,n,max).map(v=>({v:v, color:COL.visit})));
-  D.text(c, "x ≡ " + N(bb) + " (mod " + N(n) + ")", 60, y2-28, {size:16, weight:"800", color:COL.visit});
+  const y1 = 180, y2 = 320;
+  drawNumberLine(c, 80, y1, 1040, 0, max, familyMarks(a,m,max).map(v=>({v:v, color:COL.residue})));
+  D.text(c, "x ≡ " + N(a) + " (mod " + N(m) + ")", 80, y1-28, {size:16, weight:"800", color:COL.residue});
+  drawNumberLine(c, 80, y2, 1040, 0, max, familyMarks(bb,n,max).map(v=>({v:v, color:COL.visit})));
+  D.text(c, "x ≡ " + N(bb) + " (mod " + N(n) + ")", 80, y2-28, {size:16, weight:"800", color:COL.visit});
 
   const matches = [];
   if(pair.ok){
     for(let x=pair.x; x<=max; x+=pair.l) matches.push(x);
   }
   matches.forEach(v=>{
-    const xx = 60 + (v / max) * 1080;
-    c.beginPath(); c.arc(xx, 220, 11, 0, Math.PI*2);
+    const xx = 80 + (v / max) * 1040;
+    c.beginPath(); c.arc(xx, 250, 11, 0, Math.PI*2);
     c.fillStyle = COL.match; c.fill();
-    D.text(c, N(v), xx, 214, {size:12, weight:"800", align:"center", color:"#fff"});
+    D.text(c, N(v), xx, 244, {size:12, weight:"800", align:"center", color:"#fff"});
   });
-  if(!pair.ok){
-    D.text(c, T("families never meet", "خانواده‌ها هرگز نمی‌رسند"), 600, 220, {size:20, weight:"800", align:"center", color:COL.conflict});
-  }
 
-  drawClock(c, {n:m, cx:260, cy:500, r:100, current: pair.ok ? MathNT.mod(pair.x, m) : MathNT.mod(a,m), target: MathNT.mod(a,m), match:pair.ok, conflict:!pair.ok, label:"mod "+N(m)});
-  drawClock(c, {n:n, cx:560, cy:500, r:100, current: pair.ok ? MathNT.mod(pair.x, n) : MathNT.mod(bb,n), target: MathNT.mod(bb,n), match:pair.ok, conflict:!pair.ok, label:"mod "+N(n)});
-
-  const lines = [
-    "gcd(" + m + ", " + n + ") = " + pair.g,
-    "a − b = " + (a - bb),
-    pair.ok ? "x ≡ " + pair.x + " (mod " + pair.l + ")" : "gcd ∤ (a − b)"
-  ];
-  if(pair.ok) lines.push("lcm = " + pair.l);
-  formulaCard(c, 760, 400, 390, lines, pair.ok ? "#eefaf1" : "#fdecec");
+  drawClock(c, {n:m, cx:380, cy:540, r:120, current: pair.ok ? MathNT.mod(pair.x, m) : MathNT.mod(a,m), target: MathNT.mod(a,m), match:pair.ok, conflict:!pair.ok, label:"mod "+N(m)});
+  drawClock(c, {n:n, cx:820, cy:540, r:120, current: pair.ok ? MathNT.mod(pair.x, n) : MathNT.mod(bb,n), target: MathNT.mod(bb,n), match:pair.ok, conflict:!pair.ok, label:"mod "+N(n)});
 }
 
 function draw(scene, t){
@@ -1141,11 +968,157 @@ function liveBuildBeat(html, i){
   return html;
 }
 
+function workBlock(lines){
+  if(!lines || !lines.length) return "";
+  return '<div class="work" dir="ltr">' + lines.map(line => '<div class="math">'+line+'</div>').join("") + "</div>";
+}
+function beatWork(i){
+  const lines = [];
+  if(sceneIndex===0){
+    const live = state.c1Touched;
+    const a = live ? state.c1a : 19;
+    const n = live ? state.c1n : 11;
+    const pack = classPack(a, n);
+    const r = pack.r;
+    const miss = (!live && n===11 && r===8) ? 7 : classNonExample(r, n);
+    if(i===0){
+      lines.push("a ≡ b (mod n)");
+      lines.push("n | (a − b)");
+    } else if(i===1){
+      lines.push(signed(a) + " = (" + signed(pack.q) + ") × " + n + " + " + r);
+      lines.push(signed(pack.neg) + " ≡ " + r + " ≡ " + signed(pack.pos) + " (mod " + n + ")");
+    } else if(i===2){
+      lines.push(signed(pack.neg) + " = (−1) × " + n + " + " + r);
+      lines.push(signed(r) + " = 0 × " + n + " + " + r);
+      lines.push(signed(pack.pos) + " = 1 × " + n + " + " + r);
+    } else {
+      lines.push(signed(pack.neg) + " = (−1) × " + n + " + " + r);
+      lines.push(signed(r) + " = 0 × " + n + " + " + r);
+      lines.push(signed(pack.pos) + " = 1 × " + n + " + " + r);
+      lines.push(signed(pack.pos2) + " = 2 × " + n + " + " + r);
+      lines.push(classChainText(r, n, 3));
+      lines.push("[" + r + "] = {…, " + pack.farNeg + ", " + pack.neg + ", " + r + ", " + pack.pos + ", " + pack.pos2 + ", …}");
+      lines.push(miss + " ≢ " + r + " (mod " + n + ")");
+    }
+  } else if(sceneIndex===1){
+    const live = state.c2Touched;
+    if(live){
+      const a = state.c2a, n = state.c2n;
+      lines.push("gcd(" + a + ", " + n + ") = " + MathNT.gcd(a, n));
+      lines.push("n / gcd = " + MathNT.jumpCount(a, n));
+      lines.push(MathNT.jumpSeats(a, n).join(" → ") + " → 0");
+    } else if(i===0){
+      lines.push("a ≡ b,  c ≡ d (mod n)");
+      lines.push("a+c ≡ b+d,  a−c ≡ b−d,  ac ≡ bd,  a^k ≡ b^k");
+    } else if(i===1){
+      lines.push("17 ≡ 2,  23 ≡ 3 (mod 5)");
+      lines.push("17 × 23 ≡ 2 × 3 = 6 ≡ 1");
+      lines.push("391 = 78 × 5 + 1,  391 mod 5 = 1");
+    } else if(i===2){
+      lines.push("7: " + MathNT.jumpSeats(7, 11).join(" → ") + " → 0");
+      lines.push("4: " + MathNT.jumpSeats(4, 10).join(" → ") + " → 0");
+      lines.push("11 / gcd(7, 11) = 11");
+      lines.push("10 / gcd(4, 10) = 5");
+    } else {
+      lines.push("2·1 ≡ 2·4 (mod 6),  1 ≢ 4");
+      lines.push("2 × 3 ≡ 0 (mod 6)");
+    }
+  } else if(sceneIndex===2){
+    const live = state.c3Touched;
+    const a = live ? state.c3a : 7;
+    const n = live ? state.c3n : 11;
+    const pack = inverseHopPack(a, n);
+    const g = MathNT.gcd(a, n);
+    lines.push(a + "x ≡ 1 (mod " + n + ")");
+    lines.push("gcd(" + a + ", " + n + ") = " + g);
+    if(i>=1 && pack.ok) lines.push(a + "⁻¹ ≡ " + pack.inv + " (mod " + n + ")");
+    if(i>=1 && !pack.ok) lines.push("no inverse");
+    if(!live && i===2){
+      lines.push("11 = 1·7 + 4");
+      lines.push("7 = 1·4 + 3");
+      lines.push("4 = 1·3 + 1");
+      lines.push("7(−3) + 11(2) = 1");
+      lines.push("7⁻¹ ≡ −3 ≡ 8 (mod 11)");
+    }
+    if(!live && i===3){
+      lines.push("4x ≡ 1 (mod 10): no inverse");
+      lines.push("7x ≡ 3 ⇒ x ≡ 8·3 ≡ 2");
+    }
+  } else if(sceneIndex===3){
+    const live = state.c4Touched;
+    if(live){
+      const sol = MathNT.linearCongruence(state.c4a, state.c4b, state.c4n);
+      lines.push(state.c4a + "x ≡ " + state.c4b + " (mod " + state.c4n + ")");
+      lines.push("gcd = " + sol.d);
+      lines.push(sol.ok ? "x ≡ " + sol.sols.join(", ") : "no solution");
+    } else if(i===0){
+      lines.push("7x ≡ 3 (mod 11): x ≡ 2");
+      lines.push("4x ≡ 6 (mod 10): x ≡ 4, 9");
+      lines.push("4x ≡ 3 (mod 10): none");
+    } else if(i===1){
+      lines.push("4x ≡ 6 (mod 10)");
+      lines.push("2x ≡ 3 (mod 5)");
+      lines.push("x₀ = 4,  x ≡ 4, 9 (mod 10)");
+    } else if(i===2){
+      lines.push("d = gcd(a, n) divides b");
+      lines.push("exactly d residue solutions");
+    } else {
+      lines.push("0x ≡ 0 (mod n): every residue");
+      lines.push("0x ≡ 1 (mod n): none");
+    }
+  } else if(sceneIndex===4){
+    const pack = ch5Pack();
+    const sol = MathNT.crtSystem(pack.rems, pack.mods);
+    if(i===0){
+      lines.push("x ≡ 2 (mod 3),  x ≡ 3 (mod 5)");
+      lines.push("x = 8,  x = 23");
+    } else if(i===1){
+      lines.push("15 pairs, then repeats");
+      lines.push("x ≡ 8 (mod 15)");
+    } else if(i===2){
+      lines.push("N = " + pack.mods.join(" × ") + " = " + sol.N);
+      lines.push(sol.ok ? "x ≡ " + sol.x + " (mod " + sol.N + ")" : "incompatible");
+    } else {
+      lines.push("x ≡ 2 (mod 3),  x ≡ 3 (mod 5),  x ≡ 2 (mod 7)");
+      lines.push("x = 23 + 105t");
+    }
+  } else if(sceneIndex===5){
+    const live = liveC6();
+    if(!live.coprime){
+      lines.push("moduli " + live.mods.join(", "));
+      lines.push("not pairwise coprime");
+    } else {
+      const rows = live.selectors.rows;
+      const sum = rows.reduce((s,row,k)=> s + live.rems[k]*row.si, 0);
+      const x = MathNT.mod(sum, live.selectors.N);
+      lines.push("N = " + live.selectors.N);
+      lines.push("s = " + rows.map(r=>r.si).join(", "));
+      if(i>=1) lines.push(rows.map(r=>"("+r.residues.join(",")+")").join("  "));
+      if(i>=2) lines.push(live.rems.map((r,k)=> r+"×"+rows[k].si).join(" + ") + " = " + sum);
+      if(i>=3){
+        lines.push(sum + " ≡ " + x + " (mod " + live.selectors.N + ")");
+        live.mods.forEach((n,k)=> lines.push(x + " ≡ " + live.rems[k] + " (mod " + n + ")"));
+      }
+    }
+  } else {
+    let m = state.c7m, n = state.c7n, a = state.c7a, bb = state.c7b;
+    if(!state.c7Touched){
+      if(i===2){ a=1; bb=2; m=6; n=4; }
+      else { a=1; bb=3; m=6; n=4; }
+    }
+    const pair = MathNT.crtPair(a, m, bb, n);
+    lines.push("gcd(" + m + ", " + n + ") = " + pair.g);
+    lines.push("a − b = " + (a - bb));
+    lines.push(pair.ok ? "x ≡ " + pair.x + " (mod " + pair.l + ")" : "gcd ∤ (a − b)");
+    if(pair.ok) lines.push("lcm = " + pair.l);
+  }
+  return workBlock(lines);
+}
 function beatHtml(i){
   const s = scenes[sceneIndex];
   let html = lang==="fa" ? FA_BEATS[sceneIndex][i] : isolateEn(s.beats[i].html);
   if(sceneIndex===5) html = liveBuildBeat(html, i);
-  return html;
+  return html + beatWork(i);
 }
 function slideStepLabel(i, n){
   const f = (x)=> lang==="fa" ? faNum(x) : String(x);
@@ -1168,7 +1141,7 @@ function syncActiveBeat(force){
   const n = s.beats.length;
   const step = document.getElementById("beatStep");
   const dots = document.getElementById("beatDots");
-  const key = sceneIndex + ":" + i + ":" + lang + ":" + (sceneIndex===5 ? JSON.stringify([state.c6mods, state.c6rems]) : "");
+  const key = sceneIndex + ":" + i + ":" + lang + ":" + JSON.stringify(state);
   if(step) step.textContent = slideStepLabel(i, n);
   if(dots && (dots.childElementCount !== n || dots.dataset.scene !== String(sceneIndex))){
     dots.dataset.scene = String(sceneIndex);
@@ -1209,6 +1182,7 @@ function renderNotes(){
 
 function updateBeats(){
   syncActiveBeat();
+  syncTransport();
   mSyncCaption();
 }
 
@@ -1568,10 +1542,51 @@ function goSlide(si, bi){
   renderNotes(); updatePlayBtn(); drawScene();
 }
 function stepSlide(dir){
+  stepBeat(dir);
+}
+function atFirstBeat(){ return sceneIndex===0 && currentBeatIndex()===0; }
+function atLastBeat(){
+  return sceneIndex===scenes.length-1 && currentBeatIndex()===scenes[sceneIndex].beats.length-1;
+}
+function syncTransport(){
+  const prevScene = document.getElementById("prevSceneBtn");
+  const nextScene = document.getElementById("nextSceneBtn");
+  const prevBeat = document.getElementById("prevBeatBtn");
+  const nextBeat = document.getElementById("nextBeatBtn");
+  if(prevScene) prevScene.disabled = sceneIndex<=0;
+  if(nextScene) nextScene.disabled = sceneIndex>=scenes.length-1;
+  if(prevBeat) prevBeat.disabled = atFirstBeat();
+  if(nextBeat) nextBeat.disabled = atLastBeat();
+}
+function jumpScene(dir){
+  const next = sceneIndex + dir;
+  if(next < 0 || next >= scenes.length) return;
+  Snd.unlock();
+  if(isSlides()) goSlide(next, 0);
+  else goScene(next, false);
+}
+function stepBeat(dir){
   let si = sceneIndex, bi = currentBeatIndex() + dir;
-  if(bi >= scenes[si].beats.length){ if(si >= scenes.length-1) return; si += 1; bi = 0; }
-  else if(bi < 0){ if(si <= 0) return; si -= 1; bi = scenes[si].beats.length - 1; }
-  Snd.unlock(); goSlide(si, bi);
+  if(bi >= scenes[si].beats.length){
+    if(si >= scenes.length-1) return;
+    si += 1; bi = 0;
+  } else if(bi < 0){
+    if(si <= 0) return;
+    si -= 1; bi = scenes[si].beats.length - 1;
+  }
+  Snd.unlock();
+  if(isSlides()){ goSlide(si, bi); return; }
+  if(si !== sceneIndex){
+    sceneIndex = si;
+    clearInvalid();
+    beatsEl.dataset.key = "";
+    renderNotes();
+  }
+  sceneTime = scenes[si].beats[bi].at;
+  prevTime = sceneTime;
+  playing = false;
+  updatePlayBtn();
+  drawScene();
 }
 function restartScene(){
   if(isSlides()){ sceneTime = keyframeTime(sceneIndex, currentBeatIndex()); playing = false; updatePlayBtn(); drawScene(); return; }
@@ -1590,6 +1605,16 @@ function applyPageChrome(){
     el.querySelector(".tag").textContent = u.groups[scenes[i].group];
   });
   mChrome();
+  const labels = lang==="fa"
+    ? {prevScene:"صحنهٔ قبلی", nextScene:"صحنهٔ بعدی", prevBeat:"زیر‌اسلاید قبلی", nextBeat:"زیر‌اسلاید بعدی"}
+    : {prevScene:"Previous scene", nextScene:"Next scene", prevBeat:"Previous sub-slide", nextBeat:"Next sub-slide"};
+  [["prevSceneBtn", labels.prevScene], ["nextSceneBtn", labels.nextScene], ["prevBeatBtn", labels.prevBeat], ["nextBeatBtn", labels.nextBeat]].forEach(([id, text])=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.title = text;
+    el.setAttribute("aria-label", text);
+  });
+  syncTransport();
 }
 
 function setLang(next){
@@ -1686,7 +1711,14 @@ mClose.addEventListener("click", ()=> mSetExpanded(false));
 mCapbar.querySelectorAll(".m-tabs button").forEach(b=> b.addEventListener("click", ()=>{ mTab = b.dataset.t; mApplyTab(); }));
 mCapbar.querySelector(".m-bp").addEventListener("click", ()=>{ if(isSlides()) stepSlide(-1); else { mBeatManual = Math.max(0, (mCapbar._idx||0) - 1); mSyncCaption(); } });
 mCapbar.querySelector(".m-bn").addEventListener("click", ()=>{ if(isSlides()) stepSlide(1); else { mBeatManual = Math.min(scenes[sceneIndex].beats.length-1, (mCapbar._idx||0) + 1); mSyncCaption(); } });
-window.addEventListener("keydown", (e)=>{ if(e.key === "Escape" && mExpanded) mSetExpanded(false); });
+window.addEventListener("keydown", (e)=>{
+  if(e.key === "Escape" && mExpanded) mSetExpanded(false);
+  const tag = e.target && e.target.tagName;
+  if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+  if(e.code === "ArrowRight"){ e.preventDefault(); stepBeat(1); }
+  else if(e.code === "ArrowLeft"){ e.preventDefault(); stepBeat(-1); }
+  else if(e.code === "Space" && isSlides()){ e.preventDefault(); stepBeat(1); }
+});
 if(mMQ.addEventListener) mMQ.addEventListener("change", ()=>{ if(!isMobile() && mExpanded) mSetExpanded(false); mApplyView(); mSyncCaption(); mScrollPill(); });
 if(window.ResizeObserver){ new ResizeObserver(()=>{ resize(); }).observe(canvasWrap); }
 
@@ -1712,8 +1744,10 @@ document.getElementById("replayBtn").addEventListener("click", ()=>{
   Snd.unlock();
   sceneTime = 0; prevTime = 0; playing = true; updatePlayBtn();
 });
-document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(-1); else goScene(sceneIndex-1, false); });
-document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(1); else goScene(sceneIndex+1, false); });
+document.getElementById("prevSceneBtn").addEventListener("click", ()=> jumpScene(-1));
+document.getElementById("nextSceneBtn").addEventListener("click", ()=> jumpScene(1));
+document.getElementById("prevBeatBtn").addEventListener("click", ()=> stepBeat(-1));
+document.getElementById("nextBeatBtn").addEventListener("click", ()=> stepBeat(1));
 document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
 window.addEventListener("resize", resize);
 

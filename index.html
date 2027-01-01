@@ -58,7 +58,63 @@ h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:650;
 .lang-toggle .lo.on{opacity:1;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--gold-soft)}
 .lang-toggle .sep{opacity:.45}
 .lang-toggle .lo-fa{font-family:"Vazirmatn","Geeza Pro","Segoe UI",Tahoma,sans-serif;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.hub-section{margin-top:22px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 2px 12px}
+.section-head h2{
+  margin:0;font-family:Georgia,"Times New Roman",serif;font-size:20px;line-height:1.25;
+  color:var(--navy);font-weight:650;
+}
+.section-head p{margin:0;color:var(--muted);font-size:13.5px;font-weight:700}
+.course-card{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px 22px;
+  background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px 20px 18px;
+  box-shadow:var(--shadow);min-width:0;
+}
+.course-main,.course-side{min-width:0;display:flex;flex-direction:column;gap:10px}
+.card-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{
+  display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;
+  font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
+}
+.badge.live{background:#e7f6ee;color:#1f7a45}
+.badge.soon{background:#fff4d8;color:#8a5a00}
+.course-kicker{color:var(--muted);font-size:12.5px;font-weight:800}
+.course-card h3{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1.2;color:var(--navy)}
+.course-card h3 a{color:inherit;text-decoration:none}
+.course-card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.course-card h3 a:focus-visible,.course-lessons a:focus-visible,.course-path a:focus-visible,.course-go:focus-visible{
+  outline:3px solid var(--gold);outline-offset:3px;border-radius:8px;
+}
+.course-card p{margin:0;color:#334155;font-size:15px;line-height:1.5}
+.course-go{
+  margin-top:auto;align-self:flex-start;font-weight:800;color:var(--navy2);font-size:14px;text-decoration:none;
+}
+.course-go:hover{text-decoration:underline;text-underline-offset:3px}
+.course-side{
+  background:#f8f3e8;border:1px solid #eadfcb;border-radius:16px;padding:12px 12px 10px;
+}
+.lessons-label{margin:0 2px 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--navy2)}
+.course-lessons{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.course-lessons a{
+  display:flex;align-items:center;gap:10px;min-width:0;
+  padding:8px 10px;border-radius:12px;background:var(--paper);
+  border:1px solid #eadfcb;text-decoration:none;color:var(--ink);
+  font-weight:800;font-size:14.5px;line-height:1.3;
+}
+.course-lessons a:hover{border-color:#d7c7a6;background:#fffdf8}
+.lesson-num{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;
+  background:var(--navy);color:#fff;display:grid;place-items:center;
+  font-size:12px;font-weight:800;
+}
+.lesson-name{min-width:0}
+.course-path{
+  margin:10px 2px 0;padding-top:10px;border-top:1px dashed #e0d3ba;
+  color:var(--muted);font-size:13px;line-height:1.45;font-weight:700;
+}
+.course-path a{color:var(--navy2);font-weight:800;text-decoration:none}
+.course-path a:hover{text-decoration:underline;text-underline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .card{
   display:flex;flex-direction:column;gap:10px;min-width:0;
   background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 18px 16px;
@@ -67,14 +123,7 @@ h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:650;
 }
 .card:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(28,36,48,.12)}
 .card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.card-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.badge{
-  display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;
-  font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;
-}
-.badge.live{background:#e7f6ee;color:#1f7a45}
-.badge.soon{background:#fff4d8;color:#8a5a00}
-.card h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:24px;line-height:1.2;color:var(--navy)}
+.card h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.2;color:var(--navy)}
 .card p{margin:0;color:#334155;font-size:15px;line-height:1.5}
 .card .go{margin-top:auto;font-weight:800;color:var(--navy2);font-size:14px}
 .site-foot{margin-top:22px;text-align:center}
@@ -83,16 +132,24 @@ h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:650;
 }
 .site-foot a:hover{text-decoration:underline;text-underline-offset:3px}
 .site-foot a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
-html[lang="fa"] body, html[lang="fa"] h1, html[lang="fa"] h2, html[lang="fa"] button, html[lang="fa"] .card, html[lang="fa"] .site-foot{
+html[lang="fa"] body, html[lang="fa"] h1, html[lang="fa"] h2, html[lang="fa"] h3, html[lang="fa"] button,
+html[lang="fa"] .card, html[lang="fa"] .course-card, html[lang="fa"] .site-foot, html[lang="fa"] .hub-section{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
-html[lang="fa"] h1, html[lang="fa"] h2{font-weight:800;letter-spacing:0;line-height:1.4}
-html[lang="fa"] .eyebrow, html[lang="fa"] .badge{letter-spacing:0;text-transform:none}
-html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
+html[lang="fa"] h1, html[lang="fa"] h2, html[lang="fa"] h3{font-weight:800;letter-spacing:0;line-height:1.4}
+html[lang="fa"] .eyebrow, html[lang="fa"] .badge, html[lang="fa"] .lessons-label{letter-spacing:0;text-transform:none}
+html[lang="fa"] .lead, html[lang="fa"] .card p, html[lang="fa"] .course-card p{line-height:1.8}
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media (max-width:768px){
   .wrap{padding:12px 12px 24px}
   .hero{padding:18px 16px 16px;border-radius:18px}
   h1{font-size:26px}
+  .hub-section{margin-top:16px}
+  .section-head h2{font-size:18px}
+  .course-card{grid-template-columns:1fr;gap:14px;padding:16px 14px 14px;border-radius:18px}
+  .course-card h3{font-size:22px}
   .grid{grid-template-columns:1fr;gap:12px}
   .card h2{font-size:21px}
 }
@@ -111,63 +168,81 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
     <p class="lead" id="lead">Crisp, animated refreshers for high-school and university math. Pick a topic and play with the pictures.</p>
   </section>
 
-  <section class="grid" aria-label="Topics">
-    <a class="card" id="cardDist" href="./distributions/index.html">
-      <div class="card-top">
-        <span class="badge live" id="badgeLive">Live</span>
+  <section class="hub-section" aria-labelledby="coursesHeading">
+    <div class="section-head">
+      <h2 id="coursesHeading">Courses</h2>
+      <p id="coursesHint">Ordered paths that build toward a destination</p>
+    </div>
+    <article class="course-card" id="cardNt">
+      <div class="course-main">
+        <div class="card-top">
+          <span class="badge live" id="badgeNt">Live</span>
+          <span class="course-kicker" id="ntKicker">3 lessons · Phase 1</span>
+        </div>
+        <h3><a id="ntTitleLink" href="./number-theory/index.html">Number Theory</a></h3>
+        <p id="ntDesc">Phase 1 of the clockmaker course: unique factorization, Euclid and Bézout, modular clocks, the Chinese Remainder Theorem, Fermat, and Euler.</p>
+        <a class="course-go" id="ntGo" href="./number-theory/index.html">Open the course →</a>
       </div>
-      <h2 id="distTitle">Probability Distributions</h2>
-      <p id="distDesc">Nine animated scenes that follow counts and waiting times through one store scenario, from Bernoulli trials to the lognormal curve.</p>
-      <span class="go" id="distGo">Open the explainer →</span>
-    </a>
-    <a class="card" id="cardExp" href="./exponents-logarithms/index.html">
-      <div class="card-top">
-        <span class="badge soon" id="badgeSoon">Coming soon</span>
+      <div class="course-side">
+        <p class="lessons-label" id="lessonsLabel">Lesson path</p>
+        <ol class="course-lessons" id="ntLessons">
+          <li>
+            <a id="lessonDiv" href="./number-theory/divisibility/index.html">
+              <span class="lesson-num" id="divNum">1</span>
+              <span class="lesson-name" id="divTitle">Divisibility &amp; Primes</span>
+            </a>
+          </li>
+          <li>
+            <a id="lessonCong" href="./number-theory/congruences/index.html">
+              <span class="lesson-num" id="congNum">2</span>
+              <span class="lesson-name" id="congTitle">Congruences &amp; CRT</span>
+            </a>
+          </li>
+          <li>
+            <a id="lessonPow" href="./number-theory/periodic-powers/index.html">
+              <span class="lesson-num" id="powNum">3</span>
+              <span class="lesson-name" id="powTitle">Fermat &amp; Euler</span>
+            </a>
+          </li>
+        </ol>
+        <p class="course-path">
+          <span id="ntPath">This path builds toward </span><a id="ntRsaLink" href="./rsa/index.html">RSA Cryptography →</a>
+        </p>
       </div>
-      <h2 id="expTitle">Exponents &amp; Logarithms</h2>
-      <p id="expDesc">Interactive visual explainer — ready to be populated.</p>
-      <span class="go" id="expGo">Open the starter page →</span>
-    </a>
-    <a class="card" id="cardNt" href="./number-theory/index.html">
-      <div class="card-top">
-        <span class="badge live" id="badgeNt">Live</span>
-      </div>
-      <h2 id="ntTitle">Number Theory</h2>
-      <p id="ntDesc">Phase 1 of the clockmaker course: unique factorization, Euclid and Bézout, modular clocks, the Chinese Remainder Theorem, Fermat, and Euler.</p>
-      <span class="go" id="ntGo">Open the course →</span>
-    </a>
-    <a class="card" id="cardDiv" href="./number-theory/divisibility/index.html">
-      <div class="card-top">
-        <span class="badge live" id="badgeDiv">Live</span>
-      </div>
-      <h2 id="divTitle">Divisibility &amp; the Euclidean Algorithm</h2>
-      <p id="divDesc">Modules 1–2: factor 360, sieve a tray of blanks, tile a 252 × 105 panel, and write Bézout’s identity.</p>
-      <span class="go" id="divGo">Open the lesson →</span>
-    </a>
-    <a class="card" id="cardCong" href="./number-theory/congruences/index.html">
-      <div class="card-top">
-        <span class="badge live" id="badgeCong">Live</span>
-      </div>
-      <h2 id="congTitle">Congruences &amp; the Chinese Remainder Theorem</h2>
-      <p id="congDesc">Modules 3–4: wrap a number line into a clock, invert 7 modulo 11, and rebuild the tick 23 from three remainders.</p>
-      <span class="go" id="congGo">Open the lesson →</span>
-    </a>
-    <a class="card" id="cardPow" href="./number-theory/periodic-powers/index.html">
-      <div class="card-top">
-        <span class="badge live" id="badgePow">Live</span>
-      </div>
-      <h2 id="powTitle">Fermat &amp; Euler</h2>
-      <p id="powDesc">Modules 5–6: shuffle a prime clock, square repeatedly, count φ(n), and follow Euler’s cycle back to 1.</p>
-      <span class="go" id="powGo">Open the lesson →</span>
-    </a>
-    <a class="card" id="cardRsa" href="./rsa/index.html">
-      <div class="card-top">
-        <span class="badge live" id="badgeRsa">Live</span>
-      </div>
-      <h2 id="rsaTitle">RSA Cryptography</h2>
-      <p id="rsaDesc">Seven animated scenes with Alice, Bob, and Eve: an open padlock, a modular clock, and one running example from primes to signatures.</p>
-      <span class="go" id="rsaGo">Open the explainer →</span>
-    </a>
+    </article>
+  </section>
+
+  <section class="hub-section" aria-labelledby="explorersHeading">
+    <div class="section-head">
+      <h2 id="explorersHeading">Interactive Explorers</h2>
+      <p id="explorersHint">Standalone visual lessons you can open directly</p>
+    </div>
+    <div class="grid" id="explorersGrid">
+      <a class="card" id="cardDist" href="./distributions/index.html">
+        <div class="card-top">
+          <span class="badge live" id="badgeLive">Live</span>
+        </div>
+        <h2 id="distTitle">Probability Distributions</h2>
+        <p id="distDesc">Nine animated scenes that follow counts and waiting times through one store scenario, from Bernoulli trials to the lognormal curve.</p>
+        <span class="go" id="distGo">Open the explainer →</span>
+      </a>
+      <a class="card" id="cardRsa" href="./rsa/index.html">
+        <div class="card-top">
+          <span class="badge live" id="badgeRsa">Live</span>
+        </div>
+        <h2 id="rsaTitle">RSA Cryptography</h2>
+        <p id="rsaDesc">Seven animated scenes with Alice, Bob, and Eve: an open padlock, a modular clock, and one running example from primes to signatures.</p>
+        <span class="go" id="rsaGo">Open the explainer →</span>
+      </a>
+      <a class="card" id="cardExp" href="./exponents-logarithms/index.html">
+        <div class="card-top">
+          <span class="badge soon" id="badgeSoon">Coming soon</span>
+        </div>
+        <h2 id="expTitle">Exponents &amp; Logarithms</h2>
+        <p id="expDesc">Interactive visual explainer — ready to be populated.</p>
+        <span class="go" id="expGo">Open the starter page →</span>
+      </a>
+    </div>
   </section>
 
   <footer class="site-foot">
@@ -183,64 +258,78 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
       eyebrow: "Interactive visual math",
       title: "Hesaban — Interactive Visual Math Explainers",
       lead: "Crisp, animated refreshers for high-school and university math. Pick a topic and play with the pictures.",
+      coursesHeading: "Courses",
+      coursesHint: "Ordered paths that build toward a destination",
+      explorersHeading: "Interactive Explorers",
+      explorersHint: "Standalone visual lessons you can open directly",
       live: "Live",
       soon: "Coming soon",
-      distTitle: "Probability Distributions",
-      distDesc: "Nine animated scenes that follow counts and waiting times through one store scenario, from Bernoulli trials to the lognormal curve.",
-      distGo: "Open the explainer →",
-      expTitle: "Exponents & Logarithms",
-      expDesc: "Interactive visual explainer — ready to be populated.",
-      expGo: "Open the starter page →",
+      ntKicker: "3 lessons · Phase 1",
       ntTitle: "Number Theory",
       ntDesc: "Phase 1 of the clockmaker course: unique factorization, Euclid and Bézout, modular clocks, the Chinese Remainder Theorem, Fermat, and Euler.",
       ntGo: "Open the course →",
-      divTitle: "Divisibility & the Euclidean Algorithm",
-      divDesc: "Modules 1–2: factor 360, sieve a tray of blanks, tile a 252 × 105 panel, and write Bézout’s identity.",
-      divGo: "Open the lesson →",
-      congTitle: "Congruences & the Chinese Remainder Theorem",
-      congDesc: "Modules 3–4: wrap a number line into a clock, invert 7 modulo 11, and rebuild the tick 23 from three remainders.",
-      congGo: "Open the lesson →",
+      lessonsLabel: "Lesson path",
+      lessonsAria: "Number Theory lessons",
+      divNum: "1",
+      divTitle: "Divisibility & Primes",
+      congNum: "2",
+      congTitle: "Congruences & CRT",
+      powNum: "3",
       powTitle: "Fermat & Euler",
-      powDesc: "Modules 5–6: shuffle a prime clock, square repeatedly, count φ(n), and follow Euler’s cycle back to 1.",
-      powGo: "Open the lesson →",
+      ntPath: "This path builds toward ",
+      ntRsa: "RSA Cryptography →",
+      distTitle: "Probability Distributions",
+      distDesc: "Nine animated scenes that follow counts and waiting times through one store scenario, from Bernoulli trials to the lognormal curve.",
+      distGo: "Open the explainer →",
       rsaTitle: "RSA Cryptography",
       rsaDesc: "Seven animated scenes with Alice, Bob, and Eve: an open padlock, a modular clock, and one running example from primes to signatures.",
       rsaGo: "Open the explainer →",
+      expTitle: "Exponents & Logarithms",
+      expDesc: "Interactive visual explainer — ready to be populated.",
+      expGo: "Open the starter page →",
       contribLink: "Contributors",
       langTitle: "Switch language / تغییر زبان",
-      topics: "Topics"
+      coursesAria: "Courses",
+      explorersAria: "Interactive Explorers"
     },
     fa: {
       docTitle: "حسابان — آموزش‌های تعاملی و بصری ریاضی",
       eyebrow: "ریاضی تعاملی و بصری",
       title: "حسابان — آموزش‌های تعاملی و بصری ریاضی",
       lead: "مرورهای کوتاه و متحرک برای ریاضی دبیرستان و دانشگاه. یک موضوع را انتخاب کنید و با تصویرها بازی کنید.",
+      coursesHeading: "دوره‌های آموزشی",
+      coursesHint: "مسیرهای مرتب که به یک مقصد می‌رسند",
+      explorersHeading: "درس‌های تعاملی",
+      explorersHint: "آموزش‌های بصری مستقل که مستقیم باز می‌شوند",
       live: "زنده",
       soon: "به‌زودی",
-      distTitle: "توزیع‌های احتمال",
-      distDesc: "نه صحنهٔ متحرک که شمارش‌ها و زمان‌های انتظار را در یک سناریوی فروشگاه دنبال می‌کنند؛ از آزمایش برنولی تا منحنی لاگ‌نرمال.",
-      distGo: "← باز کردن آموزش",
-      expTitle: "توان و لگاریتم",
-      expDesc: "آموزش تعاملی و بصری — آماده تکمیل.",
-      expGo: "← باز کردن صفحهٔ آغازین",
+      ntKicker: "۳ درس · فاز ۱",
       ntTitle: "نظریه اعداد",
       ntDesc: "فاز ۱ دورهٔ ساعت‌ساز: تجزیهٔ یکتا، اقلیدس و بزو، ساعت‌های پیمانه‌ای، قضیه باقی‌مانده چینی، فرما و اویلر.",
       ntGo: "← باز کردن دوره",
-      divTitle: "بخش‌پذیری و الگوریتم اقلیدس",
-      divDesc: "پیمانه‌های ۱–۲: ۳۶۰ را تجزیه کنید، سینی قطعه‌ها را غربال کنید، تختهٔ ۲۵۲ × ۱۰۵ را کاشی کنید، و اتحاد بزو را بنویسید.",
-      divGo: "← باز کردن درس",
+      lessonsLabel: "مسیر درس‌ها",
+      lessonsAria: "درس‌های نظریه اعداد",
+      divNum: "۱",
+      divTitle: "بخش‌پذیری و عددهای اول",
+      congNum: "۲",
       congTitle: "همنهشتی و قضیه باقی‌مانده چینی",
-      congDesc: "پیمانه‌های ۳–۴: خط عدد را به ساعت بپیچید، ۷ را به پیمانهٔ ۱۱ وارون کنید، و تیک ۲۳ را از سه باقی بازسازی کنید.",
-      congGo: "← باز کردن درس",
-      powTitle: "قضیه‌های فرما و اویلر",
-      powDesc: "پیمانه‌های ۵–۶: ساعت اول را جابه‌جا کنید، پیاپی مربع کنید، φ(n) را بشمارید، و چرخهٔ اویلر را تا بازگشت به ۱ دنبال کنید.",
-      powGo: "← باز کردن درس",
+      powNum: "۳",
+      powTitle: "فرما و اویلر",
+      ntPath: "ادامهٔ مسیر تا ",
+      ntRsa: "رمزنگاری RSA ←",
+      distTitle: "توزیع‌های احتمال",
+      distDesc: "نه صحنهٔ متحرک که شمارش‌ها و زمان‌های انتظار را در یک سناریوی فروشگاه دنبال می‌کنند؛ از آزمایش برنولی تا منحنی لاگ‌نرمال.",
+      distGo: "← باز کردن آموزش",
       rsaTitle: "رمزنگاری RSA",
       rsaDesc: "هفت صحنهٔ متحرک با رودابه، زال و دیو: یک قفل باز، یک ساعت پیمانه‌ای، و یک مثال جاری از عددهای اول تا امضا.",
       rsaGo: "← باز کردن آموزش",
+      expTitle: "توان و لگاریتم",
+      expDesc: "آموزش تعاملی و بصری — آماده تکمیل.",
+      expGo: "← باز کردن صفحهٔ آغازین",
       contribLink: "مشارکت‌کنندگان",
       langTitle: "تغییر زبان / Switch language",
-      topics: "موضوع‌ها"
+      coursesAria: "دوره‌های آموزشی",
+      explorersAria: "درس‌های تعاملی"
     }
   };
   var lang = "en";
@@ -264,44 +353,51 @@ html[lang="fa"] .lead, html[lang="fa"] .card p{line-height:1.8}
     document.getElementById("eyebrow").textContent = u.eyebrow;
     document.getElementById("title").textContent = u.title;
     document.getElementById("lead").textContent = u.lead;
+    document.getElementById("coursesHeading").textContent = u.coursesHeading;
+    document.getElementById("coursesHint").textContent = u.coursesHint;
+    document.getElementById("explorersHeading").textContent = u.explorersHeading;
+    document.getElementById("explorersHint").textContent = u.explorersHint;
     document.getElementById("badgeLive").textContent = u.live;
     document.getElementById("badgeSoon").textContent = u.soon;
     document.getElementById("badgeNt").textContent = u.live;
-    document.getElementById("badgeDiv").textContent = u.live;
-    document.getElementById("badgeCong").textContent = u.live;
-    document.getElementById("badgePow").textContent = u.live;
     document.getElementById("badgeRsa").textContent = u.live;
+    document.getElementById("ntKicker").textContent = u.ntKicker;
+    document.getElementById("ntTitleLink").textContent = u.ntTitle;
+    document.getElementById("ntDesc").textContent = u.ntDesc;
+    document.getElementById("ntGo").textContent = u.ntGo;
+    document.getElementById("lessonsLabel").textContent = u.lessonsLabel;
+    document.getElementById("divNum").textContent = u.divNum;
+    document.getElementById("divTitle").textContent = u.divTitle;
+    document.getElementById("congNum").textContent = u.congNum;
+    document.getElementById("congTitle").textContent = u.congTitle;
+    document.getElementById("powNum").textContent = u.powNum;
+    document.getElementById("powTitle").textContent = u.powTitle;
+    document.getElementById("ntPath").textContent = u.ntPath;
+    document.getElementById("ntRsaLink").textContent = u.ntRsa;
     document.getElementById("distTitle").textContent = u.distTitle;
     document.getElementById("distDesc").textContent = u.distDesc;
     document.getElementById("distGo").textContent = u.distGo;
-    document.getElementById("expTitle").textContent = u.expTitle;
-    document.getElementById("expDesc").textContent = u.expDesc;
-    document.getElementById("expGo").textContent = u.expGo;
-    document.getElementById("ntTitle").textContent = u.ntTitle;
-    document.getElementById("ntDesc").textContent = u.ntDesc;
-    document.getElementById("ntGo").textContent = u.ntGo;
-    document.getElementById("divTitle").textContent = u.divTitle;
-    document.getElementById("divDesc").textContent = u.divDesc;
-    document.getElementById("divGo").textContent = u.divGo;
-    document.getElementById("congTitle").textContent = u.congTitle;
-    document.getElementById("congDesc").textContent = u.congDesc;
-    document.getElementById("congGo").textContent = u.congGo;
-    document.getElementById("powTitle").textContent = u.powTitle;
-    document.getElementById("powDesc").textContent = u.powDesc;
-    document.getElementById("powGo").textContent = u.powGo;
     document.getElementById("rsaTitle").textContent = u.rsaTitle;
     document.getElementById("rsaDesc").textContent = u.rsaDesc;
     document.getElementById("rsaGo").textContent = u.rsaGo;
+    document.getElementById("expTitle").textContent = u.expTitle;
+    document.getElementById("expDesc").textContent = u.expDesc;
+    document.getElementById("expGo").textContent = u.expGo;
     document.getElementById("contribLink").textContent = u.contribLink;
     document.getElementById("langBtn").title = u.langTitle;
-    document.querySelector(".grid").setAttribute("aria-label", u.topics);
+    document.getElementById("langBtn").setAttribute("aria-label", u.langTitle);
+    document.querySelector("[aria-labelledby='coursesHeading']").setAttribute("aria-label", u.coursesAria);
+    document.querySelector("[aria-labelledby='explorersHeading']").setAttribute("aria-label", u.explorersAria);
+    document.getElementById("ntLessons").setAttribute("aria-label", u.lessonsAria);
+    document.getElementById("ntTitleLink").href = withLang("./number-theory/index.html");
+    document.getElementById("ntGo").href = withLang("./number-theory/index.html");
+    document.getElementById("lessonDiv").href = withLang("./number-theory/divisibility/index.html");
+    document.getElementById("lessonCong").href = withLang("./number-theory/congruences/index.html");
+    document.getElementById("lessonPow").href = withLang("./number-theory/periodic-powers/index.html");
+    document.getElementById("ntRsaLink").href = withLang("./rsa/index.html");
     document.getElementById("cardDist").href = withLang("./distributions/index.html");
-    document.getElementById("cardExp").href = withLang("./exponents-logarithms/index.html");
-    document.getElementById("cardNt").href = withLang("./number-theory/index.html");
-    document.getElementById("cardDiv").href = withLang("./number-theory/divisibility/index.html");
-    document.getElementById("cardCong").href = withLang("./number-theory/congruences/index.html");
-    document.getElementById("cardPow").href = withLang("./number-theory/periodic-powers/index.html");
     document.getElementById("cardRsa").href = withLang("./rsa/index.html");
+    document.getElementById("cardExp").href = withLang("./exponents-logarithms/index.html");
     document.getElementById("contribLink").href = withLang("./contributors/index.html");
     document.querySelectorAll("#langBtn .lo").forEach(function(el){
       el.classList.toggle("on", el.dataset.lang === lang);

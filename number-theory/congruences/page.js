@@ -1187,6 +1187,14 @@ function field(id, label, value){
   const bad = !!(state.invalid && Object.prototype.hasOwnProperty.call(state.invalid, id));
   return '<label class="num-field"><span>'+label+'</span><input id="'+id+'" type="number" inputmode="numeric" value="'+shown+'"'+(bad?' aria-invalid="true" class="is-invalid"':'')+'></label>';
 }
+function resetBtn(id){
+  const label = T("Reset","بازنشانی");
+  return '<button type="button" class="reset-ico" id="'+id+'" title="'+label+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 7.2A6.6 6.6 0 1 1 5.8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.4 4.6v4.2H3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+}
+function nextMatchBtn(){
+  const label = T("Next match","تطبیق بعدی");
+  return '<button type="button" class="next-ico" id="c5Next" title="'+label+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12h10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M13 7.5 17.5 12 13 16.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+}
 function slider(id, label, min, max, value){
   return '<label class="param"><span>'+label+'</span><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="1" value="'+value+'"><output id="'+id+'Out">'+N(value)+'</output></label>';
 }
@@ -1228,33 +1236,33 @@ function renderParams(){
   let html = "";
   if(sid==="class"){
     html += '<div class="ctrl-bar"><div class="num-row">'+field("c1a", "a", state.c1a)+field("c1n", "n", state.c1n)+'</div>';
-    html += '<div class="picks"><button type="button" id="c1Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
+    html += '<div class="picks">'+resetBtn("c1Reset")+'</div></div>';
   } else if(sid==="arith"){
     html += '<div class="ctrl-bar"><div class="num-row">'+field("c2a", "a", state.c2a)+field("c2b", "b", state.c2b)+field("c2c", "c", state.c2c)+field("c2d", "d", state.c2d)+field("c2n", "n", state.c2n)+'</div>';
-    html += '<div class="picks"><button type="button" id="c2Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
+    html += '<div class="picks">'+resetBtn("c2Reset")+'</div></div>';
   } else if(sid==="inv"){
     html += '<div class="ctrl-bar"><div class="num-row">'+field("c3a", "a", state.c3a)+field("c3n", "n", state.c3n)+'</div>';
-    html += '<div class="picks"><button type="button" id="c3Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
+    html += '<div class="picks">'+resetBtn("c3Reset")+'</div></div>';
   } else if(sid==="lin"){
     html += '<div class="ctrl-bar"><div class="num-row three">'+field("c4a", "a", state.c4a)+field("c4b", "b", state.c4b)+field("c4n", "n", state.c4n)+'</div>';
-    html += '<div class="picks"><button type="button" id="c4Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
+    html += '<div class="picks">'+resetBtn("c4Reset")+'</div></div>';
   } else if(sid==="crt"){
     const pack = ch5Pack();
     const sys = MathNT.crtSystem(pack.rems, pack.mods);
     const maxTick = (sys.ok ? sys.N : 24) * 2;
-    html += '<div class="picks"><button type="button" data-clocks="2" aria-pressed="'+(state.c5clocks===2)+'">'+T("2 clocks","۲ ساعت")+'</button><button type="button" data-clocks="3" aria-pressed="'+(state.c5clocks===3)+'">'+T("3 clocks","۳ ساعت")+'</button></div>';
+    html += '<div class="picks"><button type="button" data-clocks="2" title="'+T("2 clocks","۲ ساعت")+'" aria-label="'+T("2 clocks","۲ ساعت")+'" aria-pressed="'+(state.c5clocks===2)+'">2</button><button type="button" data-clocks="3" title="'+T("3 clocks","۳ ساعت")+'" aria-label="'+T("3 clocks","۳ ساعت")+'" aria-pressed="'+(state.c5clocks===3)+'">3</button></div>';
     html += field("c5r0", "r₁", state.c5r[0])+field("c5m0", "m₁", state.c5m[0])+field("c5r1", "r₂", state.c5r[1])+field("c5m1", "m₂", state.c5m[1]);
     if(state.c5clocks===3) html += field("c5r2", "r₃", state.c5r[2])+field("c5m2", "m₃", state.c5m[2]);
     html += slider("c5tick", "x", 0, maxTick, Math.min(state.c5tick, maxTick));
-    html += '<div class="picks"><button type="button" id="c5Next">'+T("Next match","تطبیق بعدی")+'</button><button type="button" id="c5Reset">'+T("Reset","بازنشانی")+'</button></div>';
+    html += '<div class="picks">'+nextMatchBtn()+resetBtn("c5Reset")+'</div>';
   } else if(sid==="build"){
     html += field("c6m0", "m₁", state.c6mods[0])+field("c6r0", "r₁", state.c6rems[0]);
     html += field("c6m1", "m₂", state.c6mods[1])+field("c6r1", "r₂", state.c6rems[1]);
     html += field("c6m2", "m₃", state.c6mods[2])+field("c6r2", "r₃", state.c6rems[2]);
-    html += '<div class="picks"><button type="button" id="c6Reset">'+T("Reset","بازنشانی")+'</button></div>';
+    html += '<div class="picks">'+resetBtn("c6Reset")+'</div>';
   } else {
     html += '<div class="num-row four">'+field("c7a", "r₁", state.c7a)+field("c7m", "m₁", state.c7m)+field("c7b", "r₂", state.c7b)+field("c7n", "m₂", state.c7n)+'</div>';
-    html += '<div class="picks"><button type="button" id="c7Reset">'+T("Reset","بازنشانی")+'</button></div>';
+    html += '<div class="picks">'+resetBtn("c7Reset")+'</div>';
   }
   paramsEl.innerHTML = html;
   paramsEl.classList.toggle("is-empty", !html);
@@ -1464,8 +1472,56 @@ function bindParams(){
   });
 }
 
+const REPLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 7.2A6.6 6.6 0 1 1 5.8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.4 4.6v4.2H3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function speedBadge(speed){
+  if(speed==="slow") return "0.5×";
+  if(speed==="fast") return "1.5×";
+  return "1×";
+}
+function restoreTransportIcons(){
+  const replay = document.getElementById("replayBtn");
+  if(replay){
+    replay.innerHTML = REPLAY_SVG;
+    const replayLabel = T("Replay this scene","پخش دوبارهٔ این صحنه");
+    replay.title = replayLabel;
+    replay.setAttribute("aria-label", replayLabel);
+  }
+  const play = document.getElementById("playBtn");
+  if(play){
+    const playLabel = T("Play or pause","پخش یا توقف");
+    play.title = playLabel;
+    play.setAttribute("aria-label", playLabel);
+  }
+  const modeBtn = document.getElementById("modeBtn");
+  if(modeBtn){
+    const slides = isSlides();
+    modeBtn.dataset.mode = slides ? "slides" : "animate";
+    const modeLabel = slides ? T("Slides","اسلاید") : T("Animate","انیمیشن");
+    modeBtn.title = modeLabel;
+    modeBtn.setAttribute("aria-label", modeLabel);
+    modeBtn.setAttribute("aria-pressed", slides ? "false" : "true");
+  }
+  const speed = Player ? Player.speed : "normal";
+  const speedBtn = document.getElementById("speedBtn");
+  if(speedBtn){
+    const name = speed==="slow" ? T("Slow","آهسته") : speed==="fast" ? T("Fast","سریع") : T("Normal","عادی");
+    const label = T("Speed: ","سرعت: ") + name;
+    speedBtn.title = label;
+    speedBtn.setAttribute("aria-label", label);
+    const badge = speedBtn.querySelector(".speed-badge");
+    if(badge) badge.textContent = speedBadge(speed);
+  }
+  const autoBtn = document.getElementById("autoAdvBtn");
+  if(autoBtn){
+    const autoLabel = T("Auto-advance","حرکت خودکار");
+    autoBtn.title = autoLabel;
+    autoBtn.setAttribute("aria-label", autoLabel);
+    autoBtn.setAttribute("aria-pressed", autoAdvance ? "true" : "false");
+  }
+}
 function updatePlayBtn(){
   if(Player) Player.updatePlayBtn(playing);
+  restoreTransportIcons();
 }
 
 function resize(){
@@ -1627,6 +1683,7 @@ function applyPageChrome(){
     el.title = text;
     el.setAttribute("aria-label", text);
   });
+  restoreTransportIcons();
   syncTransport();
 }
 
@@ -1761,14 +1818,29 @@ document.getElementById("prevSceneBtn").addEventListener("click", ()=> jumpScene
 document.getElementById("nextSceneBtn").addEventListener("click", ()=> jumpScene(1));
 document.getElementById("prevBeatBtn").addEventListener("click", ()=> stepBeat(-1));
 document.getElementById("nextBeatBtn").addEventListener("click", ()=> stepBeat(1));
-document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
+document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; restoreTransportIcons(); });
+document.getElementById("modeBtn").addEventListener("click", ()=>{
+  if(Player) Player.setViewMode(isSlides() ? "animate" : "slides", true);
+});
+document.getElementById("speedBtn").addEventListener("click", ()=>{
+  if(!Player) return;
+  const order = ["slow","normal","fast"];
+  const next = order[(order.indexOf(Player.speed) + 1) % order.length];
+  Player.setAnimSpeed(next, true);
+});
+document.getElementById("autoAdvBtn").addEventListener("click", ()=>{
+  autoAdvance = !autoAdvance;
+  const box = document.getElementById("autoAdv");
+  if(box) box.checked = autoAdvance;
+  restoreTransportIcons();
+});
 window.addEventListener("resize", resize);
 
 Player.bindPage({
   sound: Snd,
   onLang: function(next){ setLang(next); },
   onMode: function(next){ setViewMode(next); },
-  onSpeed: function(){ drawScene(); },
+  onSpeed: function(){ restoreTransportIcons(); drawScene(); },
   onSound: function(){}
 });
 

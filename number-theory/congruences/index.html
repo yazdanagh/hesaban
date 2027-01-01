@@ -93,6 +93,11 @@
 .stage-controls .num-field{flex-direction:row;align-items:center;gap:5px}
 .stage-controls .num-field span{white-space:nowrap}
 .stage-controls .num-field input{width:52px;padding:4px 6px;font-size:14px}
+.stage-controls .reset-ico, .stage-controls .next-ico{
+  width:32px;height:32px;min-width:32px;padding:0;border-radius:10px;
+  display:inline-grid;place-items:center;flex:0 0 auto;
+}
+.stage-controls .reset-ico svg, .stage-controls .next-ico svg{width:16px;height:16px;display:block}
 .stage-controls .param{
   display:flex;align-items:center;gap:6px;min-width:132px;grid-template-columns:none;
   font-size:12px;
@@ -148,18 +153,49 @@ html[lang="fa"] .beat-step, html[lang="fa"] .beat h3, html[lang="fa"] .beat p, h
 html[lang="fa"] .beat h3{letter-spacing:0;line-height:1.45;font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
 html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.7}
 .notes .m-capbar{display:none !important}
-.transport .chev{
-  width:40px;min-width:40px;height:40px;padding:0;justify-content:center;
-  border-radius:12px;
+footer.bar{
+  display:flex !important;flex-wrap:nowrap !important;align-items:center;
+  justify-content:center;gap:4px;padding:6px 8px;overflow:hidden;
 }
-.transport .chev svg{width:18px;height:18px;display:block}
+footer.bar .hint{display:none !important}
+.mode-toggle, .speed-toggle{
+  position:absolute !important;width:1px !important;height:1px !important;
+  overflow:hidden !important;clip:rect(0 0 0 0) !important;
+  padding:0 !important;margin:-1px !important;border:0 !important;
+}
+.transport{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex:0 0 auto}
+.transport .chev, .icon-btn, #playBtn, #replayBtn{
+  width:40px;min-width:40px;height:40px;min-height:40px;padding:0;
+  justify-content:center;border-radius:12px;flex:0 0 40px;
+}
+.transport .chev svg, .icon-btn svg, #playBtn .play-icon, #replayBtn svg{
+  width:18px;height:18px;display:block;
+}
 .transport .chev:disabled{opacity:.35;cursor:default;transform:none}
 .transport .chev:disabled:hover{transform:none}
+#playBtn{background:#f0b429;color:#3a2a05;min-width:40px}
+#playBtn .play-label{
+  position:absolute !important;width:0 !important;height:0 !important;
+  overflow:hidden !important;clip:rect(0 0 0 0) !important;
+  font-size:0 !important;color:transparent !important;
+}
+.icon-btn{
+  border:1px solid var(--line);background:#fff;color:#123056;cursor:pointer;
+  display:inline-flex;align-items:center;
+}
+.icon-btn[aria-pressed="true"], #autoAdvBtn[aria-pressed="true"]{
+  background:#1d4e89;color:#fff;border-color:transparent;
+}
+#modeBtn .mode-slides, #modeBtn[data-mode="slides"] .mode-anim{display:none}
+#modeBtn[data-mode="slides"] .mode-slides{display:block}
+#speedBtn{width:46px;min-width:46px;flex-basis:46px;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
+#speedBtn .speed-badge{line-height:1}
+.time{white-space:nowrap;min-width:0;margin-inline-start:6px}
+body.slides-mode #speedBtn, body.slides-mode #autoAdvBtn{display:none !important}
 @media (min-width:769px){
-  footer.bar{gap:8px;padding:8px 10px}
-  footer.bar .hint{display:none}
-  .transport{gap:6px}
-  .time{white-space:nowrap;min-width:0}
+  footer.bar{gap:6px;padding:7px 10px;justify-content:flex-start}
+  .transport{gap:5px}
+  .time{margin-inline-start:auto}
 }
 html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
@@ -168,24 +204,32 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
   .canvas-wrap, .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{
     max-height:34dvh;aspect-ratio:5/3;
   }
-  .stage-controls{min-height:40px;padding:4px 8px}
-  .stage-controls .num-field input{width:58px}
+  .stage-controls{min-height:36px;padding:3px 6px;gap:4px}
+  .stage-controls .ctrl-bar, .stage-controls .picks, .stage-controls .num-row{gap:3px}
+  .stage-controls .num-field{gap:2px;font-size:11px}
+  .stage-controls .num-field input{width:34px;min-width:34px;padding:3px 2px;font-size:13px}
+  .stage-controls .picks button{min-height:28px;padding:3px 6px;font-size:11px}
+  .stage-controls .reset-ico, .stage-controls .next-ico{width:30px;height:30px;min-width:30px}
+  .stage-controls .param{min-width:0;gap:3px}
+  .stage-controls .param input[type=range]{width:52px}
   .notes-head{display:block !important;padding:8px 10px 4px}
   .notes h2{font-size:16px}
   .beat-meta{padding:4px 10px 0}
   .beats{display:flex !important;padding:6px 10px 8px;overflow:auto}
-  .beats .beat, html[dir="rtl"] .beats .beat{display:block !important}
+  .beats .beat, html[dir="rtl"] .beats .beat{display:block !important;flex:0 0 auto;min-height:min-content}
   .beat h3{font-size:1.02rem}
   .beat p, .beat li{font-size:1.02rem;line-height:1.5}
   html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.6}
   .canvas-wrap, .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{
-    max-height:30dvh;
+    max-height:26dvh;
   }
-  footer.bar{flex-wrap:wrap;justify-content:center}
-  .transport{flex:1 1 100%;justify-content:center;gap:4px}
-  .transport .chev{width:40px;min-width:40px;min-height:44px;flex:0 0 40px;padding:0}
-  .transport .btn.play, .transport #replayBtn{flex:0 1 auto;min-width:72px;padding-inline:10px}
-  .transport .toggle{flex:0 0 auto}
+  footer.bar{flex-wrap:nowrap !important;justify-content:center;gap:3px;padding:5px 4px}
+  .transport{flex:0 0 auto;justify-content:center;gap:3px}
+  .transport .chev, .icon-btn, #playBtn, #replayBtn{
+    width:36px;min-width:36px;height:36px;min-height:36px;flex:0 0 36px;border-radius:10px;
+  }
+  #speedBtn{width:40px;min-width:40px;flex-basis:40px;font-size:11px}
+  .time{display:none !important}
 }
 </style>
 </head>
@@ -235,6 +279,10 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
       <button type="button" data-mode="animate" aria-pressed="true">Animate</button>
       <button type="button" data-mode="slides" aria-pressed="false">Slides</button>
     </div>
+    <button type="button" class="icon-btn" id="modeBtn" data-mode="animate" title="Animate" aria-label="Animate" aria-pressed="true">
+      <svg class="mode-anim" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6.5v11l9-5.5-9-5.5z" fill="currentColor"/><path d="M4.5 8.2c1.4-2.4 3.2-3.4 5.2-3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.5 15.8c-1.4 2.4-3.2 3.4-5.2 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="mode-slides" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="7" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5h11v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
     <div class="transport">
       <button class="btn chev" id="prevSceneBtn" type="button" title="Previous scene" aria-label="Previous scene">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.2 6.2 5.4 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 6.2 12.4 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -242,7 +290,7 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
       <button class="btn chev" id="prevBeatBtn" type="button" title="Previous sub-slide" aria-label="Previous sub-slide">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6.2 8.7 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-pressed="false">
+      <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-label="Play or pause" aria-pressed="false">
         <svg class="play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path class="play-tri" d="M4.6 2.7c0-.7.8-1.1 1.4-.7l7.2 4.6c.6.4.6 1.3 0 1.7L6 13.9c-.6.4-1.4 0-1.4-.7V2.7z"/>
           <g class="pause-bars">
@@ -252,22 +300,29 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
         </svg>
         <span class="play-label">Play</span>
       </button>
-      <button class="btn" id="replayBtn" title="Replay this scene">Replay</button>
+      <button class="btn" id="replayBtn" type="button" title="Replay this scene" aria-label="Replay this scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 7.2A6.6 6.6 0 1 1 5.8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.4 4.6v4.2H3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button class="btn chev" id="nextBeatBtn" type="button" title="Next sub-slide" aria-label="Next sub-slide">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.2 15.3 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <button class="btn chev" id="nextSceneBtn" type="button" title="Next scene" aria-label="Next scene">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.8 6.2 11.6 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8 6.2 18.6 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <label class="toggle"><input type="checkbox" id="autoAdv" checked> Auto-advance</label>
     </div>
     <div class="speed-toggle" id="speedToggle" role="group" aria-label="Animation speed">
       <button type="button" data-speed="slow" aria-pressed="false">Slow</button>
       <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
       <button type="button" data-speed="fast" aria-pressed="false">Fast</button>
     </div>
+    <button type="button" class="icon-btn" id="speedBtn" title="Speed: Normal" aria-label="Speed: Normal">
+      <span class="speed-badge">1×</span>
+    </button>
+    <button type="button" class="icon-btn" id="autoAdvBtn" title="Auto-advance" aria-label="Auto-advance" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7.5v9l7-4.5-7-4.5z" fill="currentColor"/><path d="M13 7.5v9l7-4.5-7-4.5z" fill="currentColor"/></svg>
+    </button>
+    <input type="checkbox" id="autoAdv" checked hidden>
     <div class="time" id="timeLabel">0:00 / 0:20</div>
-    <div class="hint">Space play/pause · ← → scenes · M mute</div>
   </footer>
 </div>
 <script src="../shared/math.js"></script>

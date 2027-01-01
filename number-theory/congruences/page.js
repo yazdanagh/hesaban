@@ -640,7 +640,6 @@ function drawClass(c, t){
   const wrapU = live && (isSlides() || reduced()) ? 1 : classWrapU(t, live ? Math.max(b, t>=4.6 ? b : 0) : b);
   const wrapLive = live ? ((isSlides() || reduced()) ? 1 : (t < 0.4 ? 0 : D.progress(t, 0.5, Math.max(6, scenes[0].dur - 2)))) : wrapU;
   const uWrap = live ? wrapLive : wrapU;
-  D.text(c, T("Wrap the number line onto a clock", "خط عدد را روی ساعت بپیچید"), 40, 36, {size:22, weight:"800", color:COL.ink});
   legend(c, [
     {color:COL.residue, label:T("current seat","جایگاه جاری")},
     {color:COL.target, label:T("same class","همان کلاس")},
@@ -706,10 +705,6 @@ function drawClass(c, t){
 
   const stage = uWrap <= 0 ? 0 : (!landedNeg && !landedR) ? 0 : (!landedPos ? 1 : (!landedPos2 ? 2 : 3));
   const lines = [];
-  if(uWrap <= 0 && !live){
-    lines.push("a ≡ b (mod n)  ⇔  same remainder  ⇔  n | (a − b)");
-    lines.push(T("Gold marks share one seat after wrapping.","علامت‌های طلایی پس از پیچیدن یک جایگاه دارند."));
-  }
   if(stage >= 1 || landedNeg){
     lines.push(signed(pack.neg) + " = (−1) × " + n + " + " + r);
     lines.push(classChainText(r, n, Math.max(1, stage)));
@@ -726,8 +721,7 @@ function drawClass(c, t){
   if(live && stage < 1){
     lines.push(signed(a) + " = (" + signed(pack.q) + ") × " + n + " + " + r);
   }
-  if(!lines.length) lines.push(classChainText(r, n, 1));
-  formulaCard(c, 700, 318, 460, lines, "#fffdf8", 14);
+  if(lines.length) formulaCard(c, 700, 318, 460, lines, "#fffdf8", 14);
 }
 
 function arithJumpU(t, live){
@@ -739,7 +733,6 @@ function drawArith(c, t){
   D.workshop(c, W, H);
   const b = beatIndex(t, 1);
   const live = state.c2Touched;
-  D.text(c, T("Compute with residues, then watch the jumps", "با مانده‌ها حساب کنید، سپس پرش‌ها را ببینید"), 40, 40, {size:22, weight:"800", color:COL.ink});
 
   if(live){
     const a = state.c2a, n = state.c2n;
@@ -820,7 +813,6 @@ function drawArith(c, t){
 
   drawClock(c, {n:6, cx:280, cy:390, r:150, current:2, highlight:[1,4], conflict:true, label:"2·1 ≡ 2·4 (mod 6)", sub:"1 ≢ 4"});
   drawClock(c, {n:6, cx:860, cy:390, r:150, current:0, highlight:[2,3], match:false, conflict:true, label:"2 × 3 ≡ 0 (mod 6)", sub:"zero divisors"});
-  formulaCard(c, 430, 600, 360, ["cancellation needs a coprime factor"]);
 }
 
 function invJumpU(t, live, b){
@@ -840,7 +832,6 @@ function drawInv(c, t){
   const g = MathNT.gcd(a, n);
   const pack = inverseHopPack(a, n);
   const u = storyFail ? 1 : invJumpU(t, live, b);
-  D.text(c, T("An inverse undoes multiplication modulo n", "وارون، ضرب به پیمانهٔ n را خنثی می‌کند"), 40, 36, {size:22, weight:"800", color:COL.ink});
 
   const st = hopProgress(pack.path, u);
   const landedOn1 = pack.ok && st.done;
@@ -866,13 +857,9 @@ function drawInv(c, t){
     "gcd(" + a + ", " + n + ") = " + g
   ];
   if(landedOn1){
-    lines.push(pack.inv + T(" jumps of "," پرش از ") + a + T(" land on 1"," به ۱ می‌رسند"));
     lines.push(a + "⁻¹ ≡ " + pack.inv + " (mod " + n + ")");
   } else if(!pack.ok && st.done){
-    lines.push(T("cycled back to 0 without hitting 1","بدون رسیدن به ۱ به ۰ برگشت"));
-    lines.push(T("no inverse, because gcd ≠ 1","وارون ندارد، چون ب‌م‌م ≠ ۱"));
-  } else {
-    lines.push(T("Watch the jumps land, then read k.","فرود پرش‌ها را ببینید، سپس k را بخوانید."));
+    lines.push("gcd ≠ 1");
   }
   let cardY = 70 + tableH + 10;
   if(!live && b===2){
@@ -894,9 +881,8 @@ function drawInv(c, t){
       n:10, cx: 980, cy: 560, r: 78,
       path: fail.path, u: fu, t:t,
       goal: 1, showMiss: true, match: false,
-      label: T("4 mod 10: skips 1","۴ پیمانهٔ ۱۰: از ۱ می‌گذرد")
+      label: "4 mod 10"
     });
-    D.text(c, T("×7 permutes seats; ×8 reverses. 7x ≡ 3 ⇒ x ≡ 2", "×۷ جایگاه‌ها را جابه‌جا می‌کند؛ ×۸ برمی‌گرداند. ۷x ≡ ۳ ⇒ x ≡ ۲"), 40, 668, {size:14, weight:"800", color:COL.ink});
   }
 }
 
@@ -920,7 +906,6 @@ function drawLin(c, t){
   D.workshop(c, W, H);
   const bix = beatIndex(t, 3);
   const live = state.c4Touched;
-  D.text(c, T("Solve ax ≡ b by testing residues", "ax ≡ b را با آزمودن مانده‌ها حل کنید"), 40, 40, {size:22, weight:"800", color:COL.ink});
 
   if(live){
     const sol = residueGrid(c, state.c4a, state.c4b, state.c4n, 60, 90, 52);
@@ -953,9 +938,8 @@ function drawLin(c, t){
 
   if(bix>=1){
     formulaCard(c, 40, 490, 1120, [
-      bix>=1 ? "4x ≡ 6 (mod 10)  →  2x ≡ 3 (mod 5)  →  x0 = 4  →  4 + j·5  →  4, 9" : "",
-      bix>=2 ? "d solutions mod n, infinitely many integers in those d classes" : "",
-      bix>=3 ? "0x ≡ 0 (mod 6): all 6 residues;   0x ≡ 1 (mod 6): none" : ""
+      bix>=1 ? "4x ≡ 6 (mod 10)  →  2x ≡ 3 (mod 5)  →  x₀ = 4  →  4, 9" : "",
+      bix>=3 ? "0x ≡ 0 (mod 6)    0x ≡ 1 (mod 6)" : ""
     ].filter(Boolean));
   }
 }
@@ -1013,13 +997,10 @@ function drawBuild(c, t){
   D.workshop(c, W, H);
   const live = liveC6();
   const b = beatIndex(t, 5);
-  D.text(c, T("Live selectors from the current moduli", "انتخاب‌گرهای زنده از پیمانه‌های جاری"), 40, 40, {size:22, weight:"800", color:COL.ink});
 
   if(!live.coprime){
     formulaCard(c, 80, 120, 1040, [
-      "moduli " + live.mods.join(", ") + " are not pairwise coprime",
-      "selector construction is disabled",
-      "open Chapter 7 for compatibility and LCM"
+      "gcd shared: " + live.mods.join(", ")
     ], "#fff9ee");
     live.mods.forEach((n,i)=>{
       drawClock(c, {n:n, cx:220+i*380, cy:430, r:110, current:live.rems[i], target:live.rems[i], label:"mod "+N(n)});
@@ -1070,7 +1051,6 @@ function drawShare(c, t){
     else { a=1; bb=3; m=6; n=4; }
   }
   const pair = MathNT.crtPair(a, m, bb, n);
-  D.text(c, T("Overlap two arithmetic progressions", "دو تصاعد حسابی را هم‌پوشانی کنید"), 40, 40, {size:22, weight:"800", color:COL.ink});
 
   const max = 36;
   const y1 = 160, y2 = 280;
@@ -1099,9 +1079,9 @@ function drawShare(c, t){
   const lines = [
     "gcd(" + m + ", " + n + ") = " + pair.g,
     "a − b = " + (a - bb),
-    pair.ok ? "x ≡ " + pair.x + " (mod " + pair.l + ")" : "incompatible: gcd does not divide a − b"
+    pair.ok ? "x ≡ " + pair.x + " (mod " + pair.l + ")" : "gcd ∤ (a − b)"
   ];
-  if(pair.ok) lines.push("period is lcm = " + pair.l + ", not " + (m*n));
+  if(pair.ok) lines.push("lcm = " + pair.l);
   formulaCard(c, 760, 400, 390, lines, pair.ok ? "#eefaf1" : "#fdecec");
 }
 
@@ -1171,33 +1151,48 @@ function slideStepLabel(i, n){
   const f = (x)=> lang==="fa" ? faNum(x) : String(x);
   return f(i+1) + " / " + f(n);
 }
-function syncStageCaption(force){
-  const cap = document.getElementById("stageCap");
-  const body = document.getElementById("stageCapBody");
-  const step = document.getElementById("stageStep");
-  const dots = document.getElementById("stageDots");
-  if(!cap || !body) return;
+function jumpToBeat(i){
+  const n = scenes[sceneIndex].beats.length;
+  i = clamp(i, 0, n-1);
+  Snd.unlock();
+  if(isSlides()){ goSlide(sceneIndex, i); return; }
+  sceneTime = scenes[sceneIndex].beats[i].at;
+  prevTime = sceneTime;
+  playing = false;
+  updatePlayBtn();
+  drawScene();
+}
+function syncActiveBeat(force){
   const s = scenes[sceneIndex];
   const i = currentBeatIndex();
   const n = s.beats.length;
+  const step = document.getElementById("beatStep");
+  const dots = document.getElementById("beatDots");
   const key = sceneIndex + ":" + i + ":" + lang + ":" + (sceneIndex===5 ? JSON.stringify([state.c6mods, state.c6rems]) : "");
   if(step) step.textContent = slideStepLabel(i, n);
-  if(dots && dots.childElementCount !== n){
+  if(dots && (dots.childElementCount !== n || dots.dataset.scene !== String(sceneIndex))){
+    dots.dataset.scene = String(sceneIndex);
     dots.innerHTML = "";
-    for(let k=0;k<n;k++) dots.appendChild(document.createElement("i"));
+    for(let k=0;k<n;k++){
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.i = String(k);
+      b.setAttribute("aria-label", slideStepLabel(k, n));
+      b.addEventListener("click", ()=> jumpToBeat(k));
+      dots.appendChild(b);
+    }
   }
   if(dots){
     [...dots.children].forEach((d,k)=>{
       d.classList.toggle("seen", k <= i);
       d.classList.toggle("cur", k === i);
+      d.setAttribute("aria-current", k===i ? "true" : "false");
     });
   }
-  if(force || cap.dataset.key !== key){
-    cap.dataset.key = key;
-    body.innerHTML = beatHtml(i);
-    cap.classList.remove("in");
-    void cap.offsetWidth;
-    cap.classList.add("in");
+  if(force || beatsEl.dataset.key !== key){
+    beatsEl.dataset.key = key;
+    const cls = s.beats[i].cls || "";
+    beatsEl.innerHTML = '<div class="beat on '+cls+'">'+beatHtml(i)+'</div>';
   }
 }
 function renderNotes(){
@@ -1205,7 +1200,7 @@ function renderNotes(){
   document.documentElement.style.setProperty("--accent", COLORS[sceneIndex % COLORS.length]);
   document.getElementById("kicker").textContent = U().sceneOf(sceneIndex+1) + " · " + U().groups[s.group];
   document.getElementById("sceneTitle").textContent = lang==="fa" ? FA_TITLE[sceneIndex] : s.title;
-  beatsEl.innerHTML = "";
+  beatsEl.dataset.key = "";
   updateBeats();
   renderParams();
   [...chapters.children].forEach((el,i)=> el.setAttribute("aria-current", i===sceneIndex ? "true" : "false"));
@@ -1213,7 +1208,7 @@ function renderNotes(){
 }
 
 function updateBeats(){
-  syncStageCaption();
+  syncActiveBeat();
   mSyncCaption();
 }
 
@@ -1267,59 +1262,38 @@ function renderParams(){
   const sid = scenes[sceneIndex].id;
   let html = "";
   if(sid==="class"){
-    html += '<div class="legend-mini"><span><i class="sw" style="background:'+COL.residue+'"></i>'+T("current","جاری")+'</span><span><i class="sw" style="background:'+COL.target+'"></i>'+T("class","کلاس")+'</span></div>';
-    html += '<div class="ctrl-bar"><div class="num-row">'+field("c1a", T("Integer a","عدد صحیح a"), state.c1a)+field("c1n", T("Modulus n","پیمانه n"), state.c1n)+'</div>';
+    html += '<div class="ctrl-bar"><div class="num-row">'+field("c1a", "a", state.c1a)+field("c1n", "n", state.c1n)+'</div>';
     html += '<div class="picks"><button type="button" id="c1Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
-    const p = divmodSigned(state.c1a, state.c1n);
-    html += '<p class="live math" dir="ltr">'+classChainText(p.r, state.c1n, 3)+'</p>';
   } else if(sid==="arith"){
-    html += '<div class="ctrl-bar"><div class="num-row">'+field("c2a", T("Step a","گام a"), state.c2a)+field("c2n", T("Modulus n","پیمانه n"), state.c2n)+'</div>';
+    html += '<div class="ctrl-bar"><div class="num-row">'+field("c2a", "a", state.c2a)+field("c2n", "n", state.c2n)+'</div>';
     html += '<div class="picks"><button type="button" id="c2Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
-    html += '<p class="live math" dir="ltr">'+MathNT.jumpCount(state.c2a, state.c2n)+' seats · gcd = '+MathNT.gcd(state.c2a, state.c2n)+'</p>';
   } else if(sid==="inv"){
-    html += '<div class="ctrl-bar"><div class="num-row">'+field("c3a", T("Coefficient a","ضریب a"), state.c3a)+field("c3n", T("Modulus n","پیمانه n"), state.c3n)+'</div>';
+    html += '<div class="ctrl-bar"><div class="num-row">'+field("c3a", "a", state.c3a)+field("c3n", "n", state.c3n)+'</div>';
     html += '<div class="picks"><button type="button" id="c3Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
-    const inv = MathNT.modInv(state.c3a, state.c3n);
-    html += '<p class="live math" dir="ltr">'+(inv==null ? "no inverse" : state.c3a+"⁻¹ ≡ "+inv+" (mod "+state.c3n+")")+'</p>';
   } else if(sid==="lin"){
-    html += '<div class="ctrl-bar"><div class="num-row three">'+field("c4a", T("Coefficient a","ضریب a"), state.c4a)+field("c4b", T("Target remainder b","باقی هدف b"), state.c4b)+field("c4n", T("Modulus n","پیمانه n"), state.c4n)+'</div>';
+    html += '<div class="ctrl-bar"><div class="num-row three">'+field("c4a", "a", state.c4a)+field("c4b", "b", state.c4b)+field("c4n", "n", state.c4n)+'</div>';
     html += '<div class="picks"><button type="button" id="c4Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
-    const sol = MathNT.linearCongruence(state.c4a, state.c4b, state.c4n);
-    html += '<p class="live math" dir="ltr">'+(sol.ok ? "x ≡ "+sol.sols.join(", ") : "no solution")+' (mod '+state.c4n+')</p>';
   } else if(sid==="crt"){
     const pack = ch5Pack();
     const maxTick = MathNT.crtSystem(pack.rems, pack.mods).N * 2;
     html += '<div class="picks"><button type="button" data-clocks="2" aria-pressed="'+(state.c5clocks===2)+'">'+T("2 clocks","۲ ساعت")+'</button><button type="button" data-clocks="3" aria-pressed="'+(state.c5clocks===3)+'">'+T("3 clocks","۳ ساعت")+'</button></div>';
-    html += slider("c5tick", T("Shared tick x","تیک مشترک x"), 0, maxTick, Math.min(state.c5tick, maxTick));
+    html += slider("c5tick", "x", 0, maxTick, Math.min(state.c5tick, maxTick));
     html += '<div class="picks"><button type="button" id="c5Next">'+T("Next match","تطبیق بعدی")+'</button><button type="button" id="c5Reset">'+T("Reset","بازنشانی")+'</button></div>';
   } else if(sid==="build"){
     const live = liveC6();
     html += '<div class="picks"><button type="button" data-c6="3,5,7" aria-pressed="'+(state.c6mods.join()==="3,5,7")+'">3, 5, 7</button><button type="button" data-c6="4,5,7" aria-pressed="'+(state.c6mods.join()==="4,5,7")+'">4, 5, 7</button><button type="button" data-c6="4,6,9" aria-pressed="'+(state.c6mods.join()==="4,6,9")+'">4, 6, 9</button></div>';
     live.mods.forEach((n,i)=>{
-      html += slider("c6r"+i, T("Remainder ","باقی ")+N(i+1)+" (mod "+N(n)+")", 0, n-1, live.rems[i]);
+      html += slider("c6r"+i, N(i+1), 0, n-1, live.rems[i]);
     });
     html += '<div class="picks"><button type="button" id="c6Reset">'+T("Reset","بازنشانی")+'</button></div>';
-    if(!live.coprime){
-      html += '<p class="note-warn">'+T("Selector construction is off. These moduli share a factor — continue in Chapter 7.","ساخت انتخاب‌گر خاموش است. این پیمانه‌ها عامل مشترک دارند — در فصل ۷ ادامه دهید.")+'</p>';
-    } else {
-      html += '<p class="live math" dir="ltr" id="c6Live">s = '+live.selectors.rows.map(r=>r.si).join(", ")+' · x ≡ '+live.system.x+' (mod '+live.system.N+')</p>';
-    }
   } else {
     html += '<div class="picks"><button type="button" data-c7="ok" aria-pressed="'+(state.c7a===1&&state.c7b===3)+'">'+T("Compatible","سازگار")+'</button><button type="button" data-c7="bad" aria-pressed="'+(state.c7a===1&&state.c7b===2)+'">'+T("Clash","برخورد")+'</button><button type="button" id="c7Reset">'+T("Reset","بازنشانی")+'</button></div>';
     html += '<div class="num-row four">'+field("c7m", "m", state.c7m)+field("c7n", "n", state.c7n)+field("c7a", "a", state.c7a)+field("c7b", "b", state.c7b)+'</div>';
-    const pair = MathNT.crtPair(state.c7a, state.c7m, state.c7b, state.c7n);
-    html += '<p class="live math" dir="ltr">'+(pair.ok ? "x ≡ "+pair.x+" (mod "+pair.l+")" : "incompatible")+'</p>';
-    const nextHref = (window.HesabanNav && HesabanNav.withLang) ? HesabanNav.withLang("../periodic-powers/index.html", lang) : "../periodic-powers/index.html?lang="+lang;
-    html += '<div class="ctrl-bar handoff"><p>'+U().nextHandoffNote+'</p><a class="btn small solid" id="nextLessonBtn" href="'+nextHref+'">'+U().nextLesson+'</a></div>';
   }
-  html += '<div class="rail-transport">';
-  html += '<button class="btn small play" id="railPlay" type="button" aria-pressed="'+(playing?"true":"false")+'"><span class="play-label">'+(playing ? (lang==="fa"?"توقف":"Pause") : (lang==="fa"?"پخش":"Play"))+'</span></button>';
-  html += '<button class="btn small solid" id="simBtn" type="button">'+U().replay+'</button>';
-  html += '</div>';
   paramsEl.innerHTML = html;
+  paramsEl.classList.toggle("is-empty", !html);
   bindParams();
   applyInvalidChrome(false);
-  syncRailPlay();
 }
 
 function keepFocusRender(){
@@ -1336,11 +1310,6 @@ function bindNumber(id, apply){
 }
 
 function bindParams(){
-  const sim = document.getElementById("simBtn");
-  if(sim) sim.addEventListener("click", ()=>{ Snd.unlock(); restartScene(); });
-  const railPlay = document.getElementById("railPlay");
-  if(railPlay) railPlay.addEventListener("click", ()=>{ playBtn.click(); });
-
   function applyC1(){
     const aEl = document.getElementById("c1a"), nEl = document.getElementById("c1n");
     const a = parseIntSafe(aEl.value, -80, 80);
@@ -1466,10 +1435,7 @@ function bindParams(){
       state.c6rems[i] = Number(el.value);
       const o = document.getElementById("c6r"+i+"Out"); if(o) o.textContent = N(state.c6rems[i]);
       pauseForParam();
-      const live = liveC6();
-      const box = document.getElementById("c6Live");
-      if(box && live.coprime) box.textContent = "s = "+live.selectors.rows.map(r=>r.si).join(", ")+" · x ≡ "+live.system.x+" (mod "+live.system.N+")";
-      syncStageCaption(true);
+      syncActiveBeat(true);
     });
   });
   const c6Reset = document.getElementById("c6Reset");
@@ -1511,17 +1477,8 @@ function bindParams(){
   });
 }
 
-function syncRailPlay(){
-  const rail = document.getElementById("railPlay");
-  if(!rail) return;
-  rail.setAttribute("aria-pressed", playing ? "true" : "false");
-  rail.classList.toggle("is-playing", playing);
-  const label = rail.querySelector(".play-label");
-  if(label) label.textContent = playing ? (lang==="fa" ? "توقف" : "Pause") : (lang==="fa" ? "پخش" : "Play");
-}
 function updatePlayBtn(){
   if(Player) Player.updatePlayBtn(playing);
-  syncRailPlay();
 }
 
 function resize(){
@@ -1541,7 +1498,6 @@ function drawScene(){
   const dpr = canvas._dpr || 1;
   const cssW = canvas._cssW || canvas.clientWidth;
   const cssH = canvas._cssH || canvas.clientHeight;
-  syncStageCaption();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
   if(v === "full"){
@@ -1600,8 +1556,7 @@ function goScene(i, autoplay){
   sceneIndex = (i + scenes.length) % scenes.length;
   sceneTime = 0; prevTime = 0; playing = !!autoplay;
   clearInvalid();
-  const cap = document.getElementById("stageCap");
-  if(cap) cap.dataset.key = "";
+  beatsEl.dataset.key = "";
   renderNotes(); updatePlayBtn(); Snd.reveal(); drawScene();
 }
 function goSlide(si, bi){
@@ -1643,8 +1598,7 @@ function setLang(next){
 }
 function setViewMode(next){
   viewMode = next === "slides" ? "slides" : "animate";
-  const cap = document.getElementById("stageCap");
-  if(cap) cap.dataset.key = "";
+  beatsEl.dataset.key = "";
   if(isSlides()){ playing = false; stopLoop(); goSlide(sceneIndex, currentBeatIndex()); }
   else { stopLoop(); sceneTime = 0; prevTime = 0; playing = false; renderNotes(); updatePlayBtn(); startLoop(); drawScene(); }
 }
@@ -1704,30 +1658,6 @@ function mBuildDots(){
 }
 function mSyncCaption(){
   if(!isMobile()) return;
-  mTab = "controls";
-  mApplyTab();
-  return;
-  const n = scenes[sceneIndex].beats.length;
-  if(mDots.children.length !== n) mBuildDots();
-  let latest = -1;
-  for(let i=0;i<n;i++) if(sceneTime >= scenes[sceneIndex].beats[i].at) latest = i;
-  if(latest !== mLastLatest){ mLastLatest = latest; mBeatManual = -1; }
-  const idx = mBeatManual >= 0 ? Math.min(mBeatManual, n-1) : Math.max(0, latest);
-  const nodes = beatsEl.querySelectorAll(".beat");
-  if(idx !== mBeatShown || !beatsEl.querySelector(".beat.m-active")){
-    nodes.forEach((nd,i)=> nd.classList.toggle("m-active", i===idx));
-    beatsEl.scrollTop = 0;
-    mBeatShown = idx;
-  }
-  [...mDots.children].forEach((d,i)=>{
-    d.classList.toggle("seen", i <= latest);
-    d.classList.toggle("cur", i === idx);
-  });
-  const f = (x)=> lang==="fa" ? faNum(x) : String(x);
-  mStep.textContent = f(idx+1) + "/" + f(n);
-  mCapbar.querySelector(".m-bp").disabled = idx <= 0;
-  mCapbar.querySelector(".m-bn").disabled = idx >= n-1;
-  mCapbar._idx = idx;
 }
 function mChrome(){
   const t = MT();

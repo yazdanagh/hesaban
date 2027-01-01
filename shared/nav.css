@@ -17,6 +17,7 @@
   z-index: 80;
   height: var(--hesaban-nav-h);
   max-height: var(--hesaban-nav-h);
+  overflow: visible;
   background: linear-gradient(90deg, #0e2748 0%, var(--hesaban-navy) 55%, #173e6e 100%);
   color: #fff;
   border-bottom: 2px solid var(--hesaban-gold);
@@ -26,12 +27,21 @@
 .hesaban-nav-inner {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
   height: 100%;
   max-width: 1480px;
   margin: 0 auto;
   padding: 0 12px;
   min-width: 0;
+}
+
+.hesaban-nav-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 0 1 auto;
 }
 
 .hesaban-nav-brand {
@@ -55,7 +65,10 @@
 }
 
 .hesaban-nav-brand:focus-visible,
-.hesaban-nav-tab:focus-visible {
+.hesaban-nav-tab:focus-visible,
+.hesaban-nav-courses:focus-visible,
+.hesaban-courses-link:focus-visible,
+.hesaban-courses-sublink:focus-visible {
   outline: 2px solid var(--hesaban-gold);
   outline-offset: 2px;
 }
@@ -77,10 +90,53 @@
   display: block;
 }
 
+.hesaban-nav-courses {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  font-size: 12.5px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hesaban-nav-courses:hover,
+.hesaban-nav-courses[aria-expanded="true"],
+.hesaban-nav-courses.is-active {
+  background: rgba(245, 184, 46, 0.18);
+  border-color: rgba(245, 184, 46, 0.55);
+  color: #fff;
+}
+
+.hesaban-nav-burger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  width: 12px;
+}
+
+.hesaban-nav-burger span {
+  display: block;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
 .hesaban-nav-tabs {
   display: flex;
   align-items: stretch;
-  gap: 4px;
+  justify-content: flex-end;
+  gap: 2px;
   min-width: 0;
   flex: 1 1 auto;
   overflow-x: auto;
@@ -118,11 +174,106 @@
   background: linear-gradient(180deg, transparent 60%, rgba(245, 184, 46, 0.12) 100%);
 }
 
+.hesaban-courses-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 12px;
+  z-index: 90;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(70vh, 520px);
+  overflow: auto;
+  padding: 12px 12px 10px;
+  background: var(--hesaban-paper);
+  color: var(--hesaban-ink);
+  border: 1px solid #e4dccb;
+  border-radius: 16px;
+  box-shadow: 0 16px 36px rgba(14, 39, 72, 0.22), 0 2px 8px rgba(28, 36, 48, 0.08);
+}
+
+.hesaban-courses-menu[hidden] {
+  display: none;
+}
+
+.hesaban-courses-group + .hesaban-courses-group {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #eadfcb;
+}
+
+.hesaban-courses-heading {
+  margin: 0 4px 8px;
+  color: var(--hesaban-navy-2);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hesaban-courses-item + .hesaban-courses-item {
+  margin-top: 4px;
+}
+
+.hesaban-courses-link,
+.hesaban-courses-sublink {
+  display: block;
+  text-decoration: none;
+  color: var(--hesaban-ink);
+  border-radius: 10px;
+}
+
+.hesaban-courses-link {
+  padding: 8px 10px;
+  font-weight: 800;
+  font-size: 14.5px;
+  background: #f8f3e8;
+  border: 1px solid #eadfcb;
+}
+
+.hesaban-courses-link:hover,
+.hesaban-courses-sublink:hover {
+  background: #fffdf8;
+  border-color: #d7c7a6;
+}
+
+.hesaban-courses-link[aria-current="page"],
+.hesaban-courses-sublink[aria-current="page"] {
+  color: var(--hesaban-navy);
+  background: #fff8ea;
+  box-shadow: inset 3px 0 0 var(--hesaban-gold);
+}
+
+html[dir="rtl"] .hesaban-courses-link[aria-current="page"],
+html[dir="rtl"] .hesaban-courses-sublink[aria-current="page"] {
+  box-shadow: inset -3px 0 0 var(--hesaban-gold);
+}
+
+.hesaban-courses-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 2px;
+  padding-inline-start: 14px;
+}
+
+.hesaban-courses-sublink {
+  padding: 6px 10px;
+  font-weight: 700;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+
 html[lang="fa"] .hesaban-nav,
 html[lang="fa"] .hesaban-nav-brand,
-html[lang="fa"] .hesaban-nav-tab {
+html[lang="fa"] .hesaban-nav-tab,
+html[lang="fa"] .hesaban-nav-courses,
+html[lang="fa"] .hesaban-courses-menu {
   font-family: "Vazirmatn", "Vazir", "IRANSans", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
   letter-spacing: 0;
+}
+
+html[lang="fa"] .hesaban-courses-heading {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 html[dir="rtl"] .hesaban-nav-inner {
@@ -135,17 +286,61 @@ html[dir="rtl"] .hesaban-nav-inner {
   }
 
   .hesaban-nav-inner {
-    gap: 8px;
+    gap: 6px;
     padding: 0 8px;
+  }
+
+  .hesaban-nav-start {
+    gap: 6px;
+    flex: 0 0 auto;
   }
 
   .hesaban-nav-brand {
     font-size: 13.5px;
   }
 
+  .hesaban-nav-courses {
+    height: 24px;
+    padding: 0 8px 0 7px;
+    font-size: 11.5px;
+  }
+
   .hesaban-nav-tab {
     font-size: 12px;
-    padding: 0 8px;
+    padding: 0 6px;
+  }
+
+  .hesaban-nav-tabs {
+    justify-content: flex-end;
+    flex: 1 1 auto;
+  }
+
+  .hesaban-courses-menu {
+    inset-inline-start: 8px;
+    inset-inline-end: 8px;
+    width: auto;
+    max-height: min(72vh, 480px);
+  }
+}
+
+@media (max-width: 520px) {
+  .hesaban-nav-brand-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .hesaban-nav-brand {
+    padding: 4px;
+  }
+
+  .hesaban-courses-menu {
+    inset-inline-start: 8px;
+    inset-inline-end: 8px;
+    width: auto;
+    max-height: min(72vh, 480px);
   }
 }
 

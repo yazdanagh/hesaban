@@ -13,6 +13,8 @@ on:
       - rsa2/**
       - number-theory/**
       - contributors/**
+      - principles/**
+      - contact/**
       - adm/**
       - "**/*.html"
       - "**/*.js"
@@ -178,7 +180,7 @@ jobs:
           rm -rf "${stage}/.git" "${stage}/.github"
           rm -f "${stage}/README.md" "${stage}/CONTRIBUTING.md" "${stage}/GUIDELINES.md"
 
-          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -f "${stage}/shared/nav.css" ] && [ -f "${stage}/shared/nav.js" ] && [ -f "${stage}/shared/hesaban-player.css" ] && [ -f "${stage}/shared/hesaban-player.js" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/rsa2/index.html" ] && [ -f "${stage}/number-theory/index.html" ] && [ -f "${stage}/number-theory/divisibility/index.html" ] && [ -f "${stage}/number-theory/congruences/index.html" ] && [ -f "${stage}/number-theory/periodic-powers/index.html" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
+          if [ -f "${stage}/index.html" ] && [ -d "${stage}/shared" ] && [ -f "${stage}/shared/nav.css" ] && [ -f "${stage}/shared/nav.js" ] && [ -f "${stage}/shared/hesaban-player.css" ] && [ -f "${stage}/shared/hesaban-player.js" ] && [ -d "${stage}/distributions" ] && [ -d "${stage}/exponents-logarithms" ] && [ -d "${stage}/rsa" ] && [ -f "${stage}/rsa2/index.html" ] && [ -f "${stage}/number-theory/index.html" ] && [ -f "${stage}/number-theory/divisibility/index.html" ] && [ -f "${stage}/number-theory/congruences/index.html" ] && [ -f "${stage}/number-theory/periodic-powers/index.html" ] && [ -f "${stage}/contributors/index.html" ] && [ -f "${stage}/contributors/images/yazdan-aghaghiri.png" ] && [ -f "${stage}/contributors/images/med-nariman.png" ] && [ -f "${stage}/principles/index.html" ] && [ -f "${stage}/contact/index.html" ] && [ -f "${stage}/adm/index.html" ] && [ -f "${stage}/adm/usage/index.html" ]; then
             :
           else
             echo "Staged site is missing required files" >&2
@@ -248,6 +250,8 @@ jobs:
             https://hesaban.online/number-theory/congruences/ \
             https://hesaban.online/number-theory/periodic-powers/ \
             https://hesaban.online/contributors/ \
+            https://hesaban.online/principles/ \
+            https://hesaban.online/contact/ \
             https://hesaban.online/shared/hesaban-player.css \
             https://hesaban.online/shared/hesaban-player.js \
             https://hesaban.online/shared/nav.css \

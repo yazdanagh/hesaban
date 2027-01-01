@@ -126,12 +126,16 @@ h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:650;
 .card h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.2;color:var(--navy)}
 .card p{margin:0;color:#334155;font-size:15px;line-height:1.5}
 .card .go{margin-top:auto;font-weight:800;color:var(--navy2);font-size:14px}
-.site-foot{margin-top:22px;text-align:center}
+.site-foot{
+  margin-top:22px;text-align:center;
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px 16px;
+}
 .site-foot a{
   color:var(--navy2);font-weight:800;font-size:14px;text-decoration:none;
 }
 .site-foot a:hover{text-decoration:underline;text-underline-offset:3px}
 .site-foot a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.site-foot .sep{color:var(--muted);font-weight:800}
 html[lang="fa"] body, html[lang="fa"] h1, html[lang="fa"] h2, html[lang="fa"] h3, html[lang="fa"] button,
 html[lang="fa"] .card, html[lang="fa"] .course-card, html[lang="fa"] .site-foot, html[lang="fa"] .hub-section{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
@@ -246,6 +250,8 @@ html[lang="fa"] .lead, html[lang="fa"] .card p, html[lang="fa"] .course-card p{l
   </section>
 
   <footer class="site-foot">
+    <a id="principlesLink" href="./principles/index.html">Principles</a>
+    <span class="sep" aria-hidden="true">·</span>
     <a id="contribLink" href="./contributors/index.html">Contributors</a>
   </footer>
 </main>
@@ -287,6 +293,7 @@ html[lang="fa"] .lead, html[lang="fa"] .card p, html[lang="fa"] .course-card p{l
       expTitle: "Exponents & Logarithms",
       expDesc: "Interactive visual explainer — ready to be populated.",
       expGo: "Open the starter page →",
+      principlesLink: "Principles",
       contribLink: "Contributors",
       langTitle: "Switch language / تغییر زبان",
       coursesAria: "Courses",
@@ -326,6 +333,7 @@ html[lang="fa"] .lead, html[lang="fa"] .card p, html[lang="fa"] .course-card p{l
       expTitle: "توان و لگاریتم",
       expDesc: "آموزش تعاملی و بصری — آماده تکمیل.",
       expGo: "← باز کردن صفحهٔ آغازین",
+      principlesLink: "اصول",
       contribLink: "مشارکت‌کنندگان",
       langTitle: "تغییر زبان / Switch language",
       coursesAria: "دوره‌های آموزشی",
@@ -383,6 +391,7 @@ html[lang="fa"] .lead, html[lang="fa"] .card p, html[lang="fa"] .course-card p{l
     document.getElementById("expTitle").textContent = u.expTitle;
     document.getElementById("expDesc").textContent = u.expDesc;
     document.getElementById("expGo").textContent = u.expGo;
+    document.getElementById("principlesLink").textContent = u.principlesLink;
     document.getElementById("contribLink").textContent = u.contribLink;
     document.getElementById("langBtn").title = u.langTitle;
     document.getElementById("langBtn").setAttribute("aria-label", u.langTitle);
@@ -398,6 +407,7 @@ html[lang="fa"] .lead, html[lang="fa"] .card p, html[lang="fa"] .course-card p{l
     document.getElementById("cardDist").href = withLang("./distributions/index.html");
     document.getElementById("cardRsa").href = withLang("./rsa/index.html");
     document.getElementById("cardExp").href = withLang("./exponents-logarithms/index.html");
+    document.getElementById("principlesLink").href = withLang("./principles/index.html");
     document.getElementById("contribLink").href = withLang("./contributors/index.html");
     document.querySelectorAll("#langBtn .lo").forEach(function(el){
       el.classList.toggle("on", el.dataset.lang === lang);

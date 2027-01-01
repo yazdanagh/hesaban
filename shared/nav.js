@@ -33,6 +33,13 @@
       fa: "رمزنگاری RSA"
     },
     {
+      id: "principles",
+      path: "principles/index.html",
+      match: "/principles",
+      en: "Principles",
+      fa: "اصول"
+    },
+    {
       id: "contributors",
       path: "contributors/index.html",
       match: "/contributors",

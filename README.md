@@ -11,6 +11,7 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 - Number Theory: https://hesaban.online/number-theory/
 - RSA Cryptography: https://hesaban.online/rsa/
 - Contributors: https://hesaban.online/contributors/
+- 5 Core Principles: https://hesaban.online/principles/
 
 ## Structure
 
@@ -37,6 +38,8 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 ├── contributors/
 │   ├── index.html                    # Bilingual contributors page
 │   └── images/                       # Contributor portraits
+├── principles/
+│   └── index.html                    # Bilingual 5 core principles page
 ├── GUIDELINES.md                     # Vision and design principles
 ├── CONTRIBUTING.md
 └── README.md

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 Core Principles — Hesaban</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.65%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.2%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22g%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.5%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23123663%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035V52H7Z%22%20fill%3D%22url%28%23a%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.5%22%20filter%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%2053h50%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="../shared/nav.css">
+<script>
+(function(){
+  try{
+    var q = new URLSearchParams(location.search).get("lang");
+    var s = null;
+    try { s = localStorage.getItem("probLang"); } catch(e) {}
+    var lang = (q === "fa" || q === "en") ? q : ((s === "fa" || s === "en") ? s : "en");
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+  }catch(e){}
+})();
+</script>
+<style>
+:root{
+  --bg:#f3eee4; --paper:#fffdf8; --ink:#1d2733; --muted:#5d6b7a; --line:#e4dccb;
+  --navy:#123663; --navy2:#1d4e89; --gold:#f5b82e; --gold-soft:#f3d7a1;
+  --shadow:0 10px 30px rgba(28,36,48,.10), 0 2px 6px rgba(28,36,48,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;max-width:100%}
+body{
+  min-height:100%;
+  color:var(--ink);
+  font-family:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #fff8ea 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #e7f0fb 0%, transparent 55%),
+    var(--bg);
+}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:22px 18px 36px}
+.hero{
+  background:linear-gradient(135deg,#0e2748 0%, #173e6e 55%, #1d4e89 100%);
+  color:#fff;border-radius:22px;padding:28px 26px 24px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset-inline-end:-40px;top:-60px;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle, rgba(245,184,46,.22), transparent 70%);pointer-events:none;
+}
+.hero-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-soft);font-weight:800}
+h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:650;font-size:clamp(26px,4vw,42px);letter-spacing:-.02em;line-height:1.15}
+.lead{margin:0;max-width:46rem;color:#d5e4f6;font-size:16px;line-height:1.55}
+.lang-toggle{
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;
+  border-radius:999px;padding:8px 12px;font-weight:800;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.lang-toggle .lo{opacity:.6}
+.lang-toggle .lo.on{opacity:1;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--gold-soft)}
+.lang-toggle .sep{opacity:.45}
+.lang-toggle .lo-fa{font-family:"Vazirmatn","Geeza Pro","Segoe UI",Tahoma,sans-serif;font-size:15px}
+.principles{
+  list-style:none;margin:18px 0 0;padding:0;
+  display:flex;flex-direction:column;gap:12px;
+}
+.principle{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 16px;align-items:start;
+  background:var(--paper);border:1px solid var(--line);border-radius:20px;
+  padding:18px 18px 16px;box-shadow:var(--shadow);min-width:0;
+}
+.principle-num{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--navy);color:#fff;display:grid;place-items:center;
+  font-size:15px;font-weight:800;flex:0 0 auto;
+  box-shadow:inset 0 0 0 2px rgba(245,184,46,.45);
+}
+.principle-body{min-width:0}
+.principle h2{
+  margin:0 0 6px;font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.25;color:var(--navy);
+}
+.principle p{margin:0;color:#334155;font-size:15.5px;line-height:1.55}
+.principle code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.92em;background:#f4efe4;border:1px solid #eadfcb;border-radius:6px;
+  padding:0 5px;color:var(--navy);unicode-bidi:isolate;
+}
+.site-foot{margin-top:22px;text-align:center}
+.site-foot a{
+  color:var(--navy2);font-weight:800;font-size:14px;text-decoration:none;
+}
+.site-foot a:hover{text-decoration:underline;text-underline-offset:3px}
+.site-foot a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+html[lang="fa"] body, html[lang="fa"] h1, html[lang="fa"] h2, html[lang="fa"] button,
+html[lang="fa"] .principle, html[lang="fa"] .site-foot{
+  font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+html[lang="fa"] h1, html[lang="fa"] h2{font-weight:800;letter-spacing:0;line-height:1.4}
+html[lang="fa"] .eyebrow{letter-spacing:0;text-transform:none}
+html[lang="fa"] .lead, html[lang="fa"] .principle p{line-height:1.8}
+@media (max-width:768px){
+  .wrap{padding:12px 12px 24px}
+  .hero{padding:18px 16px 16px;border-radius:18px}
+  h1{font-size:26px}
+  .principles{margin-top:14px;gap:10px}
+  .principle{padding:14px 14px 13px;border-radius:18px;gap:12px}
+  .principle-num{width:32px;height:32px;font-size:14px}
+  .principle h2{font-size:19px}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <p class="eyebrow" id="eyebrow">Shared vision</p>
+      <button class="lang-toggle" id="langBtn" type="button" title="Switch language / تغییر زبان" aria-label="Switch language / تغییر زبان">
+        <span class="lo lo-en" data-lang="en" lang="en">EN</span><span class="sep" aria-hidden="true">/</span><span class="lo lo-fa" data-lang="fa" lang="fa">فارسی</span>
+      </button>
+    </div>
+    <h1 id="title">5 Core Principles of Hesaban</h1>
+    <p class="lead" id="lead">The shared vision for every Hesaban page.</p>
+  </section>
+
+  <ol class="principles" id="principles" aria-label="5 Core Principles of Hesaban">
+    <li class="principle">
+      <span class="principle-num" id="num1" aria-hidden="true">1</span>
+      <div class="principle-body">
+        <h2 id="p1Title">Curated, high-craft pages (high school math and up)</h2>
+        <p id="p1Body">Each topic gets a thoughtfully designed standalone page—spanning high school through university math—rather than a generic textbook dump. Probability, exponents and logarithms, calculus, linear algebra, and later subjects should each feel designed for a reader who wants the idea to land.</p>
+      </div>
+    </li>
+    <li class="principle">
+      <span class="principle-num" id="num2" aria-hidden="true">2</span>
+      <div class="principle-body">
+        <h2 id="p2Title">Visualization and interactivity first</h2>
+        <p id="p2Body">Lead with live animations, simulations, and hands-on controls (sliders, replay, simulate again) so readers see and feel how the math behaves instead of reading walls of prose. Captions support the picture; the picture carries the explanation.</p>
+      </div>
+    </li>
+    <li class="principle">
+      <span class="principle-num" id="num3" aria-hidden="true">3</span>
+      <div class="principle-body">
+        <h2 id="p3Title">Built for quick review and experimentation</h2>
+        <p id="p3Body">Designed as a fast refresher and intuition playground rather than a learn-from-scratch course—keep copy concise, scannable, and synced to the visuals. A reader should be able to watch the idea, change a parameter, and check what happens.</p>
+      </div>
+    </li>
+    <li class="principle">
+      <span class="principle-num" id="num4" aria-hidden="true">4</span>
+      <div class="principle-body">
+        <h2 id="p4Title">Consistent experience across every page</h2>
+        <p id="p4Body">Every topic shares the same visual language, navigation, playback controls, and feel so moving between subjects feels seamless. Use the navy (<span dir="ltr">#123663</span>) and warm gold (<span dir="ltr">#f5b82e</span>) palette, the shared top navigation, and the same bilingual page chrome. Interactive lesson pages load <code dir="ltr">shared/hesaban-player.css</code> and <code dir="ltr">shared/hesaban-player.js</code> so the header, language switcher, Animate / Slides toggle, Play/Pause icons, Slow / Normal / Fast speed control, and mobile layout stay one source of truth.</p>
+      </div>
+    </li>
+    <li class="principle">
+      <span class="principle-num" id="num5" aria-hidden="true">5</span>
+      <div class="principle-body">
+        <h2 id="p5Title">Memorable, sticky examples</h2>
+        <p id="p5Body">Anchor each topic in one vivid, unifying real-world scenario (like the Store Scenario tying all the probability distributions together) so the mental model sticks for years. New topics should find an equally concrete through-line.</p>
+      </div>
+    </li>
+  </ol>
+
+  <footer class="site-foot">
+    <a id="homeLink" href="../index.html">Back to Hesaban</a>
+  </footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  var COPY = {
+    en: {
+      docTitle: "5 Core Principles — Hesaban",
+      eyebrow: "Shared vision",
+      title: "5 Core Principles of Hesaban",
+      lead: "The shared vision for every Hesaban page.",
+      listAria: "5 Core Principles of Hesaban",
+      num1: "1",
+      num2: "2",
+      num3: "3",
+      num4: "4",
+      num5: "5",
+      p1Title: "Curated, high-craft pages (high school math and up)",
+      p1Body: "Each topic gets a thoughtfully designed standalone page—spanning high school through university math—rather than a generic textbook dump. Probability, exponents and logarithms, calculus, linear algebra, and later subjects should each feel designed for a reader who wants the idea to land.",
+      p2Title: "Visualization and interactivity first",
+      p2Body: "Lead with live animations, simulations, and hands-on controls (sliders, replay, simulate again) so readers see and feel how the math behaves instead of reading walls of prose. Captions support the picture; the picture carries the explanation.",
+      p3Title: "Built for quick review and experimentation",
+      p3Body: "Designed as a fast refresher and intuition playground rather than a learn-from-scratch course—keep copy concise, scannable, and synced to the visuals. A reader should be able to watch the idea, change a parameter, and check what happens.",
+      p4Title: "Consistent experience across every page",
+      p4Body: "Every topic shares the same visual language, navigation, playback controls, and feel so moving between subjects feels seamless. Use the navy (<span dir=\"ltr\">#123663</span>) and warm gold (<span dir=\"ltr\">#f5b82e</span>) palette, the shared top navigation, and the same bilingual page chrome. Interactive lesson pages load <code dir=\"ltr\">shared/hesaban-player.css</code> and <code dir=\"ltr\">shared/hesaban-player.js</code> so the header, language switcher, Animate / Slides toggle, Play/Pause icons, Slow / Normal / Fast speed control, and mobile layout stay one source of truth.",
+      p5Title: "Memorable, sticky examples",
+      p5Body: "Anchor each topic in one vivid, unifying real-world scenario (like the Store Scenario tying all the probability distributions together) so the mental model sticks for years. New topics should find an equally concrete through-line.",
+      homeLink: "Back to Hesaban",
+      langTitle: "Switch language / تغییر زبان"
+    },
+    fa: {
+      docTitle: "۵ اصل بنیادی — حسابان",
+      eyebrow: "چشم‌انداز مشترک",
+      title: "۵ اصل بنیادی حسابان",
+      lead: "چشم‌انداز مشترک برای هر صفحهٔ حسابان.",
+      listAria: "۵ اصل بنیادی حسابان",
+      num1: "۱",
+      num2: "۲",
+      num3: "۳",
+      num4: "۴",
+      num5: "۵",
+      p1Title: "صفحه‌های گزیده و باکیفیت (از ریاضی دبیرستان به بالا)",
+      p1Body: "هر موضوع یک صفحهٔ مستقل و با دقت طراحی‌شده می‌گیرد—از ریاضی دبیرستان تا دانشگاه—به‌جای رونویسی کلی کتاب درسی. احتمال، توان و لگاریتم، حسابان، جبر خطی و موضوع‌های بعدی باید هر کدام برای خواننده‌ای طراحی شده باشند که می‌خواهد مفهوم برایش جا بیفتد.",
+      p2Title: "اول تصویرسازی و تعامل",
+      p2Body: "با انیمیشن‌های زنده، شبیه‌سازی‌ها و کنترل‌های دستی (لغزنده، پخش دوباره، شبیه‌سازی دوباره) شروع کنید تا خواننده ببیند و حس کند ریاضی چگونه رفتار می‌کند، به‌جای خواندن دیوارهای نثر. زیرنویس‌ها تصویر را پشتیبانی می‌کنند؛ بار توضیح بر دوش تصویر است.",
+      p3Title: "ساخته‌شده برای مرور سریع و آزمایش",
+      p3Body: "به‌عنوان یک مرور سریع و زمین بازی شهود طراحی شده، نه دوره‌ای برای یادگیری از صفر—متن را کوتاه، قابل‌مرور و همگام با تصویرها نگه دارید. خواننده باید بتواند ایده را ببیند، یک پارامتر را تغییر دهد و نتیجه را بررسی کند.",
+      p4Title: "تجربهٔ یکسان در هر صفحه",
+      p4Body: "هر موضوع همان زبان بصری، ناوبری، کنترل‌های پخش و حس را به اشتراک می‌گذارد تا جابه‌جایی میان موضوع‌ها یکپارچه باشد. از پالت سرمه‌ای (<span dir=\"ltr\">#123663</span>) و طلایی گرم (<span dir=\"ltr\">#f5b82e</span>)، ناوبری مشترک بالا، و همان پوستهٔ دوزبانهٔ صفحه استفاده کنید. صفحه‌های درس تعاملی <code dir=\"ltr\">shared/hesaban-player.css</code> و <code dir=\"ltr\">shared/hesaban-player.js</code> را بار می‌کنند تا سربرگ، تعویض زبان، کلید انیمیشن / اسلاید، آیکون‌های پخش/توقف، کنترل سرعت آهسته / عادی / سریع، و چیدمان موبایل یک منبع حقیقت بمانند.",
+      p5Title: "مثال‌های ماندگار و به‌یادماندنی",
+      p5Body: "هر موضوع را در یک سناریوی واقعی زنده و یکپارچه لنگر بیندازید (مثل سناریوی فروشگاه که همهٔ توزیع‌های احتمال را به هم می‌بندد) تا مدل ذهنی سال‌ها بماند. موضوع‌های تازه باید خط سیری به همان اندازه ملموس پیدا کنند.",
+      homeLink: "بازگشت به حسابان",
+      langTitle: "تغییر زبان / Switch language"
+    }
+  };
+  var lang = "en";
+  function initialLang(){
+    var q = new URLSearchParams(location.search).get("lang");
+    if(q === "fa" || q === "en") return q;
+    try{
+      var s = localStorage.getItem("probLang");
+      if(s === "fa" || s === "en") return s;
+    }catch(e){}
+    return "en";
+  }
+  function withLang(href){
+    return href.split("?")[0] + "?lang=" + encodeURIComponent(lang);
+  }
+  function apply(){
+    var u = COPY[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    document.title = u.docTitle;
+    document.getElementById("eyebrow").textContent = u.eyebrow;
+    document.getElementById("title").textContent = u.title;
+    document.getElementById("lead").textContent = u.lead;
+    document.getElementById("principles").setAttribute("aria-label", u.listAria);
+    document.getElementById("num1").textContent = u.num1;
+    document.getElementById("num2").textContent = u.num2;
+    document.getElementById("num3").textContent = u.num3;
+    document.getElementById("num4").textContent = u.num4;
+    document.getElementById("num5").textContent = u.num5;
+    document.getElementById("p1Title").textContent = u.p1Title;
+    document.getElementById("p1Body").textContent = u.p1Body;
+    document.getElementById("p2Title").textContent = u.p2Title;
+    document.getElementById("p2Body").textContent = u.p2Body;
+    document.getElementById("p3Title").textContent = u.p3Title;
+    document.getElementById("p3Body").textContent = u.p3Body;
+    document.getElementById("p4Title").textContent = u.p4Title;
+    document.getElementById("p4Body").innerHTML = u.p4Body;
+    document.getElementById("p5Title").textContent = u.p5Title;
+    document.getElementById("p5Body").textContent = u.p5Body;
+    document.getElementById("homeLink").textContent = u.homeLink;
+    document.getElementById("homeLink").href = withLang("../index.html");
+    document.getElementById("langBtn").title = u.langTitle;
+    document.getElementById("langBtn").setAttribute("aria-label", u.langTitle);
+    document.querySelectorAll("#langBtn .lo").forEach(function(el){
+      el.classList.toggle("on", el.dataset.lang === lang);
+    });
+    if(window.HesabanNav) window.HesabanNav.refresh(lang);
+    try{ window.dispatchEvent(new CustomEvent("hesaban:lang", {detail:{lang:lang}})); }catch(e){}
+  }
+  function setLang(next, persist){
+    lang = next === "fa" ? "fa" : "en";
+    if(persist){
+      try{ localStorage.setItem("probLang", lang); }catch(e){}
+      try{
+        var url = new URL(location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }catch(e){}
+    }
+    apply();
+  }
+  document.getElementById("langBtn").addEventListener("click", function(){
+    setLang(lang === "fa" ? "en" : "fa", true);
+  });
+  lang = initialLang();
+  apply();
+})();
+</script>
+<script src="../shared/nav.js" data-root=".."></script>
+</body>
+</html>

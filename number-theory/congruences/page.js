@@ -23,10 +23,10 @@ const Snd = Player.createSound({filteredTick:true});
 
 const state = {
   c1a: 19, c1n: 11, c1Touched: false,
-  c2a: 7, c2n: 11, c2Touched: false,
+  c2a: 19, c2b: 8, c2c: 14, c2d: 3, c2n: 11, c2Touched: false,
   c3a: 7, c3n: 11, c3Touched: false,
   c4a: 7, c4b: 3, c4n: 11, c4Touched: false,
-  c5clocks: 2, c5tick: 0, c5Touched: false,
+  c5clocks: 2, c5m: [3,5,7], c5r: [2,3,2], c5tick: 0, c5Touched: false,
   c6mods: [3,5,7], c6rems: [2,3,2],
   c7m: 6, c7n: 4, c7a: 1, c7b: 3, c7Touched: false,
   err: "",
@@ -99,8 +99,11 @@ function congruent(a, b, n){
 }
 
 function ch5Pack(){
-  if(state.c5clocks === 3) return {mods:[3,5,7], rems:[2,3,2]};
-  return {mods:[3,5], rems:[2,3]};
+  const count = state.c5clocks === 3 ? 3 : 2;
+  return {
+    mods: state.c5m.slice(0, count),
+    rems: state.c5r.slice(0, count).map((r,i)=> MathNT.mod(r, state.c5m[i]))
+  };
 }
 
 function nextMatchAfter(tick, rems, mods){
@@ -317,9 +320,25 @@ function classChainText(r, n, stage){
   return bits.join(" ≡ ") + " (mod " + n + ")";
 }
 function classNonExample(r, n){
-  let x = MathNT.mod(r + 1, n);
-  if(x === r) x = MathNT.mod(r + 2, n);
-  return x;
+  return MathNT.mod(r - 1, n);
+}
+function residuePath(value, n){
+  const r = MathNT.mod(value, n);
+  const path = [0];
+  for(let k=1;k<=r;k++) path.push(k);
+  return path;
+}
+function mulPath(a, c, n){
+  const step = MathNT.mod(a, n);
+  const times = Math.max(1, MathNT.mod(c, n) || (c === 0 ? 0 : n));
+  const path = [0];
+  let x = 0;
+  const hops = c === 0 ? 0 : (MathNT.mod(c, n) === 0 ? n : MathNT.mod(c, n));
+  for(let k=0;k<hops;k++){
+    x = MathNT.mod(x + step, n);
+    path.push(x);
+  }
+  return path.length ? path : [0];
 }
 function lerpPt(a, b, u){ return {x: a.x + (b.x - a.x)*u, y: a.y + (b.y - a.y)*u}; }
 function coilRadius(k, n, R){
@@ -605,8 +624,8 @@ function drawClass(c, t){
   D.workshop(c, W, H);
   const b = beatIndex(t, 0);
   const live = state.c1Touched;
-  const a = live ? state.c1a : 19;
-  const n = live ? state.c1n : 11;
+  const a = state.c1a;
+  const n = state.c1n;
   const win = classRange(a, n);
   const pack = win.pack;
   const r = pack.r;
@@ -621,8 +640,8 @@ function drawClass(c, t){
 
   const gold = [pack.neg, r, pack.pos];
   if(uWrap > 0.78) gold.push(pack.pos2);
-  const miss = (!live && n===11 && r===8) ? 7 : classNonExample(r, n);
-  const showMiss = (!live && b>=3) || (live && uWrap > 0.92);
+  const miss = classNonExample(r, n);
+  const showMiss = b>=3 || (live && uWrap > 0.92);
   const conflict = showMiss ? [miss] : [];
   const cx = 600, cy = 390, R = 156;
   const reachMax = Math.max(-win.min, win.max);
@@ -677,60 +696,51 @@ function drawClass(c, t){
 
 }
 
-function arithJumpU(t, live){
-  if(isSlides() || reduced()) return 1;
-  if(live) return D.progress(t, 0.25, Math.max(4, scenes[1].dur - 1.2));
-  return beatProgress(t, 1, 2);
-}
 function drawArith(c, t){
   D.workshop(c, W, H);
   const b = beatIndex(t, 1);
-  const live = state.c2Touched;
-
-  if(live){
-    const a = state.c2a, n = state.c2n;
-    const path = jumpPath(a, n, true);
-    const u = arithJumpU(t, true);
-    const g = MathNT.gcd(a, n);
-    drawJumpClock(c, {
-      n:n, cx:600, cy:360, r:200, step:a, path:path, u:u, t:t,
-      showMiss: g>1, match: u>=1 && g===1,
-      label: T("mod ","پیمانهٔ ") + N(n)
-    });
-    return;
+  const a = state.c2a, bb = state.c2b, cc = state.c2c, d = state.c2d, n = state.c2n;
+  const u = (isSlides() || reduced()) ? 1 : beatProgress(t, 1, b);
+  const ra = MathNT.mod(a, n), rb = MathNT.mod(bb, n);
+  const rc = MathNT.mod(cc, n), rd = MathNT.mod(d, n);
+  let path = residuePath(a, n);
+  let match = false;
+  let highlight = [];
+  if(b===0){
+    path = residuePath(a, n);
+    highlight = [ra, rb, rc, rd];
+    match = ra===rb && rc===rd;
+  } else if(b===1){
+    path = residuePath(a + cc, n);
+    highlight = [MathNT.mod(a+cc, n), MathNT.mod(bb+d, n), MathNT.mod(a-cc, n), MathNT.mod(bb-d, n)];
+    match = MathNT.mod(a+cc, n)===MathNT.mod(bb+d, n);
+  } else if(b===2){
+    path = mulPath(a, cc, n);
+    highlight = [MathNT.mod(a*cc, n), MathNT.mod(bb*d, n)];
+    match = MathNT.mod(a*cc, n)===MathNT.mod(bb*d, n);
+  } else {
+    const g = MathNT.gcd(cc, n);
+    if(g===1){
+      path = mulPath(cc, 1, n);
+      highlight = [MathNT.mod(cc, n)];
+      match = true;
+    } else {
+      const y = n / g;
+      path = mulPath(cc, y, n);
+      highlight = [0, y];
+      match = false;
+    }
   }
-
-  if(b<=0){
-    drawClock(c, {n:5, cx:340, cy:380, r:168, current:1, target:1, highlight:[1], match:true, label:"mod 5"});
-    drawClock(c, {n:6, cx:860, cy:380, r:168, current:2, highlight:[2], label:"mod 6"});
-    return;
-  }
-
-  if(b===1){
-    const u = beatProgress(t, 1, 1);
-    const prod = u < 0.78 ? (u < 0.33 ? 17 : 2) * (u < 0.55 ? 23 : 3) : 6;
-    drawClock(c, {n:5, cx:340, cy:380, r:168, current: u>0.9 ? 1 : MathNT.mod(prod,5), target:1, match:u>0.9, label:"mod 5"});
-    drawClock(c, {n:5, cx:860, cy:380, r:168, current:1, target:1, match:true, label:"mod 5"});
-    return;
-  }
-
-  if(b===2){
-    const u = arithJumpU(t, false);
-    const path11 = jumpPath(7, 11, true);
-    const path10 = jumpPath(4, 10, true);
-    drawJumpClock(c, {
-      n:11, cx:340, cy:370, r:176, path:path11, u:u, t:t, match:u>=1,
-      label:"mod 11"
-    });
-    drawJumpClock(c, {
-      n:10, cx:860, cy:370, r:176, path:path10, u:u, t:t, showMiss:true,
-      label:"mod 10"
-    });
-    return;
-  }
-
-  drawClock(c, {n:6, cx:340, cy:380, r:176, current:2, highlight:[1,4], conflict:true, label:"mod 6"});
-  drawClock(c, {n:6, cx:860, cy:380, r:176, current:0, highlight:[2,3], match:false, conflict:true, label:"mod 6"});
+  drawJumpClock(c, {
+    n:n, cx:600, cy:360, r:200, path:path, u:u, t:t,
+    showMiss: b===3 && MathNT.gcd(cc, n)>1, match: match && u>=1,
+    label: T("mod ","پیمانهٔ ") + N(n)
+  });
+  highlight.forEach(seat=>{
+    const p = D.clockPoint(600, 360, 200, seat, n);
+    c.beginPath(); c.arc(p.x, p.y, 20, 0, Math.PI*2);
+    c.strokeStyle = COL.target; c.lineWidth = 2.4; c.stroke();
+  });
 }
 
 function invJumpU(t, live, b){
@@ -744,11 +754,10 @@ function drawInv(c, t){
   D.workshop(c, W, H);
   const b = beatIndex(t, 2);
   const live = state.c3Touched;
-  const storyFail = !live && b>=3;
-  const a = live ? state.c3a : 7;
-  const n = live ? state.c3n : 11;
+  const a = state.c3a;
+  const n = state.c3n;
   const pack = inverseHopPack(a, n);
-  const u = storyFail ? 1 : invJumpU(t, live, b);
+  const u = invJumpU(t, true, b);
 
   const st = hopProgress(pack.path, u);
   const landedOn1 = pack.ok && st.done;
@@ -756,7 +765,7 @@ function drawInv(c, t){
   const hopCap = st.k <= 0 ? T("mod ","پیمانهٔ ") + N(n) : ("Jump " + st.k + " → seat " + (st.hopU>=0.999 ? st.to : st.from));
 
   drawJumpClock(c, {
-    n:n, cx: live || b<3 ? 340 : 300, cy: 370, r: live || b<3 ? 188 : 168,
+    n:n, cx: 340, cy: 370, r: 188,
     path: pack.path, u:u, t:t,
     goal: 1, pulseGoal: landedOn1,
     showMiss: !pack.ok, match: landedOn1,
@@ -764,17 +773,6 @@ function drawInv(c, t){
   });
 
   drawInvTable(c, 640, 90, 500, pack, Math.max(shownRows, (isSlides()||reduced()) ? pack.hops.length : shownRows), landedOn1, a, n);
-
-  if(!live && b>=3){
-    const fail = inverseHopPack(4, 10);
-    const fu = (isSlides() || reduced()) ? 1 : beatProgress(t, 2, 3);
-    drawJumpClock(c, {
-      n:10, cx: 980, cy: 560, r: 78,
-      path: fail.path, u: fu, t:t,
-      goal: 1, showMiss: true, match: false,
-      label: "mod 10"
-    });
-  }
 }
 
 function residueGrid(c, a, b, n, x, y, cell){
@@ -795,43 +793,19 @@ function residueGrid(c, a, b, n, x, y, cell){
 
 function drawLin(c, t){
   D.workshop(c, W, H);
-  const live = state.c4Touched;
-
-  if(live){
-    residueGrid(c, state.c4a, state.c4b, state.c4n, 180, 160, 64);
-    return;
-  }
-
-  const cases = [
-    {a:7,b:3,n:11, title:"7x ≡ 3 (mod 11)"},
-    {a:4,b:6,n:10, title:"4x ≡ 6 (mod 10)"},
-    {a:4,b:3,n:10, title:"4x ≡ 3 (mod 10)"}
-  ];
-  cases.forEach((cs,i)=>{
-    const x = 40 + i*390;
-    D.card(c, x, 120, 370, 460, 16, "#fff", "#e4dccb");
-    D.text(c, cs.title, x+16, 156, {size:18, weight:"800", color:COL.ink});
-    residueGrid(c, cs.a, cs.b, cs.n, x+16, 190, 32);
-  });
+  residueGrid(c, state.c4a, state.c4b, state.c4n, 220, 140, 70);
 }
 
 function drawCrt(c, t){
   D.workshop(c, W, H);
-  const storyThree = !state.c5Touched && beatIndex(t, 4) >= 3;
-  const pack = storyThree ? {mods:[3,5,7], rems:[2,3,2]} : ch5Pack();
+  const pack = ch5Pack();
   const mods = pack.mods, rems = pack.rems;
+  const sol = MathNT.crtSystem(rems, mods);
   let tick = state.c5tick;
   if(!state.c5Touched){
-    const b = beatIndex(t, 4);
-    if(storyThree){
-      tick = (isSlides() || reduced()) ? 23 : Math.min(23, Math.floor(D.progress(t, 17.6, 23.2) * 23));
-    } else if(isSlides() || reduced()){
-      tick = state.c5clocks===3 ? (b>=3 ? 23 : 0) : (b>=1 ? 8 : 0);
-    } else if(state.c5clocks===2){
-      tick = Math.min(15, Math.floor(D.progress(t, 0.4, 11.5) * 15));
-    } else {
-      tick = Math.min(23, Math.floor(D.progress(t, 0.4, 16) * 23));
-    }
+    const span = sol.ok ? sol.N : Math.max.apply(null, mods) * 2;
+    if(isSlides() || reduced()) tick = sol.ok ? sol.x : 0;
+    else tick = Math.min(span, Math.floor(D.progress(t, 0.4, 16) * span));
   }
   tick = Math.max(0, tick|0);
   const count = mods.length;
@@ -882,12 +856,7 @@ function familyMarks(a, m, max){
 
 function drawShare(c, t){
   D.workshop(c, W, H);
-  const b = beatIndex(t, 6);
-  let m = state.c7m, n = state.c7n, a = state.c7a, bb = state.c7b;
-  if(!state.c7Touched){
-    if(b>=2 && b<3){ a=1; bb=2; m=6; n=4; }
-    else { a=1; bb=3; m=6; n=4; }
-  }
+  const m = state.c7m, n = state.c7n, a = state.c7a, bb = state.c7b;
   const pair = MathNT.crtPair(a, m, bb, n);
 
   const max = 36;
@@ -972,15 +941,79 @@ function workBlock(lines){
   if(!lines || !lines.length) return "";
   return '<div class="work" dir="ltr">' + lines.map(line => '<div class="math">'+line+'</div>').join("") + "</div>";
 }
+function liveBeat(i){
+  const en = lang !== "fa";
+  const H = (title, body)=> "<h3>"+title+"</h3><p>"+body+"</p>";
+  if(sceneIndex===0){
+    const a = state.c1a, n = state.c1n, pack = classPack(a, n), r = pack.r;
+    const miss = classNonExample(r, n);
+    if(i===0) return H(en?"Same remainder, same class":"باقی یکسان، کلاس یکسان", M("a ≡ b (mod n)")+(en?" when both leave the same remainder on the mod n clock.":" یعنی هر دو روی ساعت n یک باقی می‌گذارند."));
+    if(i===1) return H(en?"Remainder versus congruence":"باقی در برابر همنهشتی", M(signed(a)+" mod "+n+" = "+r)+(en?" is a remainder. ":" یک باقی است. ")+M(signed(pack.neg)+" ≡ "+r+" ≡ "+signed(a)+" (mod "+n+")")+(en?" says they land together.":" یعنی با هم می‌نشینند."));
+    if(i===2) return H(en?"Three names, one seat":"سه نام، یک جایگاه", M(signed(pack.neg)+" = (−1)·"+n+" + "+r)+", "+M(r+" = 0·"+n+" + "+r)+", "+M(signed(pack.pos)+" = 1·"+n+" + "+r)+". "+(en?"All three occupy seat ":"هر سه روی جایگاه ")+M(String(r))+ (en?".":" می‌نشینند."));
+    return H(en?"The class and a non-example":"کلاس و یک ناجور", M(classChainText(r, n, 3))+". "+(en?"Nearby, ":"در کنارش ")+M(miss+" ≢ "+r+" (mod "+n+")")+".");
+  }
+  if(sceneIndex===1){
+    const a=state.c2a, b=state.c2b, c=state.c2c, d=state.c2d, n=state.c2n;
+    const ra=MathNT.mod(a,n), rb=MathNT.mod(b,n), rc=MathNT.mod(c,n), rd=MathNT.mod(d,n);
+    const g=MathNT.gcd(c, n);
+    if(i===0) return H(en?"Same remainders mod n":"باقی‌های یکسان به پیمانهٔ n", M(a+" ≡ "+ra)+", "+M(b+" ≡ "+rb)+", "+M(c+" ≡ "+rc)+", "+M(d+" ≡ "+rd)+" (mod "+n+"). "+(ra===rb && rc===rd ? (en?"The pairs share seats.":"جفت‌ها جایگاه مشترک دارند.") : (en?"The clock shows each actual residue.":"ساعت باقی واقعی هر عدد را نشان می‌دهد.")));
+    if(i===1) return H(en?"Addition & Subtraction":"جمع و تفریق", M((a+c)+" ≡ "+MathNT.mod(a+c,n))+" and "+M((b+d)+" ≡ "+MathNT.mod(b+d,n))+" (mod "+n+"). "+M((a-c)+" ≡ "+MathNT.mod(a-c,n))+", "+M((b-d)+" ≡ "+MathNT.mod(b-d,n))+".");
+    if(i===2) return H(en?"Multiplication":"ضرب", M(a+" · "+c+" = "+(a*c)+" ≡ "+MathNT.mod(a*c,n))+" and "+M(b+" · "+d+" = "+(b*d)+" ≡ "+MathNT.mod(b*d,n))+" (mod "+n+").");
+    if(g===1) return H(en?"Conditional Cancellation":"حذف شرطی", M("gcd("+c+", "+n+") = 1")+(en?", so multiplying by ":"، پس ضرب در ")+M(String(c))+(en?" can be cancelled modulo ":" به پیمانهٔ ")+M(String(n))+(en?".":" حذف‌شدنی است."));
+    const y = n / g;
+    return H(en?"Conditional Cancellation":"حذف شرطی", M("gcd("+c+", "+n+") = "+g)+". "+M(c+"·0 ≡ "+c+"·"+y+" (mod "+n+")")+(en?" yet ":" ولی ")+M("0 ≢ "+y+" (mod "+n+")")+".");
+  }
+  if(sceneIndex===2){
+    const a=state.c3a, n=state.c3n, pack=inverseHopPack(a, n), g=MathNT.gcd(a, n);
+    if(i===0) return H(en?"Solve a·x ≡ 1 (mod n)":"حل a·x ≡ 1 (mod n)", M(a+"x ≡ 1 (mod "+n+")")+(en?" asks how many jumps of ":" می‌پرسد چند پرش ")+M(String(a))+(en?" land on seat 1.":" به جایگاه ۱ می‌رسد."));
+    if(i===1) return H(en?"Count the jumps to seat 1":"پرش‌ها تا جایگاه ۱", pack.ok ? M(a+"×"+pack.inv+" ≡ 1")+(en?", so ":"، پس ")+M(a+"⁻¹ ≡ "+pack.inv+" (mod "+n+")")+"." : M("gcd("+a+", "+n+") = "+g)+(en?". The jumps return to 0 without landing on 1.":" . پرش‌ها بدون رسیدن به ۱ به ۰ برمی‌گردند."));
+    if(i===2){
+      if(!pack.ok) return H(en?"Extended Euclid needs gcd 1":"اقلیدس به ب‌م‌م ۱ نیاز دارد", M("gcd("+a+", "+n+") = "+g)+(en?", so there is no Bézout combination equal to 1.":"، پس ترکیب بزو برابر ۱ وجود ندارد."));
+      const steps = MathNT.euclidSteps(n, a).steps.map(s=>M(s.a+" = "+s.q+"·"+s.b+" + "+s.r)).join(en?", ":"، ");
+      return H(en?"Extended Euclid builds the inverse":"اقلیدس گسترش‌یافته وارون را می‌سازد", steps+". "+M(a+"⁻¹ ≡ "+pack.inv+" (mod "+n+")")+".");
+    }
+    return H(en?"Inverse exists only when gcd is 1":"وارون فقط وقتی ب‌م‌م ۱ است", pack.ok ? (en?"Multiplying by ":"ضرب در ")+M(String(a))+(en?" permutes the residues, and multiplying by ":" مانده‌ها را جابه‌جا می‌کند و ضرب در ")+M(String(pack.inv))+(en?" reverses that.":" آن را برمی‌گرداند.") : (en?"The +":"پرش‌های +")+M(String(a))+(en?" cycle skips seat 1, so no inverse exists.":" جایگاه ۱ را رد می‌کنند، پس وارون نیست."));
+  }
+  if(sceneIndex===3){
+    const a=state.c4a, b=state.c4b, n=state.c4n, sol=MathNT.linearCongruence(a, b, n);
+    if(i===0) return H(en?"Residues of a·x modulo n":"مانده‌های a·x به پیمانهٔ n", M(a+"x ≡ "+b+" (mod "+n+")")+(en?" — the grid marks every residue that works.":" — جدول هر ماندهٔ درست را نشان می‌دهد."));
+    if(i===1) return H(en?"Divide out the gcd":"ب‌م‌م را بیرون بکشید", M("g = gcd("+a+", "+n+") = "+sol.d)+". "+(sol.ok ? (en?"g divides ":"g می‌شمارد ")+M(String(b))+"." : (en?"g does not divide ":"g نمی‌شمارد ")+M(String(b))+(en?", so there is no solution.":"، پس جواب نیست.")));
+    if(i===2) return H(en?"All solutions of a·x ≡ b":"همهٔ جواب‌های a·x ≡ b", sol.ok ? M("x ≡ "+sol.sols.join(", ")+" (mod "+n+")")+"." : (en?"No residue satisfies the congruence.":"هیچ مانده‌ای همنهشتی را برقرار نمی‌کند."));
+    return H(en?"How many residue solutions":"چند جواب مانده", sol.ok ? (en?"There are exactly ":"دقیقاً ")+M(String(sol.sols.length))+(en?" residue solutions.":" جواب مانده هست.") : (en?"There are no residue solutions.":"جواب مانده‌ای نیست."));
+  }
+  if(sceneIndex===4){
+    const pack=ch5Pack(), sol=MathNT.crtSystem(pack.rems, pack.mods);
+    const sys = pack.rems.map((r,k)=> "x ≡ "+r+" (mod "+pack.mods[k]+")").join(", ");
+    if(i===0) return H(en?"Advance the clocks together":"ساعت‌ها را با هم جلو ببرید", M(sys)+". "+(sol.ok ? (en?"A shared hit is x = ":"برخورد مشترک ")+M(String(sol.x))+"." : (en?"These clocks are not yet compatible.":"این ساعت‌ها هنوز سازگار نیستند.")));
+    if(i===1) return H(en?"Distinct seat combinations":"ترکیب‌های متمایز جایگاه", (en?"The clocks run through their seat pairs until the pattern repeats at the period.":"ساعت‌ها جفت جایگاه‌ها را تا تکرار در دوره می‌پیمایند."));
+    if(i===2) return H(en?"One class modulo the period":"یک کلاس به پیمانهٔ دوره", sol.ok ? M("x ≡ "+sol.x+" (mod "+sol.N+")")+"." : (en?"The moduli are not compatible, so there is no common class.":"پیمانه‌ها سازگار نیستند، پس کلاس مشترک نیست."));
+    return H(en?"Read the shared solution":"جواب مشترک را بخوانید", sol.ok ? M("x = "+sol.x+" + "+sol.N+"t")+"." : (en?"No shared tick exists for these remainders.":"برای این باقی‌ها تیک مشترکی نیست."));
+  }
+  if(sceneIndex===5){
+    const live=liveC6();
+    if(!live.coprime) return H(en?"Selectors need coprime moduli":"انتخاب‌گر به پیمانهٔ دوبه‌دو اول نیاز دارد", (en?"These moduli share a factor: ":"این پیمانه‌ها عامل مشترک دارند: ")+M(live.mods.join(", "))+". "+(en?"Use the last chapter for compatibility.":"برای سازگاری فصل آخر را ببینید."));
+    const sels=live.selectors.rows.map(r=>r.si);
+    const sum=live.selectors.rows.reduce((s,row,k)=> s+live.rems[k]*row.si, 0);
+    const x=MathNT.mod(sum, live.selectors.N);
+    if(i===0) return H(en?"Build a selector for each clock":"برای هر ساعت یک انتخاب‌گر", M("N = "+live.selectors.N)+". "+M("s = "+sels.join(", "))+". ");
+    if(i===1) return H(en?"Identity residues":"مانده‌های همانی", live.selectors.rows.map(r=>M("("+r.residues.join(",")+")")).join(" ")+".");
+    if(i===2) return H(en?"Weight the remainders":"باقی‌ها را وزن کنید", M(live.rems.map((r,k)=>r+"×"+sels[k]).join(" + ")+" = "+sum)+".");
+    return H(en?"Check every remainder":"هر باقی را بیازمایید", M(sum+" ≡ "+x+" (mod "+live.selectors.N+")")+". "+live.mods.map((n,k)=>M(x+" ≡ "+live.rems[k]+" (mod "+n+")")).join(" ")+".");
+  }
+  const m=state.c7m, n=state.c7n, a=state.c7a, bb=state.c7b, pair=MathNT.crtPair(a, m, bb, n);
+  if(i===0) return H(en?"Compatibility uses the gcd":"سازگاری با ب‌م‌م", M("g = gcd("+m+", "+n+") = "+pair.g)+(en?" must divide ":" باید بشمارد ")+M(a+" − "+bb)+". ");
+  if(i===1) return H(en?"Compatible overlap":"هم‌پوشانی سازگار", pair.ok ? M("x ≡ "+a+" (mod "+m+")")+", "+M("x ≡ "+bb+" (mod "+n+")")+" → "+M("x ≡ "+pair.x+" (mod "+pair.l+")")+"." : (en?"These remainders are not compatible.":"این باقی‌ها سازگار نیستند."));
+  if(i===2) return H(en?"When the families clash":"وقتی خانواده‌ها برخورد می‌کنند", pair.ok ? (en?"The families meet, so this pair is compatible.":"خانواده‌ها می‌رسند، پس این جفت سازگار است.") : M(a+" ≢ "+bb+" (mod "+pair.g+")")+(en?", so the families never meet.":"، پس خانواده‌ها هرگز نمی‌رسند."));
+  return H(en?"The period is the LCM":"دوره همان ک‌م‌م است", M("lcm("+m+", "+n+") = "+pair.l)+". "+(pair.ok ? M("x ≡ "+pair.x+" (mod "+pair.l+")")+"." : (en?"No common solution.":"جواب مشترک نیست.")));
+}
 function beatWork(i){
   const lines = [];
   if(sceneIndex===0){
-    const live = state.c1Touched;
-    const a = live ? state.c1a : 19;
-    const n = live ? state.c1n : 11;
+    const a = state.c1a;
+    const n = state.c1n;
     const pack = classPack(a, n);
     const r = pack.r;
-    const miss = (!live && n===11 && r===8) ? 7 : classNonExample(r, n);
+    const miss = classNonExample(r, n);
     if(i===0){
       lines.push("a ≡ b (mod n)");
       lines.push("n | (a − b)");
@@ -1001,87 +1034,52 @@ function beatWork(i){
       lines.push(miss + " ≢ " + r + " (mod " + n + ")");
     }
   } else if(sceneIndex===1){
-    const live = state.c2Touched;
-    if(live){
-      const a = state.c2a, n = state.c2n;
-      lines.push("gcd(" + a + ", " + n + ") = " + MathNT.gcd(a, n));
-      lines.push("n / gcd = " + MathNT.jumpCount(a, n));
-      lines.push(MathNT.jumpSeats(a, n).join(" → ") + " → 0");
-    } else if(i===0){
-      lines.push("a ≡ b,  c ≡ d (mod n)");
-      lines.push("a+c ≡ b+d,  a−c ≡ b−d,  ac ≡ bd,  a^k ≡ b^k");
+    const a=state.c2a, b=state.c2b, c=state.c2c, d=state.c2d, n=state.c2n;
+    if(i===0){
+      lines.push(a + " ≡ " + MathNT.mod(a,n) + ",  " + b + " ≡ " + MathNT.mod(b,n) + " (mod " + n + ")");
+      lines.push(c + " ≡ " + MathNT.mod(c,n) + ",  " + d + " ≡ " + MathNT.mod(d,n) + " (mod " + n + ")");
     } else if(i===1){
-      lines.push("17 ≡ 2,  23 ≡ 3 (mod 5)");
-      lines.push("17 × 23 ≡ 2 × 3 = 6 ≡ 1");
-      lines.push("391 = 78 × 5 + 1,  391 mod 5 = 1");
+      lines.push(a + " + " + c + " = " + (a+c) + " ≡ " + MathNT.mod(a+c,n) + " (mod " + n + ")");
+      lines.push(b + " + " + d + " = " + (b+d) + " ≡ " + MathNT.mod(b+d,n) + " (mod " + n + ")");
+      lines.push(a + " − " + c + " = " + (a-c) + " ≡ " + MathNT.mod(a-c,n) + " (mod " + n + ")");
+      lines.push(b + " − " + d + " = " + (b-d) + " ≡ " + MathNT.mod(b-d,n) + " (mod " + n + ")");
     } else if(i===2){
-      lines.push("7: " + MathNT.jumpSeats(7, 11).join(" → ") + " → 0");
-      lines.push("4: " + MathNT.jumpSeats(4, 10).join(" → ") + " → 0");
-      lines.push("11 / gcd(7, 11) = 11");
-      lines.push("10 / gcd(4, 10) = 5");
+      lines.push(a + " · " + c + " = " + (a*c) + " ≡ " + MathNT.mod(a*c,n) + " (mod " + n + ")");
+      lines.push(b + " · " + d + " = " + (b*d) + " ≡ " + MathNT.mod(b*d,n) + " (mod " + n + ")");
     } else {
-      lines.push("2·1 ≡ 2·4 (mod 6),  1 ≢ 4");
-      lines.push("2 × 3 ≡ 0 (mod 6)");
+      const g = MathNT.gcd(c, n);
+      lines.push("gcd(" + c + ", " + n + ") = " + g);
+      if(g===1) lines.push("cancellation by " + c + " is valid mod " + n);
+      else {
+        const y = n / g;
+        lines.push(c + "·0 ≡ " + c + "·" + y + " ≡ 0 (mod " + n + ")");
+        lines.push("0 ≢ " + y + " (mod " + n + ")");
+      }
     }
   } else if(sceneIndex===2){
-    const live = state.c3Touched;
-    const a = live ? state.c3a : 7;
-    const n = live ? state.c3n : 11;
+    const a = state.c3a;
+    const n = state.c3n;
     const pack = inverseHopPack(a, n);
     const g = MathNT.gcd(a, n);
     lines.push(a + "x ≡ 1 (mod " + n + ")");
     lines.push("gcd(" + a + ", " + n + ") = " + g);
     if(i>=1 && pack.ok) lines.push(a + "⁻¹ ≡ " + pack.inv + " (mod " + n + ")");
     if(i>=1 && !pack.ok) lines.push("no inverse");
-    if(!live && i===2){
-      lines.push("11 = 1·7 + 4");
-      lines.push("7 = 1·4 + 3");
-      lines.push("4 = 1·3 + 1");
-      lines.push("7(−3) + 11(2) = 1");
-      lines.push("7⁻¹ ≡ −3 ≡ 8 (mod 11)");
-    }
-    if(!live && i===3){
-      lines.push("4x ≡ 1 (mod 10): no inverse");
-      lines.push("7x ≡ 3 ⇒ x ≡ 8·3 ≡ 2");
+    if(i===2 && pack.ok){
+      MathNT.euclidSteps(n, a).steps.forEach(s=> lines.push(s.a + " = " + s.q + "·" + s.b + " + " + s.r));
     }
   } else if(sceneIndex===3){
-    const live = state.c4Touched;
-    if(live){
-      const sol = MathNT.linearCongruence(state.c4a, state.c4b, state.c4n);
-      lines.push(state.c4a + "x ≡ " + state.c4b + " (mod " + state.c4n + ")");
-      lines.push("gcd = " + sol.d);
-      lines.push(sol.ok ? "x ≡ " + sol.sols.join(", ") : "no solution");
-    } else if(i===0){
-      lines.push("7x ≡ 3 (mod 11): x ≡ 2");
-      lines.push("4x ≡ 6 (mod 10): x ≡ 4, 9");
-      lines.push("4x ≡ 3 (mod 10): none");
-    } else if(i===1){
-      lines.push("4x ≡ 6 (mod 10)");
-      lines.push("2x ≡ 3 (mod 5)");
-      lines.push("x₀ = 4,  x ≡ 4, 9 (mod 10)");
-    } else if(i===2){
-      lines.push("d = gcd(a, n) divides b");
-      lines.push("exactly d residue solutions");
-    } else {
-      lines.push("0x ≡ 0 (mod n): every residue");
-      lines.push("0x ≡ 1 (mod n): none");
-    }
+    const sol = MathNT.linearCongruence(state.c4a, state.c4b, state.c4n);
+    lines.push(state.c4a + "x ≡ " + state.c4b + " (mod " + state.c4n + ")");
+    lines.push("gcd(" + state.c4a + ", " + state.c4n + ") = " + sol.d);
+    if(i>=1) lines.push(sol.d + (sol.ok ? " | " : " ∤ ") + state.c4b);
+    if(i>=2) lines.push(sol.ok ? "x ≡ " + sol.sols.join(", ") + " (mod " + state.c4n + ")" : "no solution");
   } else if(sceneIndex===4){
     const pack = ch5Pack();
     const sol = MathNT.crtSystem(pack.rems, pack.mods);
-    if(i===0){
-      lines.push("x ≡ 2 (mod 3),  x ≡ 3 (mod 5)");
-      lines.push("x = 8,  x = 23");
-    } else if(i===1){
-      lines.push("15 pairs, then repeats");
-      lines.push("x ≡ 8 (mod 15)");
-    } else if(i===2){
-      lines.push("N = " + pack.mods.join(" × ") + " = " + sol.N);
-      lines.push(sol.ok ? "x ≡ " + sol.x + " (mod " + sol.N + ")" : "incompatible");
-    } else {
-      lines.push("x ≡ 2 (mod 3),  x ≡ 3 (mod 5),  x ≡ 2 (mod 7)");
-      lines.push("x = 23 + 105t");
-    }
+    pack.rems.forEach((r,k)=> lines.push("x ≡ " + r + " (mod " + pack.mods[k] + ")"));
+    lines.push(sol.ok ? "x ≡ " + sol.x + " (mod " + sol.N + ")" : "incompatible");
+    if(sol.ok && i>=3) lines.push("x = " + sol.x + " + " + sol.N + "t");
   } else if(sceneIndex===5){
     const live = liveC6();
     if(!live.coprime){
@@ -1101,11 +1099,7 @@ function beatWork(i){
       }
     }
   } else {
-    let m = state.c7m, n = state.c7n, a = state.c7a, bb = state.c7b;
-    if(!state.c7Touched){
-      if(i===2){ a=1; bb=2; m=6; n=4; }
-      else { a=1; bb=3; m=6; n=4; }
-    }
+    const m = state.c7m, n = state.c7n, a = state.c7a, bb = state.c7b;
     const pair = MathNT.crtPair(a, m, bb, n);
     lines.push("gcd(" + m + ", " + n + ") = " + pair.g);
     lines.push("a − b = " + (a - bb));
@@ -1115,10 +1109,7 @@ function beatWork(i){
   return workBlock(lines);
 }
 function beatHtml(i){
-  const s = scenes[sceneIndex];
-  let html = lang==="fa" ? FA_BEATS[sceneIndex][i] : isolateEn(s.beats[i].html);
-  if(sceneIndex===5) html = liveBuildBeat(html, i);
-  return html + beatWork(i);
+  return liveBeat(i) + beatWork(i);
 }
 function slideStepLabel(i, n){
   const f = (x)=> lang==="fa" ? faNum(x) : String(x);
@@ -1239,7 +1230,7 @@ function renderParams(){
     html += '<div class="ctrl-bar"><div class="num-row">'+field("c1a", "a", state.c1a)+field("c1n", "n", state.c1n)+'</div>';
     html += '<div class="picks"><button type="button" id="c1Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
   } else if(sid==="arith"){
-    html += '<div class="ctrl-bar"><div class="num-row">'+field("c2a", "a", state.c2a)+field("c2n", "n", state.c2n)+'</div>';
+    html += '<div class="ctrl-bar"><div class="num-row">'+field("c2a", "a", state.c2a)+field("c2b", "b", state.c2b)+field("c2c", "c", state.c2c)+field("c2d", "d", state.c2d)+field("c2n", "n", state.c2n)+'</div>';
     html += '<div class="picks"><button type="button" id="c2Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
   } else if(sid==="inv"){
     html += '<div class="ctrl-bar"><div class="num-row">'+field("c3a", "a", state.c3a)+field("c3n", "n", state.c3n)+'</div>';
@@ -1249,20 +1240,21 @@ function renderParams(){
     html += '<div class="picks"><button type="button" id="c4Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
   } else if(sid==="crt"){
     const pack = ch5Pack();
-    const maxTick = MathNT.crtSystem(pack.rems, pack.mods).N * 2;
+    const sys = MathNT.crtSystem(pack.rems, pack.mods);
+    const maxTick = (sys.ok ? sys.N : 24) * 2;
     html += '<div class="picks"><button type="button" data-clocks="2" aria-pressed="'+(state.c5clocks===2)+'">'+T("2 clocks","۲ ساعت")+'</button><button type="button" data-clocks="3" aria-pressed="'+(state.c5clocks===3)+'">'+T("3 clocks","۳ ساعت")+'</button></div>';
+    html += field("c5r0", "r₁", state.c5r[0])+field("c5m0", "m₁", state.c5m[0])+field("c5r1", "r₂", state.c5r[1])+field("c5m1", "m₂", state.c5m[1]);
+    if(state.c5clocks===3) html += field("c5r2", "r₃", state.c5r[2])+field("c5m2", "m₃", state.c5m[2]);
     html += slider("c5tick", "x", 0, maxTick, Math.min(state.c5tick, maxTick));
     html += '<div class="picks"><button type="button" id="c5Next">'+T("Next match","تطبیق بعدی")+'</button><button type="button" id="c5Reset">'+T("Reset","بازنشانی")+'</button></div>';
   } else if(sid==="build"){
-    const live = liveC6();
-    html += '<div class="picks"><button type="button" data-c6="3,5,7" aria-pressed="'+(state.c6mods.join()==="3,5,7")+'">3, 5, 7</button><button type="button" data-c6="4,5,7" aria-pressed="'+(state.c6mods.join()==="4,5,7")+'">4, 5, 7</button><button type="button" data-c6="4,6,9" aria-pressed="'+(state.c6mods.join()==="4,6,9")+'">4, 6, 9</button></div>';
-    live.mods.forEach((n,i)=>{
-      html += slider("c6r"+i, N(i+1), 0, n-1, live.rems[i]);
-    });
+    html += field("c6m0", "m₁", state.c6mods[0])+field("c6r0", "r₁", state.c6rems[0]);
+    html += field("c6m1", "m₂", state.c6mods[1])+field("c6r1", "r₂", state.c6rems[1]);
+    html += field("c6m2", "m₃", state.c6mods[2])+field("c6r2", "r₃", state.c6rems[2]);
     html += '<div class="picks"><button type="button" id="c6Reset">'+T("Reset","بازنشانی")+'</button></div>';
   } else {
-    html += '<div class="picks"><button type="button" data-c7="ok" aria-pressed="'+(state.c7a===1&&state.c7b===3)+'">'+T("Compatible","سازگار")+'</button><button type="button" data-c7="bad" aria-pressed="'+(state.c7a===1&&state.c7b===2)+'">'+T("Clash","برخورد")+'</button><button type="button" id="c7Reset">'+T("Reset","بازنشانی")+'</button></div>';
-    html += '<div class="num-row four">'+field("c7m", "m", state.c7m)+field("c7n", "n", state.c7n)+field("c7a", "a", state.c7a)+field("c7b", "b", state.c7b)+'</div>';
+    html += '<div class="num-row four">'+field("c7a", "r₁", state.c7a)+field("c7m", "m₁", state.c7m)+field("c7b", "r₂", state.c7b)+field("c7n", "m₂", state.c7n)+'</div>';
+    html += '<div class="picks"><button type="button" id="c7Reset">'+T("Reset","بازنشانی")+'</button></div>';
   }
   paramsEl.innerHTML = html;
   paramsEl.classList.toggle("is-empty", !html);
@@ -1306,23 +1298,28 @@ function bindParams(){
   });
 
   function applyC2(){
-    const aEl = document.getElementById("c2a"), nEl = document.getElementById("c2n");
-    const a = parseIntSafe(aEl.value, 1, 24);
-    const n = parseIntSafe(nEl.value, 2, 24);
-    if(a==null || n==null){
-      const bad = {};
-      if(a==null) bad.c2a = aEl.value;
-      if(n==null) bad.c2n = nEl.value;
-      rejectInputs(bad, T("Use step a in 1…24 and n in 2…24.","گام a را در ۱…۲۴ و n را در ۲…۲۴ بگذارید."));
+    const ids = ["c2a","c2b","c2c","c2d","c2n"];
+    const vals = {};
+    const bad = {};
+    ids.forEach(id=>{
+      const el = document.getElementById(id);
+      const v = parseIntSafe(el.value, id==="c2n" ? 2 : -40, id==="c2n" ? 24 : 80);
+      if(v==null) bad[id] = el.value;
+      else vals[id] = v;
+    });
+    if(Object.keys(bad).length){
+      rejectInputs(bad, T("Use a, b, c, d in −40…80 and n in 2…24.","a و b و c و d را در ۴۰−…۸۰ و n را در ۲…۲۴ بگذارید."));
       return;
     }
-    clearInvalid(); state.c2a = a; state.c2n = n; state.c2Touched = true;
+    clearInvalid();
+    state.c2a = vals.c2a; state.c2b = vals.c2b; state.c2c = vals.c2c; state.c2d = vals.c2d; state.c2n = vals.c2n;
+    state.c2Touched = true;
     pauseForParam(); keepFocusRender();
   }
-  bindNumber("c2a", applyC2); bindNumber("c2n", applyC2);
+  ["c2a","c2b","c2c","c2d","c2n"].forEach(id=> bindNumber(id, applyC2));
   const c2Reset = document.getElementById("c2Reset");
   if(c2Reset) c2Reset.addEventListener("click", ()=>{
-    state.c2a = 7; state.c2n = 11; state.c2Touched = false; clearInvalid();
+    state.c2a = 19; state.c2b = 8; state.c2c = 14; state.c2d = 3; state.c2n = 11; state.c2Touched = false; clearInvalid();
     pauseForParam(); restartScene(); renderNotes();
   });
 
@@ -1388,41 +1385,57 @@ function bindParams(){
     if(nxt!=null) state.c5tick = nxt;
     state.c5Touched = true; pauseForParam(); renderNotes();
   });
+  function applyC5(){
+    const bad = {};
+    for(let i=0;i<state.c5clocks;i++){
+      const mEl = document.getElementById("c5m"+i), rEl = document.getElementById("c5r"+i);
+      if(!mEl || !rEl) continue;
+      const m = parseIntSafe(mEl.value, 2, 18);
+      const r = parseIntSafe(rEl.value, 0, 36);
+      if(m==null) bad["c5m"+i] = mEl.value;
+      if(r==null) bad["c5r"+i] = rEl.value;
+      if(m!=null) state.c5m[i] = m;
+      if(r!=null) state.c5r[i] = r;
+    }
+    if(Object.keys(bad).length){
+      rejectInputs(bad, T("Use moduli 2…18 and remainders 0…36.","پیمانه را در ۲…۱۸ و باقی را در ۰…۳۶ بگذارید."));
+      return;
+    }
+    clearInvalid(); state.c5Touched = true;
+    pauseForParam(); keepFocusRender();
+  }
+  for(let i=0;i<3;i++){ bindNumber("c5m"+i, applyC5); bindNumber("c5r"+i, applyC5); }
   const c5Reset = document.getElementById("c5Reset");
   if(c5Reset) c5Reset.addEventListener("click", ()=>{
-    state.c5clocks = 2; state.c5tick = 0; state.c5Touched = false; clearInvalid();
+    state.c5clocks = 2; state.c5m = [3,5,7]; state.c5r = [2,3,2]; state.c5tick = 0; state.c5Touched = false; clearInvalid();
     pauseForParam(); restartScene(); renderNotes();
   });
 
-  document.querySelectorAll("[data-c6]").forEach(btn=> btn.addEventListener("click", ()=>{
-    state.c6mods = btn.dataset.c6.split(",").map(Number);
-    state.c6rems = state.c6mods.map((n,i)=> MathNT.mod(state.c6rems[i] == null ? 0 : state.c6rems[i], n));
-    if(btn.dataset.c6==="3,5,7") state.c6rems = [2,3,2];
-    if(btn.dataset.c6==="4,5,7") state.c6rems = [2,3,2];
-    if(btn.dataset.c6==="4,6,9") state.c6rems = [2,2,2];
-    clearInvalid(); pauseForParam(); renderNotes();
-  }));
-  [0,1,2].forEach(i=>{
-    const el = document.getElementById("c6r"+i);
-    if(!el) return;
-    el.addEventListener("input", ()=>{
-      state.c6rems[i] = Number(el.value);
-      const o = document.getElementById("c6r"+i+"Out"); if(o) o.textContent = N(state.c6rems[i]);
-      pauseForParam();
-      syncActiveBeat(true);
-    });
-  });
+  function applyC6(){
+    const bad = {};
+    for(let i=0;i<3;i++){
+      const mEl = document.getElementById("c6m"+i), rEl = document.getElementById("c6r"+i);
+      const m = parseIntSafe(mEl.value, 2, 18);
+      const r = parseIntSafe(rEl.value, 0, 36);
+      if(m==null) bad["c6m"+i] = mEl.value;
+      if(r==null) bad["c6r"+i] = rEl.value;
+      if(m!=null) state.c6mods[i] = m;
+      if(r!=null) state.c6rems[i] = r;
+    }
+    if(Object.keys(bad).length){
+      rejectInputs(bad, T("Use moduli 2…18 and remainders 0…36.","پیمانه را در ۲…۱۸ و باقی را در ۰…۳۶ بگذارید."));
+      return;
+    }
+    clearInvalid();
+    pauseForParam(); keepFocusRender();
+  }
+  for(let i=0;i<3;i++){ bindNumber("c6m"+i, applyC6); bindNumber("c6r"+i, applyC6); }
   const c6Reset = document.getElementById("c6Reset");
   if(c6Reset) c6Reset.addEventListener("click", ()=>{
     state.c6mods = [3,5,7]; state.c6rems = [2,3,2]; clearInvalid();
     pauseForParam(); restartScene(); renderNotes();
   });
 
-  document.querySelectorAll("[data-c7]").forEach(btn=> btn.addEventListener("click", ()=>{
-    state.c7m = 6; state.c7n = 4; state.c7a = 1;
-    state.c7b = btn.dataset.c7==="bad" ? 2 : 3;
-    state.c7Touched = true; clearInvalid(); pauseForParam(); renderNotes();
-  }));
   function applyC7(){
     const mEl = document.getElementById("c7m"), nEl = document.getElementById("c7n");
     const aEl = document.getElementById("c7a"), bEl = document.getElementById("c7b");

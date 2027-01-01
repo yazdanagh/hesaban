@@ -12,6 +12,7 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 - RSA Cryptography: https://hesaban.online/rsa/
 - Contributors: https://hesaban.online/contributors/
 - 5 Core Principles: https://hesaban.online/principles/
+- Contact: https://hesaban.online/contact/
 
 ## Structure
 
@@ -40,6 +41,8 @@ Hesaban is a zero-backend, bilingual (English + Farsi / فارسی) collection o
 │   └── images/                       # Contributor portraits
 ├── principles/
 │   └── index.html                    # Bilingual 5 core principles page
+├── contact/
+│   └── index.html                    # Bilingual contact page
 ├── GUIDELINES.md                     # Vision and design principles
 ├── CONTRIBUTING.md
 └── README.md

@@ -78,11 +78,6 @@ h1{margin:8px 0 8px;font-family:Georgia,"Times New Roman",serif;font-weight:650;
   margin:0 0 6px;font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.25;color:var(--navy);
 }
 .principle p{margin:0;color:#334155;font-size:15.5px;line-height:1.55}
-.principle code{
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:.92em;background:#f4efe4;border:1px solid #eadfcb;border-radius:6px;
-  padding:0 5px;color:var(--navy);unicode-bidi:isolate;
-}
 .site-foot{margin-top:22px;text-align:center}
 .site-foot a{
   color:var(--navy2);font-weight:800;font-size:14px;text-decoration:none;
@@ -146,7 +141,7 @@ html[lang="fa"] .lead, html[lang="fa"] .principle p{line-height:1.8}
       <span class="principle-num" id="num4" aria-hidden="true">4</span>
       <div class="principle-body">
         <h2 id="p4Title">Consistent experience across every page</h2>
-        <p id="p4Body">Every topic shares the same visual language, navigation, playback controls, and feel so moving between subjects feels seamless. Use the navy (<span dir="ltr">#123663</span>) and warm gold (<span dir="ltr">#f5b82e</span>) palette, the shared top navigation, and the same bilingual page chrome. Interactive lesson pages load <code dir="ltr">shared/hesaban-player.css</code> and <code dir="ltr">shared/hesaban-player.js</code> so the header, language switcher, Animate / Slides toggle, Play/Pause icons, Slow / Normal / Fast speed control, and mobile layout stay one source of truth.</p>
+        <p id="p4Body">Every topic shares the same visual language, navigation, playback controls, and feel so moving between subjects feels seamless. The navy and warm gold palette, shared top navigation, and bilingual layout stay the same from page to page.</p>
       </div>
     </li>
     <li class="principle">
@@ -184,7 +179,7 @@ html[lang="fa"] .lead, html[lang="fa"] .principle p{line-height:1.8}
       p3Title: "Built for quick review and experimentation",
       p3Body: "Designed as a fast refresher and intuition playground rather than a learn-from-scratch course—keep copy concise, scannable, and synced to the visuals. A reader should be able to watch the idea, change a parameter, and check what happens.",
       p4Title: "Consistent experience across every page",
-      p4Body: "Every topic shares the same visual language, navigation, playback controls, and feel so moving between subjects feels seamless. Use the navy (<span dir=\"ltr\">#123663</span>) and warm gold (<span dir=\"ltr\">#f5b82e</span>) palette, the shared top navigation, and the same bilingual page chrome. Interactive lesson pages load <code dir=\"ltr\">shared/hesaban-player.css</code> and <code dir=\"ltr\">shared/hesaban-player.js</code> so the header, language switcher, Animate / Slides toggle, Play/Pause icons, Slow / Normal / Fast speed control, and mobile layout stay one source of truth.",
+      p4Body: "Every topic shares the same visual language, navigation, playback controls, and feel so moving between subjects feels seamless. The navy and warm gold palette, shared top navigation, and bilingual layout stay the same from page to page.",
       p5Title: "Memorable, sticky examples",
       p5Body: "Anchor each topic in one vivid, unifying real-world scenario (like the Store Scenario tying all the probability distributions together) so the mental model sticks for years. New topics should find an equally concrete through-line.",
       homeLink: "Back to Hesaban",
@@ -208,7 +203,7 @@ html[lang="fa"] .lead, html[lang="fa"] .principle p{line-height:1.8}
       p3Title: "ساخته‌شده برای مرور سریع و آزمایش",
       p3Body: "به‌عنوان یک مرور سریع و زمین بازی شهود طراحی شده، نه دوره‌ای برای یادگیری از صفر—متن را کوتاه، قابل‌مرور و همگام با تصویرها نگه دارید. خواننده باید بتواند ایده را ببیند، یک پارامتر را تغییر دهد و نتیجه را بررسی کند.",
       p4Title: "تجربهٔ یکسان در هر صفحه",
-      p4Body: "هر موضوع همان زبان بصری، ناوبری، کنترل‌های پخش و حس را به اشتراک می‌گذارد تا جابه‌جایی میان موضوع‌ها یکپارچه باشد. از پالت سرمه‌ای (<span dir=\"ltr\">#123663</span>) و طلایی گرم (<span dir=\"ltr\">#f5b82e</span>)، ناوبری مشترک بالا، و همان پوستهٔ دوزبانهٔ صفحه استفاده کنید. صفحه‌های درس تعاملی <code dir=\"ltr\">shared/hesaban-player.css</code> و <code dir=\"ltr\">shared/hesaban-player.js</code> را بار می‌کنند تا سربرگ، تعویض زبان، کلید انیمیشن / اسلاید، آیکون‌های پخش/توقف، کنترل سرعت آهسته / عادی / سریع، و چیدمان موبایل یک منبع حقیقت بمانند.",
+      p4Body: "هر موضوع همان زبان بصری، ناوبری، کنترل‌های پخش و حس را به اشتراک می‌گذارد تا جابه‌جایی میان موضوع‌ها یکپارچه باشد. پالت سرمه‌ای و طلایی گرم، ناوبری مشترک بالا، و چیدمان دوزبانه از صفحه‌ای به صفحهٔ دیگر یکسان می‌ماند.",
       p5Title: "مثال‌های ماندگار و به‌یادماندنی",
       p5Body: "هر موضوع را در یک سناریوی واقعی زنده و یکپارچه لنگر بیندازید (مثل سناریوی فروشگاه که همهٔ توزیع‌های احتمال را به هم می‌بندد) تا مدل ذهنی سال‌ها بماند. موضوع‌های تازه باید خط سیری به همان اندازه ملموس پیدا کنند.",
       homeLink: "بازگشت به حسابان",
@@ -249,7 +244,7 @@ html[lang="fa"] .lead, html[lang="fa"] .principle p{line-height:1.8}
     document.getElementById("p3Title").textContent = u.p3Title;
     document.getElementById("p3Body").textContent = u.p3Body;
     document.getElementById("p4Title").textContent = u.p4Title;
-    document.getElementById("p4Body").innerHTML = u.p4Body;
+    document.getElementById("p4Body").textContent = u.p4Body;
     document.getElementById("p5Title").textContent = u.p5Title;
     document.getElementById("p5Body").textContent = u.p5Body;
     document.getElementById("homeLink").textContent = u.homeLink;

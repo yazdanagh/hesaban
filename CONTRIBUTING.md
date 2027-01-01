@@ -40,6 +40,7 @@ Then check:
 - RSA Cryptography: [http://localhost:8000/rsa/?lang=en](http://localhost:8000/rsa/?lang=en)
 - Contributors: [http://localhost:8000/contributors/?lang=fa](http://localhost:8000/contributors/?lang=fa)
 - 5 Core Principles: [http://localhost:8000/principles/?lang=en](http://localhost:8000/principles/?lang=en)
+- Contact: [http://localhost:8000/contact/?lang=fa](http://localhost:8000/contact/?lang=fa)
 - Mobile layout in DevTools at `390x844`
 
 You can also open the HTML files directly. Shared nav links use relative paths so `file://` works.

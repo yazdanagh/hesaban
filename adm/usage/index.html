@@ -155,7 +155,8 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
 .geo-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .geo-table th,.geo-table td{padding:8px 6px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:13px}
 .geo-table th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:800}
-.geo-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:4.4em}
+.geo-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:6.4em}
+.geo-table th.num{white-space:nowrap}
 .geo-table .rank{width:1.8em;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
 .geo-city,.geo-country{min-width:0;overflow-wrap:anywhere}
 .geo-city strong{display:block;font-weight:800}
@@ -188,7 +189,9 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
   .geo-stats{grid-area:stats}
   .geo-row .bar-track{grid-area:track}
   .geo-table th,.geo-table td{padding:8px 4px;font-size:12px}
-  .geo-table .num{width:3.6em}
+  .geo-table th{font-size:11px;letter-spacing:0;text-transform:none}
+  .geo-table .rank{display:none}
+  .geo-table .num{width:5.2em}
 }
 </style>
 </head>
@@ -767,7 +770,7 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
         String(a.city || "").localeCompare(String(b.city || ""));
     });
     if(!cities.length){
-      $("cityBody").innerHTML = '<tr><td colspan="5" class="muted">No city data in this window.</td></tr>';
+      $("cityBody").innerHTML = '<tr><td colspan="5" class="muted geo-empty-city">No city data in this window.</td></tr>';
     }else{
       $("cityBody").innerHTML = cities.map(function(row, i){
         var city = row.city || "Unknown";

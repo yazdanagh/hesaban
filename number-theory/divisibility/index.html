@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.65%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2338bdf8%22%20stop-opacity%3D%22.2%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22g%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.5%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23123663%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035V52H7Z%22%20fill%3D%22url%28%23a%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.5%22%20filter%3D%22url%28%23g%29%22%2F%3E%3Cpath%20d%3D%22M7%2049C21%2049%2020%2014%2032%2014s11%2035%2025%2035%22%20fill%3D%22none%22%20stroke%3D%22%23f5b82e%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M7%2053h50%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="../../shared/nav.css">
 <link rel="stylesheet" href="../shared/fonts.css">
-<link rel="stylesheet" href="../shared/lesson.css">
+<link rel="stylesheet" href="../../shared/hesaban-player.css">
 <script>
 (function(){
   try{
@@ -20,14 +20,55 @@
   }catch(e){}
 })();
 </script>
+<style>
+.lesson-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lesson-links a{color:#1d4e89;font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}
+.num-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.num-row.one{grid-template-columns:1fr}
+.num-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:800;color:#334155}
+.num-field input{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  font:800 16px/1.2 "Fraunces",Georgia,serif;color:#123056;background:#fff;
+}
+.num-field input:focus{outline:3px solid #f3d7a1;outline-offset:1px}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.picks button{
+  border:1px solid var(--line);background:#fff;color:#123056;border-radius:999px;
+  padding:6px 10px;font-weight:800;font-size:12.5px;cursor:pointer;
+}
+.picks button[aria-pressed="true"]{background:#1d4e89;color:#fff;border-color:transparent}
+.check{
+  border:1px solid #f0e0c2;background:#fff9ee;border-radius:14px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.check h3{margin:0;font-size:13.5px}
+.check p{margin:0;font-size:13.5px;line-height:1.4;color:#243140}
+.check .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.check input[type=number]{
+  width:72px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-weight:800;
+}
+.check .ok{color:#1f7a45;font-weight:800}
+.check .bad{color:#b42318;font-weight:800}
+.legend-mini{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:800}
+.legend-mini span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.err{color:#b42318;font-size:12.5px;font-weight:800;margin:0}
+.beats, .beat, .beat p, .beat h3, .beat li{overflow-wrap:break-word;max-width:100%}
+html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .check, html[lang="fa"] .legend-mini{
+  font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+@media (max-width:768px){
+  .lesson-links{display:none}
+}
+</style>
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="brand">
-      <div class="eyebrow">Number theory · clockmaker workshop</div>
+      <div class="eyebrow">Number theory · remainders, primes, and gcd</div>
       <h1>Divisibility &amp; the Euclidean Algorithm</h1>
-      <p class="sub">Factor gears, sieve a tray of blanks, and tile a wooden panel until the last square is the GCD.</p>
+      <p class="sub">Group 12 into equal piles, factor 48 and 18, sieve primes, then tile a rectangle down to the gcd.</p>
     </div>
     <div class="head-actions">
       <button class="btn ghost lang-toggle" id="langBtn" type="button" title="Switch language / تغییر زبان" aria-label="Switch language / تغییر زبان">
@@ -40,10 +81,6 @@
   </header>
 
   <nav class="chapters" id="chapters" aria-label="Scenes"></nav>
-  <div class="lesson-nav" id="lessonNav">
-    <a data-dir="prev" href="#"></a>
-    <a data-dir="next" href="#"></a>
-  </div>
 
   <main class="stage">
     <section class="canvas-card" aria-label="Animation stage">
@@ -52,8 +89,8 @@
     </section>
     <aside class="notes" id="notes">
       <div class="notes-head">
-        <div class="kicker"><i></i><span id="kicker">Scene 1</span></div>
-        <h2 id="sceneTitle">Divisibility &amp; the Euclidean Algorithm</h2>
+        <div class="kicker"><i></i><span id="kicker">Scene 1 of 6</span></div>
+        <h2 id="sceneTitle">Divisibility &amp; Remainders</h2>
       </div>
       <div class="beats" id="beats"></div>
       <div class="controls-side" id="params"></div>
@@ -67,18 +104,36 @@
     </div>
     <div class="transport">
       <button class="btn" id="prevBtn" title="Previous scene (Left arrow)">Previous</button>
-      <button class="btn play" id="playBtn" title="Play or pause (Space)">Play</button>
+      <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-pressed="false">
+        <svg class="play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path class="play-tri" d="M4.6 2.7c0-.7.8-1.1 1.4-.7l7.2 4.6c.6.4.6 1.3 0 1.7L6 13.9c-.6.4-1.4 0-1.4-.7V2.7z"/>
+          <g class="pause-bars">
+            <rect x="3.6" y="2.8" width="3.1" height="10.4" rx="0.7"/>
+            <rect x="9.3" y="2.8" width="3.1" height="10.4" rx="0.7"/>
+          </g>
+        </svg>
+        <span class="play-label">Play</span>
+      </button>
       <button class="btn" id="replayBtn" title="Replay this scene">Replay</button>
       <button class="btn" id="nextBtn" title="Next scene (Right arrow)">Next</button>
       <label class="toggle"><input type="checkbox" id="autoAdv" checked> Auto-advance</label>
     </div>
-    <div class="time" id="timeLabel">0:00 / 0:14</div>
+    <div class="speed-toggle" id="speedToggle" role="group" aria-label="Animation speed">
+      <button type="button" data-speed="slow" aria-pressed="false">Slow</button>
+      <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
+      <button type="button" data-speed="fast" aria-pressed="false">Fast</button>
+    </div>
+    <div class="time" id="timeLabel">0:00 / 0:18</div>
     <div class="hint">Space play/pause · ← → scenes · M mute</div>
+    <div class="lesson-links">
+      <a id="prevLesson" href="../index.html">← Number theory</a>
+      <a id="nextLesson" href="../congruences/index.html">Congruences →</a>
+    </div>
   </footer>
 </div>
 <script src="../shared/math.js"></script>
 <script src="../shared/draw.js"></script>
-<script src="../shared/lesson.js"></script>
+<script src="../../shared/hesaban-player.js"></script>
 <script src="./page.js"></script>
 <script src="../../shared/nav.js" data-root="../.."></script>
 </body>

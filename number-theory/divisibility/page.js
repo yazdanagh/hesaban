@@ -24,7 +24,7 @@ const Snd = Player.createSound({filteredTick:true});
 const state = {
   divB: 12, divA: 3, divTouched: false,
   facN: 48, facTouched: false,
-  sieveN: 50, sieveStep: 0, sieveAuto: true,
+  sieveN: 50, sieveStep: 0, sieveAuto: true, sieveTl: null,
   gcdA: 48, gcdB: 18,
   euA: 48, euB: 18,
   bzA: 48, bzB: 18,
@@ -98,6 +98,17 @@ function primesForSieve(n){
   return out;
 }
 
+function remainingPrimesAfterSieve(limit){
+  const sieving = primesForSieve(limit);
+  return MathNT.primesUpTo(limit).filter(p => sieving.indexOf(p) < 0);
+}
+
+function multiplesFromSquare(p, limit){
+  const out = [];
+  for(let m = p * p; m <= limit; m += p) out.push(m);
+  return out;
+}
+
 function sieveSnapshot(limit, step){
   const primes = primesForSieve(limit);
   const crossed = {};
@@ -111,6 +122,231 @@ function sieveSnapshot(limit, step){
   }
   const current = s < maxStep ? primes[s] : null;
   return {primes:primes, crossed:crossed, selected:selected, current:current, done:s>=maxStep, step:s, maxStep:maxStep};
+}
+
+function emptySieveFrame(){
+  return {
+    pile: [], crossed: {}, active: null, deem: null, scanN: null,
+    fly: null, sweep: null, cutoff: false, highlightRest: false,
+    done: false, phase: "intro", badgeP: null
+  };
+}
+
+function applySievingPrime(frame, p, limit){
+  if(frame.pile.indexOf(p) < 0) frame.pile.push(p);
+  multiplesFromSquare(p, limit).forEach(m => { frame.crossed[m] = frame.crossed[m] || p; });
+}
+
+function sieveManualFrame(limit, step){
+  const snap = sieveSnapshot(limit, step);
+  const frame = emptySieveFrame();
+  frame.crossed = snap.crossed;
+  frame.pile = snap.primes.slice(0, snap.step);
+  frame.active = snap.current;
+  frame.done = snap.done;
+  frame.phase = snap.done ? "done" : (snap.step === 0 ? "intro" : "select");
+  frame.badgeP = snap.current;
+  if(snap.done){
+    remainingPrimesAfterSieve(limit).forEach(p => frame.pile.push(p));
+    frame.cutoff = true;
+    frame.highlightRest = true;
+  } else if(snap.current){
+    frame.deem = snap.current;
+  }
+  return frame;
+}
+
+function sieveSlideFrame(limit, bix){
+  const sieving = primesForSieve(limit);
+  const frame = emptySieveFrame();
+  if(bix <= 0) return frame;
+  if(bix === 1){
+    applySievingPrime(frame, sieving[0], limit);
+    frame.phase = "sweep";
+    frame.active = sieving[0];
+    frame.badgeP = sieving[0];
+    return frame;
+  }
+  sieving.forEach(p => applySievingPrime(frame, p, limit));
+  frame.cutoff = bix >= 3;
+  frame.highlightRest = bix >= 3;
+  if(bix >= 4){
+    remainingPrimesAfterSieve(limit).forEach(p => frame.pile.push(p));
+    frame.done = true;
+    frame.phase = "done";
+  } else if(bix >= 3){
+    frame.phase = "cutoff";
+  } else {
+    frame.phase = "sieved";
+  }
+  return frame;
+}
+
+function buildSieveTimeline(limit){
+  const sieving = primesForSieve(limit);
+  const rest = remainingPrimesAfterSieve(limit);
+  const phases = [];
+  let t = 0;
+  const beatAt = [0, 0, 0, 0, 0];
+  const intro = 0.72;
+  phases.push({kind:"intro", t0:t, t1:t+intro});
+  t += intro;
+  sieving.forEach((p, idx) => {
+    if(idx === 0) beatAt[1] = t;
+    if(idx === 1) beatAt[2] = t;
+    const scanDur = idx === 0 ? 0.38 : 0.58;
+    const deemDur = 0.62;
+    const flyDur = 0.68;
+    const selectDur = 0.78;
+    const mults = multiplesFromSquare(p, limit);
+    const sweepDur = Math.max(1.08, Math.min(2.7, 0.5 + mults.length * 0.082));
+    phases.push({kind:"scan", p:p, idx:idx, t0:t, t1:t+scanDur}); t += scanDur;
+    phases.push({kind:"deem", p:p, idx:idx, t0:t, t1:t+deemDur}); t += deemDur;
+    phases.push({kind:"fly", p:p, idx:idx, t0:t, t1:t+flyDur}); t += flyDur;
+    phases.push({kind:"select", p:p, idx:idx, t0:t, t1:t+selectDur}); t += selectDur;
+    phases.push({kind:"sweep", p:p, idx:idx, mults:mults, t0:t, t1:t+sweepDur}); t += sweepDur;
+  });
+  if(!beatAt[2]) beatAt[2] = beatAt[1];
+  beatAt[3] = t;
+  const cue = 1.18;
+  phases.push({kind:"cutoff", t0:t, t1:t+cue}); t += cue;
+  beatAt[4] = t;
+  const cascadeDur = Math.max(1.45, 0.42 + rest.length * 0.125);
+  phases.push({kind:"cascade", rest:rest, t0:t, t1:t+cascadeDur}); t += cascadeDur;
+  const hold = 1.35;
+  phases.push({kind:"done", t0:t, t1:t+hold}); t += hold;
+  return {limit:limit, sieving:sieving, rest:rest, phases:phases, dur:t, beatAt:beatAt};
+}
+
+function rebuildSieveTimeline(){
+  const tl = buildSieveTimeline(state.sieveN);
+  state.sieveTl = tl;
+  scenes[2].dur = tl.dur;
+  tl.beatAt.forEach((at, i) => { if(scenes[2].beats[i]) scenes[2].beats[i].at = at; });
+  return tl;
+}
+
+function sieveTimeline(){
+  if(!state.sieveTl || state.sieveTl.limit !== state.sieveN) rebuildSieveTimeline();
+  return state.sieveTl;
+}
+
+function phaseU(ph, t){
+  return clamp((t - ph.t0) / Math.max(0.001, ph.t1 - ph.t0), 0, 1);
+}
+
+function sieveFrameAt(limit, t){
+  const tl = (state.sieveTl && state.sieveTl.limit === limit) ? state.sieveTl : buildSieveTimeline(limit);
+  const frame = emptySieveFrame();
+  const tt = clamp(t, 0, tl.dur);
+  for(let i=0;i<tl.phases.length;i++){
+    const ph = tl.phases[i];
+    if(tt < ph.t0) break;
+    const u = phaseU(ph, tt);
+    const finished = tt >= ph.t1 - 1e-6;
+    frame.phase = ph.kind;
+    frame.badgeP = ph.p || frame.badgeP;
+    if(ph.kind === "intro"){
+      frame.phase = "intro";
+    } else if(ph.kind === "scan"){
+      const from = ph.idx === 0 ? 2 : tl.sieving[ph.idx - 1] + 1;
+      frame.scanN = Math.round(D.lerp(from, ph.p, D.easeInOut(u)));
+      frame.active = ph.p;
+    } else if(ph.kind === "deem"){
+      frame.deem = ph.p;
+      frame.active = ph.p;
+    } else if(ph.kind === "fly"){
+      frame.deem = ph.p;
+      frame.active = ph.p;
+      if(finished){
+        if(frame.pile.indexOf(ph.p) < 0) frame.pile.push(ph.p);
+      } else {
+        frame.fly = {p: ph.p, u: D.easeInOut(u)};
+      }
+    } else if(ph.kind === "select"){
+      if(frame.pile.indexOf(ph.p) < 0) frame.pile.push(ph.p);
+      frame.active = ph.p;
+    } else if(ph.kind === "sweep"){
+      if(frame.pile.indexOf(ph.p) < 0) frame.pile.push(ph.p);
+      frame.active = ph.p;
+      const n = ph.mults.length;
+      if(!n){
+        frame.sweep = {p: ph.p, currentM: null, already: false, slash: 1};
+      } else if(finished){
+        ph.mults.forEach(m => { frame.crossed[m] = frame.crossed[m] || ph.p; });
+        frame.sweep = {p: ph.p, currentM: ph.mults[n-1], already: false, slash: 1};
+      } else {
+        const pos = u * n;
+        const shown = Math.min(n - 1, Math.floor(pos));
+        for(let k=0;k<shown;k++){
+          const m = ph.mults[k];
+          frame.crossed[m] = frame.crossed[m] || ph.p;
+        }
+        const currentM = ph.mults[shown];
+        const already = !!frame.crossed[currentM];
+        const slash = D.easeOut(pos - shown);
+        if(!already && slash > 0.5) frame.crossed[currentM] = ph.p;
+        frame.sweep = {p: ph.p, currentM: currentM, already: already, slash: slash};
+      }
+    } else if(ph.kind === "cutoff"){
+      tl.sieving.forEach(p => applySievingPrime(frame, p, limit));
+      frame.cutoff = true;
+      frame.highlightRest = true;
+      frame.active = null;
+    } else if(ph.kind === "cascade"){
+      tl.sieving.forEach(p => applySievingPrime(frame, p, limit));
+      frame.cutoff = true;
+      frame.highlightRest = true;
+      const rest = ph.rest;
+      const n = rest.length;
+      if(!n){
+        frame.done = finished;
+      } else if(finished){
+        rest.forEach(p => { if(frame.pile.indexOf(p) < 0) frame.pile.push(p); });
+      } else {
+        const pos = u * n;
+        const shown = Math.min(n - 1, Math.floor(pos));
+        for(let k=0;k<shown;k++){
+          if(frame.pile.indexOf(rest[k]) < 0) frame.pile.push(rest[k]);
+        }
+        frame.deem = rest[shown];
+        frame.badgeP = rest[shown];
+        frame.fly = {p: rest[shown], u: D.easeInOut(pos - shown), cascade: true};
+      }
+    } else if(ph.kind === "done"){
+      tl.sieving.forEach(p => applySievingPrime(frame, p, limit));
+      tl.rest.forEach(p => { if(frame.pile.indexOf(p) < 0) frame.pile.push(p); });
+      frame.cutoff = true;
+      frame.highlightRest = true;
+      frame.done = true;
+      frame.active = null;
+    }
+  }
+  return frame;
+}
+
+function currentSieveFrame(t){
+  const limit = state.sieveN;
+  if(!state.sieveAuto) return sieveManualFrame(limit, state.sieveStep);
+  if(isSlides() || reduced()) return sieveSlideFrame(limit, beatIndex(t, 2));
+  return sieveFrameAt(limit, t);
+}
+
+function sieveBadge(frame, limit){
+  const p = frame.badgeP;
+  if(frame.phase === "intro") return T("List 2 … "+N(limit)+". 1 is not prime.", "فهرست ۲ … "+N(limit)+". ۱ اول نیست.");
+  if(frame.phase === "scan") return T("Scan to the next unmarked number", "عدد خط‌نخوردهٔ بعدی را پیدا کنید");
+  if(frame.phase === "deem" || frame.phase === "fly"){
+    if(frame.fly && frame.fly.cascade) return T(N(p)+" stays unmarked → prime!", N(p)+" خط نخورده ماند ← اول است!");
+    return T(N(p)+" is unmarked → prime!", N(p)+" خط نخورده ← اول است!");
+  }
+  if(frame.phase === "select") return T("Select "+N(p)+" to sieve multiples of "+N(p), "انتخاب "+N(p)+" برای خط زدن مضرب‌های "+N(p));
+  if(frame.phase === "sweep") return T("Crossing multiples of "+N(p)+" from "+N(p*p), "خط زدن مضرب‌های "+N(p)+" از "+N(p*p));
+  if(frame.phase === "sieved") return T("Sieving primes are in the pile", "اول‌های غربال در توده هستند");
+  if(frame.phase === "cutoff") return T("After √N, every leftover is prime", "پس از √N هر بازمانده اول است");
+  if(frame.phase === "cascade") return T("Collect the remaining primes into the pile", "عددهای اول باقی را در توده جمع کنید");
+  const count = MathNT.primesUpTo(limit).length;
+  return T("Sieve complete · π("+N(limit)+") = "+N(count), "غربال تمام شد · π("+N(limit)+") = "+N(count));
 }
 
 function factorTree(n){
@@ -192,11 +428,11 @@ const scenes = [
     ]},
   {id:"sieve", short:"Sieve", group:"Sieve", dur:22, title:"Sieve of Eratosthenes",
     beats:[
-      {at:0, html:"<h3>List every prime up to N</h3><p>The sieve lists all primes up to "+M("N")+", default "+M("N = 50")+".</p>"},
-      {at:4.0, html:"<h3>Keep 2, cross its multiples</h3><p>Keep "+M("2")+", then cross "+M("4, 6, 8, …")+" starting at "+M("2²")+".</p>"},
-      {at:8.4, html:"<h3>Then 3, 5 and 7</h3><p>Each next prime starts crossing at its square.</p>"},
-      {at:13.6, cls:"formula", html:"<h3>Stop at √N</h3><p>Every composite "+M("n ≤ N")+" has a prime factor "+M("≤ √N")+".</p>"},
-      {at:18.2, cls:"example", html:"<h3>The surviving list</h3><p>For "+M("N = 50")+" the primes are "+M("2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47")+".</p>"}
+      {at:0, html:"<h3>List every prime up to N</h3><p>The sieve lists primes up to "+M("N")+", default "+M("N = 50")+". New primes join the pile.</p>"},
+      {at:4.0, html:"<h3>Keep 2, cross its multiples</h3><p>Keep "+M("2")+", send it to the pile, then cross from "+M("2²")+".</p>"},
+      {at:8.4, html:"<h3>Then 3, 5 and 7</h3><p>Each next unmarked number is prime. Cross multiples from its square.</p>"},
+      {at:13.6, cls:"formula", html:"<h3>Stop at √N</h3><p>Every composite "+M("n ≤ N")+" has a prime factor "+M("≤ √N")+". Leftover unmarked numbers are prime.</p>"},
+      {at:18.2, cls:"example", html:"<h3>The surviving list</h3><p>Remaining primes cascade into the pile.</p>"}
     ]},
   {id:"gcdfact", short:"GCD", group:"Gcd", dur:20, title:"GCD from Prime Factorization",
     beats:[
@@ -241,11 +477,11 @@ const FA_BEATS = [
     "<h3>تودهٔ اول را بخوانید</h3><p>عدد مرکب بیش از دو مقسوم‌علیه مثبت دارد. تودهٔ اول اثر انگشت عدد است.</p>"
   ],
   [
-    "<h3>همهٔ عددهای اول تا N</h3><p>غربال همهٔ عددهای اول تا "+M("N")+" را فهرست می‌کند. پیش‌فرض "+M("N = 50")+".</p>",
-    "<h3>۲ را نگه دارید، مضرب‌هایش را خط بزنید</h3><p>"+M("2")+" را نگه دارید و از "+M("2²")+" مضرب‌ها را خط بزنید.</p>",
-    "<h3>سپس ۳، ۵ و ۷</h3><p>هر عدد اول بعدی از مربع خودش خط زدن را آغاز می‌کند.</p>",
-    "<h3>در √N بایستید</h3><p>هر عدد مرکب "+M("n ≤ N")+" عامل اولی "+M("≤ √N")+" دارد.</p>",
-    "<h3>فهرست بازماندگان</h3><p>برای "+M("N = 50")+" عددهای اول "+M("2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47")+" هستند.</p>"
+    "<h3>همهٔ عددهای اول تا N</h3><p>غربال اول‌ها تا "+M("N")+" را فهرست می‌کند. پیش‌فرض "+M("N = 50")+". اول تازه به توده می‌رود.</p>",
+    "<h3>۲ را نگه دارید، مضرب‌ها را خط بزنید</h3><p>"+M("2")+" را به توده بفرستید و از "+M("2²")+" خط بزنید.</p>",
+    "<h3>سپس ۳، ۵ و ۷</h3><p>هر عدد خط‌نخوردهٔ بعدی اول است. مضرب‌ها از مربعش خط می‌خورند.</p>",
+    "<h3>در √N بایستید</h3><p>هر مرکب "+M("n ≤ N")+" عامل اولی "+M("≤ √N")+" دارد. بازمانده‌های خط‌نخورده اول‌اند.</p>",
+    "<h3>فهرست بازماندگان</h3><p>اول‌های باقی به توده می‌ریزند.</p>"
   ],
   [
     "<h3>بزرگ‌ترین مقسوم‌علیه مشترک</h3><p>"+M("gcd(a, b)")+" بزرگ‌ترین عدد صحیح مثبتی است که هر دو را می‌شمارد. از تودهٔ اول "+M("48")+" و "+M("18")+" آغاز کنید.</p>",
@@ -281,6 +517,15 @@ function liveDivBeat(html, i){
   if(i < scenes[0].beats.length-1) return html;
   const d = divmod(state.divB, state.divA);
   return html + "<p class='math' dir='ltr'>"+d.b+" = "+d.a+" × "+d.q+" + "+d.r+"</p>";
+}
+
+function liveSieveBeat(html, i){
+  const limit = state.sieveN;
+  const primes = MathNT.primesUpTo(limit);
+  if(i === 4){
+    return "<h3>"+(lang==="fa" ? "فهرست بازماندگان" : "The surviving list")+"</h3><p>"+(lang==="fa" ? "برای " : "For ")+M("N = "+limit)+(lang==="fa" ? ": " : ": ")+M(primes.join(", "))+"</p>";
+  }
+  return html;
 }
 
 function drawLegend(c, items, x, y){
@@ -505,77 +750,177 @@ function drawGcdFactors(c, t){
   }
 }
 
+function sieveLayout(limit){
+  const nums = [];
+  for(let n=2;n<=limit;n++) nums.push(n);
+  const cols = limit <= 30 ? 6 : limit <= 56 ? 8 : 10;
+  const rows = Math.ceil(nums.length / cols);
+  const pileH = 122;
+  const gridX = 34;
+  const gridY = 84;
+  const gridMaxW = 690;
+  const gridMaxH = H - pileH - 16 - gridY;
+  const cell = Math.max(28, Math.min(48, Math.floor(gridMaxW / cols), Math.floor(gridMaxH / rows)));
+  return {
+    nums: nums, cols: cols, rows: rows, cell: cell,
+    gridX: gridX, gridY: gridY,
+    pileX: 24, pileY: H - pileH - 8, pileW: W - 48, pileH: pileH
+  };
+}
+
+function sieveCellBox(n, layout){
+  const i = n - 2;
+  const col = i % layout.cols, row = Math.floor(i / layout.cols);
+  return {
+    x: layout.gridX + col * layout.cell,
+    y: layout.gridY + row * layout.cell,
+    cx: layout.gridX + col * layout.cell + layout.cell / 2,
+    cy: layout.gridY + row * layout.cell + layout.cell / 2
+  };
+}
+
+function sievePileSlot(i, count, layout){
+  const token = count > 18 ? 28 : 32;
+  const gap = 6;
+  const per = Math.max(8, Math.min(16, Math.floor((layout.pileW - 28) / (token + gap))));
+  const col = i % per, row = Math.floor(i / per);
+  return {
+    x: layout.pileX + 16 + col * (token + gap),
+    y: layout.pileY + 34 + row * (token + 4),
+    s: token,
+    cx: layout.pileX + 16 + col * (token + gap) + token / 2,
+    cy: layout.pileY + 34 + row * (token + 4) + token / 2
+  };
+}
+
+function drawSieveSlash(c, x, y, cell, progress, already){
+  const p = clamp(progress, 0, 1);
+  if(p <= 0) return;
+  c.save();
+  c.strokeStyle = already ? "#b08968" : "#d64545";
+  c.lineWidth = already ? 1.8 : 2.3;
+  c.lineCap = "round";
+  const x1 = x + 8, y1 = y + cell - 8, x2 = x + cell - 8, y2 = y + 8;
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.lineTo(D.lerp(x1, x2, p), D.lerp(y1, y2, p));
+  c.stroke();
+  c.restore();
+}
+
+function drawPrimeToken(c, p, x, y, s, glow){
+  c.save();
+  if(glow){
+    c.shadowColor = "rgba(245,184,46,.7)";
+    c.shadowBlur = 16;
+  }
+  D.rr(c, x, y, s, s, 8);
+  c.fillStyle = COL.prime; c.fill();
+  c.shadowColor = "transparent";
+  D.text(c, N(p), x + s/2, y + s/2 + 5, {size: Math.max(12, s*0.42), weight:"800", align:"center", color:"#fff"});
+  c.restore();
+}
+
 function drawSieve(c, t){
   D.workshop(c, W, H);
   const limit = state.sieveN;
-  let step = state.sieveStep;
-  if(state.sieveAuto && !isSlides() && !reduced()){
-    const primes = primesForSieve(limit);
-    const bix = beatIndex(t, 2);
-    if(bix<=0) step = 0;
-    else if(bix===1) step = Math.min(1, primes.length);
-    else if(bix===2) step = Math.min(4, primes.length);
-    else step = primes.length;
-  } else if(isSlides() || reduced()){
-    const bix = beatIndex(t, 2);
-    const primes = primesForSieve(limit);
-    if(state.sieveAuto){
-      if(bix<=0) step = 0;
-      else if(bix===1) step = Math.min(1, primes.length);
-      else if(bix===2) step = Math.min(4, primes.length);
-      else step = primes.length;
-    }
-  }
-  const snap = sieveSnapshot(limit, step);
-  const nums = [];
-  for(let n=2;n<=limit;n++) nums.push(n);
-  const cols = limit <= 30 ? 6 : limit <= 60 ? 7 : 10;
-  const rows = Math.ceil(nums.length / cols);
-  const cell = Math.min(46, Math.floor(560 / cols), Math.floor(540 / rows));
-  D.text(c, T("Primes up to ","عددهای اول تا ")+N(limit), 40, 42, {size:24, weight:"800", color:COL.ink});
-  D.text(c, T("√N ≈ ","√N ≈ ")+N(Math.sqrt(limit).toFixed(2))+"   ·   "+T("stop after primes ≤ √N","پس از اول‌های ≤ √N بایستید"), 40, 70, {size:16, weight:"800", color:"#5d6b7a"});
+  const layout = sieveLayout(limit);
+  const frame = currentSieveFrame(t);
+  const inPile = {};
+  frame.pile.forEach(p => { inPile[p] = true; });
+  const flyingP = frame.fly ? frame.fly.p : null;
 
-  nums.forEach((n,i)=>{
-    const col = i % cols, row = Math.floor(i / cols);
-    const x = 40 + col * cell, y = 90 + row * cell;
-    let fill = "#fffdf8", color = COL.ink, stroke = "#e4dccb", label = N(n);
-    const isP = MathNT.isPrime(n);
-    if(snap.crossed[n]){ fill = "#f4efe6"; color = "#6b5e4e"; }
-    else if(snap.current === n){ fill = "#f5b82e"; color = "#3a2a05"; }
-    else if(snap.selected[n] || (snap.done && isP)){ fill = COL.prime; color = "#fff"; }
+  D.text(c, T("Primes up to ","عددهای اول تا ")+N(limit), 34, 38, {size:24, weight:"800", color:COL.ink});
+  D.text(c, T("√N ≈ ","√N ≈ ")+N(Math.sqrt(limit).toFixed(2))+"   ·   "+T("sieve primes ≤ √N, then collect the rest","اول‌های ≤ √N را غربال کنید، سپس بقیه را جمع کنید"), 34, 64, {size:15, weight:"800", color:"#5d6b7a"});
+
+  layout.nums.forEach(n => {
+    const box = sieveCellBox(n, layout);
+    const x = box.x, y = box.y, cell = layout.cell;
+    let fill = "#fffdf8", color = COL.ink, stroke = "#e4dccb", lw = 1.4;
+    const crossed = !!frame.crossed[n];
+    const kept = inPile[n] || (frame.done && MathNT.isPrime(n) && !crossed);
+    if(crossed){ fill = "#f4efe6"; color = "#6b5e4e"; }
+    else if(kept){ fill = COL.prime; color = "#fff"; stroke = COL.prime; }
+    if(frame.scanN === n && !crossed){ stroke = "#d06a1c"; lw = 2.4; }
+    if(frame.deem === n){ fill = "#f5b82e"; color = "#3a2a05"; stroke = "#b8860b"; lw = 2.6; }
+    if(frame.active === n && (frame.phase === "select" || frame.phase === "sweep")){
+      fill = "#f5b82e"; color = "#3a2a05"; stroke = "#1d4e89"; lw = 3;
+    }
+    if(frame.sweep && frame.sweep.currentM === n){
+      stroke = frame.sweep.already ? "#b08968" : "#d06a1c";
+      lw = 2.8;
+      if(!crossed){ fill = "#fff4d6"; color = "#3a2a05"; }
+    }
+    if(frame.highlightRest && !crossed && MathNT.isPrime(n) && !inPile[n] && flyingP !== n){
+      stroke = "#f0b429"; lw = 2.6;
+      if(!kept){ fill = "#fff9ee"; }
+    }
     D.rr(c, x+2, y+2, cell-4, cell-4, 8);
     c.fillStyle = fill; c.fill();
-    c.strokeStyle = stroke; c.lineWidth = 1.4; c.stroke();
-    D.text(c, label, x+cell/2, y+cell/2+5, {size: Math.max(11, cell*0.34), weight:"800", align:"center", color:color});
-    if(snap.crossed[n]){
-      c.save(); c.strokeStyle = "#d64545"; c.lineWidth = 2;
-      c.beginPath(); c.moveTo(x+8, y+cell-8); c.lineTo(x+cell-8, y+8); c.stroke();
+    c.strokeStyle = stroke; c.lineWidth = lw; c.stroke();
+    if(frame.active === n && (frame.phase === "select" || frame.phase === "sweep")){
+      c.save();
+      c.strokeStyle = "rgba(29,78,137,.35)";
+      c.lineWidth = 6;
+      D.rr(c, x+1, y+1, cell-2, cell-2, 9);
+      c.stroke();
       c.restore();
+    }
+    D.text(c, N(n), box.cx, box.cy + 5, {size: Math.max(11, cell*0.34), weight:"800", align:"center", color:color});
+    if(crossed){
+      const sweeping = frame.sweep && frame.sweep.currentM === n;
+      drawSieveSlash(c, x, y, cell, sweeping ? frame.sweep.slash : 1, sweeping && frame.sweep.already);
+    } else if(frame.sweep && frame.sweep.currentM === n && frame.sweep.already){
+      drawSieveSlash(c, x, y, cell, frame.sweep.slash, true);
     }
   });
 
-  const infoX = 56 + cols*cell + 28;
+  const infoX = layout.gridX + layout.cols * layout.cell + 22;
+  const infoW = Math.max(280, 1172 - infoX);
+  const badge = sieveBadge(frame, limit);
+  D.card(c, infoX, 84, infoW, 78, 14, "#fff9ee", "#f0b429");
+  D.text(c, badge, infoX + 16, 128, {size: 16, weight:"800", color: COL.ink});
+
+  const sieving = primesForSieve(limit);
   const lines = [
     T("N = ","N = ")+N(limit),
-    T("step ","گام ")+N(snap.step)+" / "+N(snap.maxStep)
+    T("sieve primes: ","اول‌های غربال: ")+sieving.map(N).join(", "),
+    T("pile count: ","شمار توده: ")+N(frame.pile.length)
   ];
-  if(snap.current) lines.push(T("current prime ","اول جاری ")+N(snap.current), T("cross multiples from ","مضرب‌ها از ")+N(snap.current*snap.current));
-  else lines.push(T("sieve complete","غربال تمام شد"));
-  const primes = MathNT.primesUpTo(limit);
-  if(snap.done) lines.push("π("+N(limit)+") = "+N(primes.length));
-  D.formulaBar(c, infoX, 90, Math.max(280, 1160-infoX), lines);
+  if(frame.active) lines.push(T("active prime ","اول فعال ")+N(frame.active));
+  if(frame.done) lines.push("π("+N(limit)+") = "+N(MathNT.primesUpTo(limit).length));
+  D.formulaBar(c, infoX, 176, infoW, lines);
   drawLegend(c, [
-    {color:"#f5b82e", label:T("prime selected","اول انتخاب‌شده")},
-    {color:"#efe7d8", label:T("composite crossed","مرکب خط‌خورده")},
-    {color:COL.prime, label:T("prime kept","اول مانده")}
-  ], infoX, 280);
-  if(snap.done){
-    D.card(c, infoX, 330, Math.max(280, 1160-infoX), 300, 16, COL.paper, "#e4dccb");
-    D.text(c, T("Primes ≤ N", "عددهای اول ≤ N"), infoX+18, 364, {size:18, weight:"800", color:COL.ink});
-    const chunk = 8;
-    for(let i=0;i<primes.length;i+=chunk){
-      D.text(c, primes.slice(i,i+chunk).map(N).join("  "), infoX+18, 400 + Math.floor(i/chunk)*32, {size:18, weight:"800", color:COL.prime});
-    }
+    {color:"#f5b82e", label:T("active / new prime","اول فعال / تازه")},
+    {color:"#efe7d8", label:T("crossed","خط‌خورده")},
+    {color:COL.prime, label:T("in primes pile","در تودهٔ اول")}
+  ], infoX, 176 + 28 + lines.length * 26 + 18);
+
+  if(frame.cutoff){
+    D.card(c, infoX, 430, infoW, 92, 14, "#f8fbff", "#d9e6f5");
+    D.text(c, T("Any composite ≤ N has a prime factor ≤ √N.", "هر مرکب ≤ N عامل اولی ≤ √N دارد."), infoX+16, 466, {size:15, weight:"800", color:COL.ink});
+    D.text(c, T("Unmarked leftovers are therefore prime.", "بازمانده‌های خط‌نخورده پس اول‌اند."), infoX+16, 494, {size:15, weight:"800", color:COL.prime});
+  }
+
+  D.card(c, layout.pileX, layout.pileY, layout.pileW, layout.pileH, 16, "#fffdf8", "#e4dccb");
+  D.text(c, T("Primes", "اعداد اول"), layout.pileX + 16, layout.pileY + 24, {size:16, weight:"800", color:COL.ink});
+  D.text(c, N(frame.pile.length)+" / "+N(MathNT.primesUpTo(limit).length), layout.pileX + layout.pileW - 16, layout.pileY + 24, {size:14, weight:"800", align:"right", color:"#5d6b7a"});
+  frame.pile.forEach((p, i) => {
+    if(flyingP === p) return;
+    const slot = sievePileSlot(i, MathNT.primesUpTo(limit).length, layout);
+    drawPrimeToken(c, p, slot.x, slot.y, slot.s, frame.done);
+  });
+
+  if(frame.fly){
+    const p = frame.fly.p;
+    const from = sieveCellBox(p, layout);
+    const slotIndex = frame.pile.length;
+    const slot = sievePileSlot(slotIndex, MathNT.primesUpTo(limit).length, layout);
+    const u = frame.fly.u;
+    const s = D.lerp(layout.cell - 8, slot.s, u);
+    const x = D.lerp(from.cx, slot.cx, u) - s/2;
+    const y = D.lerp(from.cy, slot.cy, u) - s/2 - Math.sin(u * Math.PI) * 28;
+    drawPrimeToken(c, p, x, y, s, true);
   }
 }
 
@@ -726,6 +1071,7 @@ function renderNotes(){
   beatsEl.innerHTML = s.beats.map((b,i)=>{
     let html = lang==="fa" ? FA_BEATS[sceneIndex][i] : isolateEn(b.html);
     if(sceneIndex===0) html = liveDivBeat(html, i);
+    if(sceneIndex===2) html = liveSieveBeat(html, i);
     return '<div class="beat '+(b.cls||"")+'" data-i="'+i+'">'+html+'</div>';
   }).join("");
   updateBeats();
@@ -927,9 +1273,11 @@ function bindParams(){
   const sieveN = document.getElementById("sieveN");
   if(sieveN) sieveN.addEventListener("input", ()=>{
     state.sieveN = Number(sieveN.value);
-    state.sieveStep = 0; state.sieveAuto = false;
+    state.sieveStep = 0; state.sieveAuto = true;
+    rebuildSieveTimeline();
+    sceneTime = 0; prevTime = 0;
     document.getElementById("sieveNOut").textContent = N(state.sieveN);
-    pauseForParam(); renderParams();
+    pauseForParam(); renderNotes();
   });
   const sievePrev = document.getElementById("sievePrev");
   const sieveNext = document.getElementById("sieveNext");
@@ -939,7 +1287,10 @@ function bindParams(){
     const max = primesForSieve(state.sieveN).length;
     state.sieveAuto=false; state.sieveStep=Math.min(max, state.sieveStep+1); pauseForParam(); renderParams();
   });
-  if(sieveReset) sieveReset.addEventListener("click", ()=>{ clearInvalid(); state.sieveN=50; state.sieveAuto=true; state.sieveStep=0; pauseForParam(); restartScene(); renderNotes(); });
+  if(sieveReset) sieveReset.addEventListener("click", ()=>{
+    clearInvalid(); state.sieveN=50; state.sieveAuto=true; state.sieveStep=0;
+    rebuildSieveTimeline(); pauseForParam(); restartScene(); renderNotes();
+  });
 
   const euA = document.getElementById("euA");
   const euB = document.getElementById("euB");
@@ -1075,7 +1426,7 @@ function startLoop(){ if(loopOn || isSlides()) return; loopOn = true; lastTs = 0
 function goScene(i, autoplay){
   sceneIndex = (i + scenes.length) % scenes.length;
   sceneTime = 0; prevTime = 0; playing = !!autoplay;
-  if(scenes[sceneIndex].id==="sieve"){ state.sieveAuto = true; }
+  if(scenes[sceneIndex].id==="sieve"){ state.sieveAuto = true; rebuildSieveTimeline(); }
   renderNotes(); updatePlayBtn(); Snd.reveal(); drawScene();
 }
 function goSlide(si, bi){
@@ -1093,6 +1444,7 @@ function stepSlide(dir){
   Snd.unlock(); goSlide(si, bi);
 }
 function restartScene(){
+  if(scenes[sceneIndex].id==="sieve"){ state.sieveAuto = true; state.sieveStep = 0; rebuildSieveTimeline(); }
   if(isSlides()){ sceneTime = keyframeTime(sceneIndex, currentBeatIndex()); playing = false; updatePlayBtn(); drawScene(); return; }
   sceneTime = 0; prevTime = 0; playing = true; updatePlayBtn();
 }
@@ -1251,7 +1603,11 @@ playBtn.addEventListener("click", ()=>{
   } else playing = !playing;
   updatePlayBtn();
 });
-document.getElementById("replayBtn").addEventListener("click", ()=>{ Snd.unlock(); sceneTime = 0; prevTime = 0; playing = true; updatePlayBtn(); });
+document.getElementById("replayBtn").addEventListener("click", ()=>{
+  Snd.unlock();
+  if(scenes[sceneIndex].id==="sieve"){ state.sieveAuto = true; state.sieveStep = 0; rebuildSieveTimeline(); }
+  sceneTime = 0; prevTime = 0; playing = true; updatePlayBtn();
+});
 document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(-1); else goScene(sceneIndex-1, false); });
 document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(1); else goScene(sceneIndex+1, false); });
 document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
@@ -1270,14 +1626,22 @@ window.__HESABAN_DIV = {
   scenes: scenes,
   divmod: divmod,
   sieveSnapshot: sieveSnapshot,
+  sieveFrameAt: sieveFrameAt,
+  sieveSlideFrame: sieveSlideFrame,
+  sieveManualFrame: sieveManualFrame,
+  buildSieveTimeline: buildSieveTimeline,
+  primesForSieve: primesForSieve,
   euclidPack: euclidPack,
   bezoutPack: bezoutPack,
   get sceneIndex(){ return sceneIndex; },
+  get sceneTime(){ return sceneTime; },
+  seek: function(t){ sceneTime = Math.max(0, Number(t)||0); prevTime = sceneTime; playing = false; updatePlayBtn(); drawScene(); },
   controls: function(){ return paramsEl.innerHTML; }
 };
 
 lang = Player.lang;
 viewMode = Player.mode;
+rebuildSieveTimeline();
 applyPageChrome();
 renderNotes();
 resize();

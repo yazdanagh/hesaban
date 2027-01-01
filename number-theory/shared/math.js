@@ -134,11 +134,67 @@
     const rows = mods.map(function (n, i) {
       const Ni = N / n;
       const yi = modInv(Ni, n);
-      const sel = Ni * yi;
-      return { n: n, N: Ni, y: yi, selector: sel, term: r[i] * sel, rem: r[i] };
+      const sel = yi == null ? null : Ni * yi;
+      return { n: n, N: Ni, y: yi, selector: sel, term: sel == null ? null : r[i] * sel, rem: r[i] };
     });
-    const sum = rows.reduce(function (s, row) { return s + row.term; }, 0);
-    return { N: N, rows: rows, sum: sum, x: mod(sum, N) };
+    const ok = rows.every(function (row) { return row.selector != null; });
+    const sum = ok ? rows.reduce(function (s, row) { return s + row.term; }, 0) : null;
+    return { N: N, rows: rows, sum: sum, x: ok ? mod(sum, N) : null, ok: ok };
+  }
+  function lcmAll(mods) {
+    return (mods || []).reduce(function (acc, n) { return lcm(acc, n); }, 1);
+  }
+  function pairwiseCoprime(mods) {
+    for (let i = 0; i < mods.length; i++) {
+      for (let j = i + 1; j < mods.length; j++) {
+        if (gcd(mods[i], mods[j]) !== 1) return false;
+      }
+    }
+    return true;
+  }
+  function jumpCount(step, n) {
+    n = Math.abs(n | 0);
+    if (!n) return 0;
+    return n / gcd(step, n);
+  }
+  function jumpSeats(step, n) {
+    const count = jumpCount(step, n);
+    const seats = [];
+    let x = 0;
+    for (let i = 0; i < count; i++) {
+      seats.push(x);
+      x = mod(x + step, n);
+    }
+    return seats;
+  }
+  function crtSelectors(mods) {
+    if (!pairwiseCoprime(mods)) return { ok: false, N: lcmAll(mods), rows: [] };
+    const N = mods.reduce(function (p, n) { return p * n; }, 1);
+    const rows = mods.map(function (n, i) {
+      const Ni = N / n;
+      const ui = modInv(Ni, n);
+      const si = Ni * ui;
+      return {
+        i: i, n: n, Ni: Ni, ui: ui, si: si,
+        residues: mods.map(function (m) { return mod(si, m); })
+      };
+    });
+    return { ok: true, N: N, rows: rows };
+  }
+  function crtSystem(rems, mods) {
+    if (!mods || !mods.length) return { ok: false };
+    let a = mod(rems[0], mods[0]);
+    let m = Math.abs(mods[0] | 0);
+    for (let i = 1; i < mods.length; i++) {
+      const pair = crtPair(a, m, rems[i], mods[i]);
+      if (!pair.ok) {
+        return { ok: false, g: pair.g, l: lcmAll(mods), conflict: i };
+      }
+      a = pair.x;
+      m = pair.l;
+    }
+    const L = lcmAll(mods);
+    return { ok: true, x: mod(a, L), N: L, lcm: L, product: mods.reduce(function (p, n) { return p * n; }, 1) };
   }
   function linearCongruence(a, b, n) {
     a = mod(a, n); b = mod(b, n);
@@ -178,6 +234,8 @@
     isPrime: isPrime, primesUpTo: primesUpTo, factorize: factorize, factorString: factorString,
     divisorCount: divisorCount, phi: phi, euclidSteps: euclidSteps, squareTiles: squareTiles,
     crtPair: crtPair, crt3: crt3, linearCongruence: linearCongruence,
+    lcmAll: lcmAll, pairwiseCoprime: pairwiseCoprime, jumpCount: jumpCount, jumpSeats: jumpSeats,
+    crtSelectors: crtSelectors, crtSystem: crtSystem,
     binaryBits: binaryBits, squareChain: squareChain
   };
 })(window);

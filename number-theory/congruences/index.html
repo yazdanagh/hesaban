@@ -78,6 +78,44 @@
   padding:7px 9px;font-size:12.5px;font-weight:800;color:#7a4b00;line-height:1.35;
 }
 .beats, .beat, .beat p, .beat h3, .beat li{overflow-wrap:break-word;max-width:100%}
+.stage-cap{
+  position:absolute; left:10px; right:10px; bottom:10px; z-index:4;
+  display:none; pointer-events:none;
+  background:rgba(255,253,248,.94);
+  border:1px solid #e4dccb; border-radius:14px;
+  box-shadow:0 10px 24px rgba(28,36,48,.12);
+  padding:8px 12px 9px;
+  backdrop-filter:blur(8px);
+}
+body.stage-first .stage-cap{display:block}
+.stage-cap.in{animation:stageCapIn .38s ease}
+.stage-cap h3{margin:0 0 2px;font-size:13.5px;letter-spacing:.02em;color:#123056}
+.stage-cap p{margin:0;font-size:13px;line-height:1.32;color:#243140;font-weight:700}
+.stage-cap .math{font-family:"Fraunces",Georgia,serif}
+html[lang="fa"] .stage-cap{font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+html[lang="fa"] .stage-cap p{line-height:1.38}
+@keyframes stageCapIn{
+  from{opacity:0; transform:translateY(10px)}
+  to{opacity:1; transform:none}
+}
+.beat.stage-hidden{display:none}
+.beat.on{clip-path:inset(0 0 0 0)}
+.beat.just-logged{animation:wipe .75s ease forwards, logPulse .7s ease}
+@keyframes logPulse{
+  0%{box-shadow:0 0 0 0 rgba(245,184,46,0)}
+  35%{box-shadow:0 0 0 4px rgba(245,184,46,.42)}
+  100%{box-shadow:0 0 0 0 rgba(245,184,46,0)}
+}
+.recap-empty{
+  margin:8px 4px; font-size:12.5px; font-weight:800; color:#5d6b7a;
+}
+@media (prefers-reduced-motion: reduce){
+  .stage-cap.in, .beat.just-logged, .beat.on{animation:none}
+  .beat.on{clip-path:none}
+}
+@media (max-width:768px){
+  body.stage-first .stage-cap, .stage-cap{display:none !important}
+}
 .notes-head{padding:6px 10px 5px}
 .notes h2{font-size:17px;margin:2px 0 0}
 .beats{padding:5px 8px 4px;gap:3px;overflow:hidden}
@@ -127,7 +165,12 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .legend-mini
 
   <main class="stage">
     <section class="canvas-card" aria-label="Animation stage">
-      <div class="canvas-wrap"><canvas id="cv"></canvas></div>
+      <div class="canvas-wrap">
+        <canvas id="cv"></canvas>
+        <div class="stage-cap" id="stageCap" hidden aria-live="polite">
+          <div id="stageCapBody"></div>
+        </div>
+      </div>
       <div class="scene-progress" aria-hidden="true"><i id="prog"></i></div>
     </section>
     <aside class="notes" id="notes">

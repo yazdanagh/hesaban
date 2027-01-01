@@ -125,9 +125,9 @@ const scenes = [
   {id:"class", short:"Class", group:"Class", dur:20, title:"Congruence & Equivalence Classes",
     beats:[
       {at:0, html:"<h3>Same remainder, same class</h3><p>"+M("a ≡ b (mod n)")+" iff "+M("a")+" and "+M("b")+" share the least nonnegative remainder, iff "+M("n | (a − b)")+", iff "+M("a − b = kn")+".</p>"},
-      {at:4.6, html:"<h3>Calculation versus relation</h3><p>"+M("19 mod 11 = 8")+" is a remainder. "+M("19 ≡ −3 (mod 11)")+" says two integers land together.</p>"},
-      {at:9.4, html:"<h3>Three names, one seat</h3><p>"+M("−3 = (−1)·11 + 8")+", "+M("8 = 0·11 + 8")+", "+M("19 = 1·11 + 8")+". All three wrap to seat "+M("8")+" on the 11-clock.</p>"},
-      {at:14.6, cls:"example", html:"<h3>The class and a non-example</h3><p>"+M("[8] = {…, −14, −3, 8, 19, 30, …}")+". Nearby, "+M("7 ≢ 8 (mod 11)")+".</p>"}
+      {at:4.6, html:"<h3>Calculation versus relation</h3><p>"+M("19 mod 11 = 8")+" is a remainder. "+M("−3 ≡ 8 ≡ 19 (mod 11)")+" says these integers land together.</p>"},
+      {at:9.4, html:"<h3>Three names, one seat</h3><p>"+M("−3 = (−1)·11 + 8")+", "+M("8 = 0·11 + 8")+", "+M("19 = 1·11 + 8")+". Wrap the line: all three occupy seat "+M("8")+".</p>"},
+      {at:14.6, cls:"example", html:"<h3>The class and a non-example</h3><p>"+M("… ≡ −3 ≡ 8 ≡ 19 ≡ 30 ≡ … (mod 11)")+". Nearby, "+M("7 ≢ 8 (mod 11)")+".</p>"}
     ]},
   {id:"arith", short:"Arith", group:"Arith", dur:22, title:"Modular Arithmetic",
     beats:[
@@ -138,8 +138,8 @@ const scenes = [
     ]},
   {id:"inv", short:"Inverse", group:"Inv", dur:22, title:"Modular Inverses",
     beats:[
-      {at:0, html:"<h3>Undo multiplication on a clock</h3><p>Ordinary "+M("7x = 1")+" gives "+M("x = 1/7")+". Modular "+M("7x ≡ 1 (mod 11)")+" asks for an integer seat.</p>"},
-      {at:4.8, html:"<h3>Existence and uniqueness</h3><p>An inverse exists iff "+M("gcd(a, n) = 1")+" with "+M("n ≥ 2")+", and then it is unique modulo "+M("n")+".</p>"},
+      {at:0, html:"<h3>Undo multiplication on a clock</h3><p>Ordinary "+M("7x = 1")+" gives "+M("x = 1/7")+". Modular "+M("7x ≡ 1 (mod 11)")+" asks how many jumps of "+M("7")+" land on seat "+M("1")+".</p>"},
+      {at:4.8, html:"<h3>Existence and uniqueness</h3><p>Count the jumps: "+M("7×8 ≡ 1")+", so "+M("7⁻¹ ≡ 8 (mod 11)")+". An inverse exists iff "+M("gcd(a, n) = 1")+".</p>"},
       {at:9.8, cls:"formula", html:"<h3>Extended Euclid builds it</h3><p>"+M("11 = 1·7 + 4")+", "+M("7 = 1·4 + 3")+", "+M("4 = 1·3 + 1")+", so "+M("7(−3) + 11(2) = 1")+". Reduce: "+M("7⁻¹ ≡ −3 ≡ 8 (mod 11)")+".</p>"},
       {at:15.6, cls:"example", html:"<h3>Permute, reverse, then solve</h3><p>Multiplying by "+M("7")+" permutes the 11-clock; multiplying by "+M("8")+" reverses it. "+M("4")+" has no inverse mod "+M("10")+". And "+M("7x ≡ 3")+" gives "+M("x ≡ 8·3 ≡ 2")+".</p>"}
     ]},
@@ -178,9 +178,9 @@ const FA_TITLE = ["همنهشتی و کلاس‌های هم‌ارزی","حسا�
 const FA_BEATS = [
   [
     "<h3>باقی یکسان، کلاس یکسان</h3><p>"+M("a ≡ b (mod n)")+" یعنی "+M("a")+" و "+M("b")+" کوچک‌ترین باقی نامنفی مشترک دارند، یعنی "+M("n | (a − b)")+"، یعنی "+M("a − b = kn")+".</p>",
-    "<h3>محاسبه در برابر رابطه</h3><p>"+M("19 mod 11 = 8")+" یک باقی است. "+M("19 ≡ −3 (mod 11)")+" می‌گوید دو عدد صحیح با هم می‌نشینند.</p>",
-    "<h3>سه نام، یک جایگاه</h3><p>"+M("−3 = (−1)·11 + 8")+"، "+M("8 = 0·11 + 8")+"، "+M("19 = 1·11 + 8")+". هر سه روی جایگاه "+M("8")+" ساعت ۱۱ می‌نشینند.</p>",
-    "<h3>کلاس و یک ناجور</h3><p>"+M("[8] = {…, −14, −3, 8, 19, 30, …}")+". در کنارش "+M("7 ≢ 8 (mod 11)")+".</p>"
+    "<h3>محاسبه در برابر رابطه</h3><p>"+M("19 mod 11 = 8")+" یک باقی است. "+M("−3 ≡ 8 ≡ 19 (mod 11)")+" می‌گوید این عددها با هم می‌نشینند.</p>",
+    "<h3>سه نام، یک جایگاه</h3><p>"+M("−3 = (−1)·11 + 8")+"، "+M("8 = 0·11 + 8")+"، "+M("19 = 1·11 + 8")+". خط را بپیچید: هر سه روی جایگاه "+M("8")+" می‌نشینند.</p>",
+    "<h3>کلاس و یک ناجور</h3><p>"+M("… ≡ −3 ≡ 8 ≡ 19 ≡ 30 ≡ … (mod 11)")+". در کنارش "+M("7 ≢ 8 (mod 11)")+".</p>"
   ],
   [
     "<h3>جمع، تفریق، ضرب، توان</h3><p>اگر "+M("a ≡ b")+" و "+M("c ≡ d (mod n)")+"، جمع، تفاضل، حاصل‌ضرب و توان نامنفی همنهشت می‌مانند. تقسیم شرطی است.</p>",
@@ -189,8 +189,8 @@ const FA_BEATS = [
     "<h3>حذف همیشه آزاد نیست</h3><p>"+M("2·1 ≡ 2·4 (mod 6)")+" ولی "+M("1 ≢ 4")+". همچنین "+M("2·3 ≡ 0 (mod 6)")+". عامل مشترک حذف آزاد را می‌بندد.</p>"
   ],
   [
-    "<h3>ضرب را روی ساعت خنثی کنید</h3><p>در حساب عادی "+M("7x = 1")+" می‌دهد "+M("x = 1/7")+". پیمانه‌ای "+M("7x ≡ 1 (mod 11)")+" یک جایگاه صحیح می‌خواهد.</p>",
-    "<h3>وجود و یکتایی</h3><p>وارون دقیقاً وقتی هست که "+M("gcd(a, n) = 1")+" با "+M("n ≥ 2")+"، و آنگاه به پیمانهٔ "+M("n")+" یکتاست.</p>",
+    "<h3>ضرب را روی ساعت خنثی کنید</h3><p>در حساب عادی "+M("7x = 1")+" می‌دهد "+M("x = 1/7")+". پیمانه‌ای "+M("7x ≡ 1 (mod 11)")+" می‌پرسد چند پرش "+M("7")+" به جایگاه "+M("1")+" می‌رسد.</p>",
+    "<h3>وجود و یکتایی</h3><p>پرش‌ها را بشمارید: "+M("7×8 ≡ 1")+"، پس "+M("7⁻¹ ≡ 8 (mod 11)")+". وارون دقیقاً وقتی هست که "+M("gcd(a, n) = 1")+".</p>",
     "<h3>اقلیدس گسترش‌یافته آن را می‌سازد</h3><p>"+M("11 = 1·7 + 4")+"، "+M("7 = 1·4 + 3")+"، "+M("4 = 1·3 + 1")+"، پس "+M("7(−3) + 11(2) = 1")+". کاهش: "+M("7⁻¹ ≡ −3 ≡ 8 (mod 11)")+".</p>",
     "<h3>جابه‌جایی، بازگشت، سپس حل</h3><p>ضرب در "+M("7")+" ساعت ۱۱ را جابه‌جا می‌کند؛ ضرب در "+M("8")+" آن را برمی‌گرداند. "+M("4")+" به پیمانهٔ "+M("10")+" وارون ندارد. و "+M("7x ≡ 3")+" می‌دهد "+M("x ≡ 8·3 ≡ 2")+".</p>"
   ],
@@ -296,10 +296,318 @@ function drawNumberLine(c, x, y, w, min, max, marks){
   return px;
 }
 
-function formulaCard(c, x, y, w, lines, fill){
-  const h = 22 + lines.length * 24;
+function wrapCanvasLines(c, line, maxW, size){
+  c.save();
+  c.font = "800 " + size + "px Nunito, Segoe UI, sans-serif";
+  if(c.measureText(String(line)).width <= maxW){ c.restore(); return [String(line)]; }
+  const words = String(line).split(" ");
+  const out = [];
+  let cur = "";
+  words.forEach(word=>{
+    const next = cur ? cur + " " + word : word;
+    if(c.measureText(next).width <= maxW) cur = next;
+    else { if(cur) out.push(cur); cur = word; }
+  });
+  if(cur) out.push(cur);
+  c.restore();
+  return out.length ? out : [String(line)];
+}
+function formulaCard(c, x, y, w, lines, fill, size){
+  size = size || 16;
+  const lh = size + 8;
+  const wrapped = [];
+  lines.forEach(line=> wrapCanvasLines(c, line, w - 32, size).forEach(part=> wrapped.push(part)));
+  const h = 18 + wrapped.length * lh;
   D.card(c, x, y, w, h, 14, fill || "#fffdf8", "#e4dccb");
-  lines.forEach((line,i)=> D.text(c, line, x+16, y+26+i*24, {size:16, weight:"800", color:COL.ink}));
+  wrapped.forEach((line,i)=> D.text(c, line, x+16, y+22+i*lh, {size:size, weight:"800", color:COL.ink}));
+  return h;
+}
+
+function classPack(a, n){
+  const p = divmodSigned(a, n);
+  return {a:a, n:n, r:p.r, q:p.q, neg:p.r - n, pos:p.r + n, pos2:p.r + 2*n, farNeg:p.r - 2*n};
+}
+function classRange(a, n){
+  const pack = classPack(a, n);
+  let min = pack.neg;
+  let max = pack.pos2;
+  if(a < min && min - a <= 8) min = a;
+  if(a > max && a - max <= 8) max = a;
+  return {min:min, max:max, pack:pack};
+}
+function classChainText(r, n, stage){
+  const bits = ["…"];
+  if(stage >= 1){ bits.push(signed(r - n)); bits.push(signed(r)); }
+  if(stage >= 2) bits.push(signed(r + n));
+  if(stage >= 3){ bits.push(signed(r + 2*n)); bits.push("…"); }
+  else bits.push("…");
+  return bits.join(" ≡ ") + " (mod " + n + ")";
+}
+function classNonExample(r, n){
+  let x = MathNT.mod(r + 1, n);
+  if(x === r) x = MathNT.mod(r + 2, n);
+  return x;
+}
+function lerpPt(a, b, u){ return {x: a.x + (b.x - a.x)*u, y: a.y + (b.y - a.y)*u}; }
+function coilRadius(k, n, R){
+  if(k >= n) return R + 18 * Math.floor(k / n);
+  if(k < 0){
+    const laps = Math.floor((-k - 1) / n);
+    return laps > 0 ? Math.max(R * 0.62, R - 14 * laps) : R;
+  }
+  return R;
+}
+function coilPoint(k, n, cx, cy, R){
+  return D.clockPoint(cx, cy, coilRadius(k, n, R) + 26, MathNT.mod(k, n), n);
+}
+function localWrap(k, wrapU, reachMax){
+  if(wrapU <= 0) return 0;
+  if(wrapU >= 1) return 1;
+  const reach = wrapU * (reachMax + 1.15);
+  return D.easeInOut(clamp(reach - Math.abs(k) + 0.45, 0, 1));
+}
+function polarOf(p, cx, cy){
+  const dx = p.x - cx, dy = p.y - cy;
+  return {r: Math.hypot(dx, dy), a: Math.atan2(dy, dx)};
+}
+function fromPolar(cx, cy, r, a){
+  return {x: cx + r * Math.cos(a), y: cy + r * Math.sin(a)};
+}
+function wrapFront(wrapU, layout){
+  return clamp(wrapU, 0, 1) * layout.reachMax;
+}
+function coilTangent(k, layout){
+  const a = -Math.PI/2 + 2*Math.PI * k / layout.n;
+  return {x: -Math.sin(a), y: Math.cos(a)};
+}
+function ribbonPoint(k, wrapU, layout){
+  const coiled = coilPoint(k, layout.n, layout.cx, layout.cy, layout.R);
+  if(wrapU >= 1) return coiled;
+  const front = wrapFront(wrapU, layout);
+  if(Math.abs(k) <= front + 1e-6) return coiled;
+  const sign = k >= 0 ? 1 : -1;
+  const frontK = sign * Math.min(front, layout.reachMax);
+  const anchor = coilPoint(frontK, layout.n, layout.cx, layout.cy, layout.R);
+  const tang = coilTangent(frontK, layout);
+  const remain = (Math.abs(k) - Math.abs(frontK)) * layout.spacing;
+  return {x: anchor.x + sign * tang.x * remain, y: anchor.y + sign * tang.y * remain};
+}
+function drawPulseRing(c, x, y, rad, t, color){
+  const pulse = reduced() || isSlides() ? 0.35 : (0.45 + 0.55 * Math.abs(Math.sin(t * 5.2)));
+  c.save();
+  c.beginPath(); c.arc(x, y, rad + 7 + pulse * 6, 0, Math.PI*2);
+  c.strokeStyle = color || COL.target; c.globalAlpha = 0.35 + 0.45 * pulse; c.lineWidth = 3.2; c.stroke();
+  c.restore();
+}
+function drawBadge(c, text, x, y, fill, ink){
+  c.save();
+  c.font = "800 13px Nunito, Segoe UI, sans-serif";
+  const w = Math.max(28, c.measureText(text).width + 14);
+  D.rr(c, x - w/2, y - 11, w, 22, 8);
+  c.fillStyle = fill || COL.target; c.fill();
+  c.strokeStyle = "#b8860b"; c.lineWidth = 1.2; c.stroke();
+  D.text(c, text, x, y + 4, {size:13, weight:"800", align:"center", color: ink || "#3a2a05"});
+  c.restore();
+  return w;
+}
+function drawWrapRibbon(c, layout, wrapU, marks){
+  const min = layout.min, max = layout.max;
+  c.save();
+  c.lineJoin = "round"; c.lineCap = "round";
+  c.beginPath();
+  const steps = Math.max(24, (max - min) * 4);
+  for(let i=0;i<=steps;i++){
+    const k = min + (max - min) * (i / steps);
+    const p = ribbonPoint(k, wrapU, layout);
+    if(i===0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y);
+  }
+  c.strokeStyle = "#1d4e89"; c.lineWidth = 3.2; c.stroke();
+  const span = max - min;
+  const tickStep = span > 36 ? 3 : span > 24 ? 2 : 1;
+  for(let k=min;k<=max;k++){
+    const p = ribbonPoint(k, wrapU, layout);
+    const wrapped = Math.abs(k) <= wrapFront(wrapU, layout) + 1e-6 ? 1 : 0;
+    const gold = marks.gold.indexOf(k) !== -1;
+    const bad = marks.conflict.indexOf(k) !== -1;
+    if(k % tickStep === 0 || gold || bad || k===0){
+      const nrm = wrapped > 0.55
+        ? (function(){
+            const seat = D.clockPoint(layout.cx, layout.cy, 1, MathNT.mod(k, layout.n), layout.n);
+            const dx = seat.x - layout.cx, dy = seat.y - layout.cy;
+            const L = Math.hypot(dx, dy) || 1;
+            return {x: dx/L, y: dy/L};
+          })()
+        : {x:0, y:1};
+      c.beginPath();
+      c.moveTo(p.x - nrm.x*7, p.y - nrm.y*7);
+      c.lineTo(p.x + nrm.x*7, p.y + nrm.y*7);
+      c.strokeStyle = gold ? COL.gold : bad ? COL.conflict : "#1d4e89";
+      c.lineWidth = gold || bad ? 2.4 : 1.6;
+      c.stroke();
+      const showLab = wrapU > 0.82 ? (gold || bad || k===0) : (span <= 34 || gold || bad || k % (tickStep*2) === 0);
+      if(showLab){
+        const lx = p.x + nrm.x * (wrapped > 0.55 ? 20 : 0);
+        const ly = p.y + (wrapped > 0.55 ? nrm.y * 20 : 22);
+        D.text(c, signedN(k), lx, ly + (wrapped > 0.55 ? 4 : 0), {
+          size: gold ? 13 : 11, weight:"800", align:"center",
+          color: gold ? COL.gold : bad ? COL.conflict : "#5d6b7a"
+        });
+      }
+    }
+    if(gold || bad){
+      c.beginPath(); c.arc(p.x, p.y, gold ? 7.5 : 6.5, 0, Math.PI*2);
+      c.fillStyle = gold ? COL.target : COL.conflict; c.fill();
+      c.strokeStyle = gold ? "#b8860b" : "#8f1d1d"; c.lineWidth = 1.4; c.stroke();
+    }
+  }
+  c.restore();
+}
+
+function hopCurve(cx, cy, r, n, from, to){
+  const p0 = D.clockPoint(cx, cy, r * 0.70, from, n);
+  const p1 = D.clockPoint(cx, cy, r * 0.70, to, n);
+  const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2;
+  const qx = mx + (cx - mx) * 0.28, qy = my + (cy - my) * 0.28;
+  return {p0:p0, p1:p1, qx:qx, qy:qy};
+}
+function quadPoint(p0, qx, qy, p1, u){
+  const a = (1-u)*(1-u), b = 2*(1-u)*u, d = u*u;
+  return {x: a*p0.x + b*qx + d*p1.x, y: a*p0.y + b*qy + d*p1.y};
+}
+function drawPartialHop(c, curve, u, color){
+  const steps = Math.max(8, Math.round(18 * u));
+  c.save();
+  c.beginPath();
+  for(let i=0;i<=steps;i++){
+    const p = quadPoint(curve.p0, curve.qx, curve.qy, curve.p1, (i/steps) * u);
+    if(i===0) c.moveTo(p.x, p.y); else c.lineTo(p.x, p.y);
+  }
+  c.strokeStyle = color || COL.visit; c.lineWidth = 2.6; c.stroke();
+  const tip = quadPoint(curve.p0, curve.qx, curve.qy, curve.p1, u);
+  c.beginPath(); c.arc(tip.x, tip.y, 6.5, 0, Math.PI*2);
+  c.fillStyle = COL.target; c.fill();
+  c.strokeStyle = "#123056"; c.lineWidth = 1.3; c.stroke();
+  c.restore();
+  return tip;
+}
+function hopProgress(path, u){
+  const hops = Math.max(0, path.length - 1);
+  if(hops === 0) return {from:path[0]||0, to:path[0]||0, hopU:1, hopIndex:0, landed:[path[0]||0], done:true, current:path[0]||0, k:0};
+  const x = clamp(u, 0, 1) * hops;
+  let hopIndex = Math.min(hops - 1, Math.floor(x + 1e-9));
+  let hopU = u >= 1 ? 1 : clamp(x - hopIndex, 0, 1);
+  if(u >= 1){ hopIndex = hops - 1; hopU = 1; }
+  const from = path[hopIndex];
+  const to = path[hopIndex + 1];
+  const landed = path.slice(0, hopU >= 0.999 ? hopIndex + 2 : hopIndex + 1);
+  return {
+    from: from, to: to, hopU: hopU, hopIndex: hopIndex,
+    landed: landed, done: u >= 1,
+    current: hopU >= 0.999 ? to : from,
+    k: hopU >= 0.999 ? hopIndex + 1 : hopIndex
+  };
+}
+function uniqueSeats(list){
+  const out = [];
+  list.forEach(v=>{ if(out.indexOf(v) === -1) out.push(v); });
+  return out;
+}
+function drawJumpClock(c, opt){
+  const n = opt.n, cx = opt.cx, cy = opt.cy, r = opt.r;
+  const path = opt.path;
+  const st = hopProgress(path, opt.u);
+  const visited = uniqueSeats(st.landed);
+  const showMiss = !!opt.showMiss && st.done;
+  const goal = opt.goal;
+  c.save();
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI*2);
+  c.strokeStyle = st.done && opt.match ? COL.match : "#1d4e89";
+  c.lineWidth = 3; c.stroke();
+  for(let i=0;i<st.hopIndex;i++){
+    const curve = hopCurve(cx, cy, r, n, path[i], path[i+1]);
+    c.beginPath();
+    c.moveTo(curve.p0.x, curve.p0.y);
+    c.quadraticCurveTo(curve.qx, curve.qy, curve.p1.x, curve.p1.y);
+    c.strokeStyle = "rgba(14,138,134,.55)"; c.lineWidth = 2.1; c.stroke();
+  }
+  if(!st.done || st.hopU < 1){
+    if(opt.u > 0){
+      const curve = hopCurve(cx, cy, r, n, st.from, st.to);
+      drawPartialHop(c, curve, Math.max(0.04, st.hopU), COL.visit);
+    }
+  } else if(st.done){
+    const curve = hopCurve(cx, cy, r, n, st.from, st.to);
+    c.beginPath();
+    c.moveTo(curve.p0.x, curve.p0.y);
+    c.quadraticCurveTo(curve.qx, curve.qy, curve.p1.x, curve.p1.y);
+    c.strokeStyle = "rgba(14,138,134,.55)"; c.lineWidth = 2.1; c.stroke();
+  }
+  if(typeof goal === "number"){
+    const g = D.clockPoint(cx, cy, r, goal, n);
+    c.beginPath(); c.arc(g.x, g.y, Math.max(16, r*0.22), 0, Math.PI*2);
+    c.strokeStyle = COL.target; c.lineWidth = 3; c.stroke();
+    if(opt.pulseGoal) drawPulseRing(c, g.x, g.y, Math.max(16, r*0.18), opt.t || 0, COL.target);
+  }
+  const seatR = Math.max(10, Math.min(18, r * 0.18));
+  for(let k=0;k<n;k++){
+    const p = D.clockPoint(cx, cy, r, k, n);
+    const on = k === st.current;
+    const vis = visited.indexOf(k) !== -1;
+    const miss = showMiss && !vis;
+    const isGoal = typeof goal === "number" && k === goal;
+    c.beginPath(); c.arc(p.x, p.y, seatR, 0, Math.PI*2);
+    c.fillStyle = on ? COL.residue : vis ? "#d7f3ef" : miss ? "#fdecec" : "#fffdf8";
+    c.fill();
+    c.strokeStyle = on ? "#123056" : isGoal ? "#b8860b" : miss ? COL.conflict : vis ? "#0e8a86" : "#c9b89a";
+    c.lineWidth = isGoal || on ? 2 : 1.4; c.stroke();
+    D.text(c, D.N(k), p.x, p.y + 5, {size: Math.max(11, seatR - 2), weight:"800", align:"center", color: on ? "#fff" : miss ? COL.conflict : "#1d2733"});
+  }
+  if(opt.label) D.text(c, opt.label, cx, cy + r + 26, {size:15, weight:"800", align:"center", color:COL.ink});
+  if(opt.sub) D.text(c, opt.sub, cx, cy + r + 46, {size:13, weight:"700", align:"center", color:"#5d6b7a"});
+  c.restore();
+  return {state:st, visited:visited};
+}
+function jumpPath(step, n, close){
+  const seats = MathNT.jumpSeats(step, n);
+  return close ? seats.concat([0]) : seats;
+}
+function inverseHopPack(a, n){
+  const hops = [];
+  let x = 0;
+  const path = [0];
+  for(let k=1;k<=n;k++){
+    x = MathNT.mod(x + a, n);
+    hops.push({k:k, seat:x});
+    path.push(x);
+    if(x === 1) return {hops:hops, path:path, inv:k, ok:true};
+    if(x === 0) return {hops:hops, path:path, inv:null, ok:false};
+  }
+  return {hops:hops, path:path, inv:null, ok:false};
+}
+function drawInvTable(c, x, y, w, pack, shown, hitInv, a, n){
+  const rows = pack.hops.length;
+  const cols = rows > 10 ? 2 : 1;
+  const rowH = rows > 16 ? 16 : rows > 10 ? 18 : rows > 8 ? 20 : 24;
+  const visRows = Math.ceil(Math.max(1, rows) / cols);
+  const h = 36 + visRows * rowH + 8;
+  D.card(c, x, y, w, h, 14, "#fffdf8", "#e4dccb");
+  D.text(c, T("Jump table", "جدول پرش‌ها"), x+14, y+22, {size:14, weight:"800", color:COL.ink});
+  const use = Math.min(shown, rows);
+  const colW = (w - 20) / cols;
+  for(let i=0;i<use;i++){
+    const row = pack.hops[i];
+    const col = cols === 1 ? 0 : Math.floor(i / visRows);
+    const rr = cols === 1 ? i : i % visRows;
+    const xx = x + 8 + col * colW;
+    const yy = y + 36 + rr * rowH;
+    const gold = hitInv && pack.ok && row.k === pack.inv;
+    if(gold){
+      D.rr(c, xx, yy-14, colW-8, rowH-2, 7);
+      c.fillStyle = "#fff3cc"; c.fill();
+    }
+    const line = row.k + " → " + a + "×" + row.k + " ≡ " + row.seat + (gold ? T(" ← inv", " ← وارون") : "");
+    D.text(c, line, xx+8, yy, {size: rowH > 20 ? 14 : 12, weight:"800", color: gold ? "#7a4b00" : COL.ink});
+  }
   return h;
 }
 
@@ -311,80 +619,122 @@ function legend(c, items, x, y){
   });
 }
 
+function classWrapU(t, b){
+  if(isSlides() || reduced()){
+    if(b <= 0) return 0;
+    if(b === 1) return 0.58;
+    return 1;
+  }
+  if(t < 4.6) return 0;
+  return D.progress(t, 4.8, 14.4);
+}
 function drawClass(c, t){
   D.workshop(c, W, H);
   const b = beatIndex(t, 0);
   const live = state.c1Touched;
-  const a = live ? state.c1a : (b>=3 ? 7 : b>=2 ? 19 : b>=1 ? -3 : 19);
+  const a = live ? state.c1a : 19;
   const n = live ? state.c1n : 11;
-  const pack = divmodSigned(a, n);
-  D.text(c, T("Wrap the number line onto a clock", "خط عدد را روی ساعت بپیچید"), 40, 40, {size:22, weight:"800", color:COL.ink});
+  const win = classRange(a, n);
+  const pack = win.pack;
+  const r = pack.r;
+  const wrapU = live && (isSlides() || reduced()) ? 1 : classWrapU(t, live ? Math.max(b, t>=4.6 ? b : 0) : b);
+  const wrapLive = live ? ((isSlides() || reduced()) ? 1 : (t < 0.4 ? 0 : D.progress(t, 0.5, Math.max(6, scenes[0].dur - 2)))) : wrapU;
+  const uWrap = live ? wrapLive : wrapU;
+  D.text(c, T("Wrap the number line onto a clock", "خط عدد را روی ساعت بپیچید"), 40, 36, {size:22, weight:"800", color:COL.ink});
   legend(c, [
     {color:COL.residue, label:T("current seat","جایگاه جاری")},
-    {color:COL.target, label:T("class / target","کلاس / هدف")},
+    {color:COL.target, label:T("same class","همان کلاس")},
     {color:COL.conflict, label:T("non-example","ناجوری")}
-  ], 40, 56);
+  ], 40, 50);
 
-  const min = live ? Math.min(-n, a-2, -2) : -16;
-  const max = live ? Math.max(2*n, a+2, n+2) : 32;
-  const marks = [];
-  if(!live){
-    marks.push({v:-3, color: b>=1 ? COL.gold : "#94a3b8", label: signedN(-3)});
-    marks.push({v:8, color: COL.residue, label: signedN(8)});
-    marks.push({v:19, color: b>=2 ? COL.gold : "#94a3b8", label: signedN(19)});
-    if(b>=3) marks.push({v:7, color: COL.conflict, label: signedN(7)});
-  } else {
-    marks.push({v:a, color:COL.gold, label: signedN(a)});
-    marks.push({v:pack.r, color:COL.residue, label: signedN(pack.r)});
-  }
-  drawNumberLine(c, 50, 150, 1100, min, max, marks);
+  const gold = [pack.neg, r, pack.pos];
+  if(uWrap > 0.78) gold.push(pack.pos2);
+  const miss = (!live && n===11 && r===8) ? 7 : classNonExample(r, n);
+  const showMiss = (!live && b>=3) || (live && uWrap > 0.92);
+  const conflict = showMiss ? [miss] : [];
+  const cx = 360, cy = 400, R = 124;
+  const reachMax = Math.max(-win.min, win.max);
+  const spacing = Math.min(28, 300 / Math.max(1, -win.min), 780 / Math.max(1, win.max));
+  const layout = {
+    min: win.min, max: win.max, n:n, cx:cx, cy:cy, R:R,
+    spacing: spacing,
+    reachMax: reachMax
+  };
 
-  const showA = live ? a : (b===0 ? 19 : b===1 ? -3 : b===2 ? 19 : 7);
-  const showPack = divmodSigned(showA, n);
-  const u = beatProgress(t, 0, b);
-  let walk = showPack.r;
-  if(!live && !isSlides() && !reduced()){
-    if(b===1){
-      const steps = 3;
-      walk = MathNT.mod(0 - Math.round(Math.min(1, u/0.72) * steps), n);
-    } else if(b===2){
-      walk = MathNT.mod(Math.round(Math.min(1, u/0.72) * 19), n);
-    }
-  }
-  const current = (!live && (b===1 || b===2) && u < 1) ? walk : showPack.r;
-  const highlight = [];
-  if(!live){
-    highlight.push(8);
-    if(b>=3) highlight.push(7);
-  } else highlight.push(pack.r);
+  const frontNow = wrapFront(uWrap, layout);
+  const landedNeg = Math.abs(pack.neg) <= frontNow + 0.05;
+  const landedR = Math.abs(r) <= frontNow + 0.05;
+  const landedPos = Math.abs(pack.pos) <= frontNow + 0.05;
+  const landedPos2 = Math.abs(pack.pos2) <= frontNow + 0.05;
+  const chips = [];
+  if(landedNeg) chips.push(pack.neg);
+  if(landedR) chips.push(r);
+  if(landedPos) chips.push(pack.pos);
+  if(landedPos2 && gold.indexOf(pack.pos2)!==-1) chips.push(pack.pos2);
+
+  let current = 0;
+  if(uWrap <= 0) current = 0;
+  else if(uWrap < 1){
+    current = MathNT.mod(Math.round(frontNow), n);
+  } else current = r;
 
   drawClock(c, {
-    n:n, cx: 300, cy: 430, r: 150,
+    n:n, cx:cx, cy:cy, r:R,
     current: current,
-    target: live ? pack.r : 8,
-    highlight: highlight,
-    match: !live && b>=2 && current===8,
-    conflict: !live && b>=3 && showA===7,
+    target: r,
+    highlight: [r],
+    match: chips.length >= 2,
+    conflict: showMiss,
     label: T("mod ","پیمانهٔ ") + N(n),
     sub: T("seat ", "جایگاه ") + N(current)
   });
-
-  const lines = [];
-  if(!live){
-    if(b===0) lines.push("a ≡ b (mod n)  ⇔  same remainder  ⇔  n | (a − b)");
-    if(b>=1) lines.push("−3 = (−1) × 11 + 8", "−3 ≡ 8 (mod 11)");
-    if(b>=2) lines.push("8 = 0 × 11 + 8", "19 = 1 × 11 + 8", "19 mod 11 = 8    vs    19 ≡ −3 (mod 11)");
-    if(b>=3) lines.push("[8] = {…, −14, −3, 8, 19, 30, …}", "7 ≢ 8 (mod 11)");
-  } else {
-    lines.push(signed(a) + " = (" + signed(pack.q) + ") × " + n + " + " + pack.r);
-    lines.push(signed(a) + " ≡ " + pack.r + " (mod " + n + ")");
-    const klass = [];
-    for(let k=-2;k<=3;k++) klass.push(pack.r + k*n);
-    lines.push("[" + pack.r + "] = {…, " + klass.join(", ") + ", …}");
+  if(chips.length){
+    const seat = D.clockPoint(cx, cy, R, r, n);
+    drawPulseRing(c, seat.x, seat.y, 18, t, COL.target);
   }
-  formulaCard(c, 560, 250, 590, lines);
+
+  drawWrapRibbon(c, layout, uWrap, {gold:gold, conflict:conflict});
+
+  if(chips.length){
+    const seat = D.clockPoint(cx, cy, R, r, n);
+    const outward = {x: seat.x - cx, y: seat.y - cy};
+    const L = Math.hypot(outward.x, outward.y) || 1;
+    const bx = seat.x + (outward.x / L) * 58;
+    const by = seat.y + (outward.y / L) * 18;
+    chips.forEach((v,i)=> drawBadge(c, signedN(v), bx, by - ((chips.length-1)*13) + i*26, COL.target, "#3a2a05"));
+  }
+
+  const stage = uWrap <= 0 ? 0 : (!landedNeg && !landedR) ? 0 : (!landedPos ? 1 : (!landedPos2 ? 2 : 3));
+  const lines = [];
+  if(uWrap <= 0 && !live){
+    lines.push("a ≡ b (mod n)  ⇔  same remainder  ⇔  n | (a − b)");
+    lines.push(T("Gold marks share one seat after wrapping.","علامت‌های طلایی پس از پیچیدن یک جایگاه دارند."));
+  }
+  if(stage >= 1 || landedNeg){
+    lines.push(signed(pack.neg) + " = (−1) × " + n + " + " + r);
+    lines.push(classChainText(r, n, Math.max(1, stage)));
+  }
+  if(stage >= 2 || landedR){
+    lines.push(signed(r) + " = 0 × " + n + " + " + r);
+    lines.push(signed(pack.pos) + " = 1 × " + n + " + " + r);
+  }
+  if(stage >= 3 || landedPos2){
+    lines.push(signed(pack.pos2) + " = 2 × " + n + " + " + r);
+    lines.push("[" + r + "] = {…, " + pack.farNeg + ", " + pack.neg + ", " + r + ", " + pack.pos + ", " + pack.pos2 + ", …}");
+  }
+  if(showMiss) lines.push(miss + " ≢ " + r + " (mod " + n + ")");
+  if(live && stage < 1){
+    lines.push(signed(a) + " = (" + signed(pack.q) + ") × " + n + " + " + r);
+  }
+  if(!lines.length) lines.push(classChainText(r, n, 1));
+  formulaCard(c, 700, 318, 460, lines, "#fffdf8", 14);
 }
 
+function arithJumpU(t, live){
+  if(isSlides() || reduced()) return 1;
+  if(live) return D.progress(t, 0.25, Math.max(4, scenes[1].dur - 1.2));
+  return beatProgress(t, 1, 2);
+}
 function drawArith(c, t){
   D.workshop(c, W, H);
   const b = beatIndex(t, 1);
@@ -393,16 +743,26 @@ function drawArith(c, t){
 
   if(live){
     const a = state.c2a, n = state.c2n;
-    const seats = MathNT.jumpSeats(a, n);
-    const u = isSlides() || reduced() ? 1 : D.progress(t, 0.2, Math.max(2, scenes[1].dur-1));
-    const shown = Math.max(1, Math.round(u * seats.length));
-    const visited = seats.slice(0, shown);
-    const current = visited[visited.length-1];
-    drawClock(c, {n:n, cx:320, cy:380, r:170, current:current, highlight:visited, visited:visited, label:T("step ","گام ")+N(a)+T(" on "," روی ")+N(n), sub:N(visited.length)+" / "+N(seats.length)+T(" seats"," جایگاه")});
-    formulaCard(c, 620, 220, 520, [
-      "gcd(" + a + ", " + n + ") = " + MathNT.gcd(a,n),
-      "seats visited = n / gcd = " + seats.length,
-      "path: " + seats.join(" → ") + " → 0"
+    const path = jumpPath(a, n, true);
+    const u = arithJumpU(t, true);
+    const g = MathNT.gcd(a, n);
+    const drawn = drawJumpClock(c, {
+      n:n, cx:320, cy:360, r:168, step:a, path:path, u:u, t:t,
+      showMiss: g>1, match: u>=1 && g===1,
+      label: T("step ","گام ")+N(a)+T(" on "," روی ")+N(n),
+      sub: N(uniqueSeats(hopProgress(path,u).landed).filter(s=>s!==0 || hopProgress(path,u).landed.length===1).length) + " / " + N(MathNT.jumpCount(a,n)) + T(" seats"," جایگاه")
+    });
+    const vis = uniqueSeats(drawn.state.landed.filter((s,i,arr)=> !(s===0 && i===arr.length-1 && drawn.state.done)));
+    const count = drawn.state.done ? MathNT.jumpCount(a,n) : vis.length;
+    D.text(c, N(count) + " / " + N(MathNT.jumpCount(a,n)) + T(" seats visited"," جایگاه دیده‌شده"), 320, 560, {size:15, weight:"800", align:"center", color:COL.ink});
+    const hopLabel = drawn.state.k <= 0
+      ? T("Start at 0", "شروع از ۰")
+      : T("Jump ","پرش ") + drawn.state.k + ": " + drawn.state.from + " → " + drawn.state.to;
+    formulaCard(c, 620, 180, 520, [
+      "gcd(" + a + ", " + n + ") = " + g,
+      "seats visited = n / gcd = " + MathNT.jumpCount(a,n),
+      hopLabel,
+      "path: " + MathNT.jumpSeats(a,n).join(" → ") + " → 0"
     ]);
     return;
   }
@@ -439,14 +799,22 @@ function drawArith(c, t){
   }
 
   if(b===2){
-    const u = beatProgress(t, 1, 2);
-    const seats11 = MathNT.jumpSeats(7, 11);
-    const seats10 = MathNT.jumpSeats(4, 10);
-    const k11 = Math.max(1, Math.round(u * seats11.length));
-    const k10 = Math.max(1, Math.round(u * seats10.length));
-    drawClock(c, {n:11, cx:300, cy:390, r:155, current:seats11[k11-1], visited:seats11.slice(0,k11), highlight:seats11.slice(0,k11), match:k11===11, label:"step 7 on 11", sub:k11+" / 11 seats"});
-    drawClock(c, {n:10, cx:860, cy:390, r:155, current:seats10[k10-1], visited:seats10.slice(0,k10), highlight:seats10.slice(0,k10), label:"step 4 on 10", sub:k10+" / 5 seats"});
-    formulaCard(c, 430, 600, 340, ["n / gcd(a, n)"]);
+    const u = arithJumpU(t, false);
+    const path11 = jumpPath(7, 11, true);
+    const path10 = jumpPath(4, 10, true);
+    const d11 = drawJumpClock(c, {
+      n:11, cx:300, cy:360, r:150, path:path11, u:u, t:t, match:u>=1,
+      label:T("step 7 on 11","گام ۷ روی ۱۱"),
+      sub: uniqueSeats(hopProgress(path11,u).landed).length + " / 11"
+    });
+    const d10 = drawJumpClock(c, {
+      n:10, cx:860, cy:360, r:150, path:path10, u:u, t:t, showMiss:true,
+      label:T("step 4 on 10","گام ۴ روی ۱۰"),
+      sub: uniqueSeats(hopProgress(path10,u).landed.filter((s,i,arr)=> !(s===0 && i===arr.length-1 && u>=1))).length + " / 5"
+    });
+    const h11 = d11.state.k<=0 ? "0" : (d11.state.from + " → " + d11.state.to);
+    const h10 = d10.state.k<=0 ? "0" : (d10.state.from + " → " + d10.state.to);
+    formulaCard(c, 400, 600, 400, ["n / gcd(a, n)", "7: " + h11 + "    4: " + h10], "#fffdf8", 15);
     return;
   }
 
@@ -455,60 +823,80 @@ function drawArith(c, t){
   formulaCard(c, 430, 600, 360, ["cancellation needs a coprime factor"]);
 }
 
+function invJumpU(t, live, b){
+  if(isSlides() || reduced()) return 1;
+  if(live) return D.progress(t, 0.3, Math.max(5, scenes[2].dur - 2));
+  if(b <= 0) return D.progress(t, 0.4, 4.5) * 0.45;
+  if(b === 1) return 0.45 + 0.55 * beatProgress(t, 2, 1);
+  return 1;
+}
 function drawInv(c, t){
   D.workshop(c, W, H);
   const b = beatIndex(t, 2);
   const live = state.c3Touched;
+  const storyFail = !live && b>=3;
   const a = live ? state.c3a : 7;
   const n = live ? state.c3n : 11;
   const g = MathNT.gcd(a, n);
-  const inv = MathNT.modInv(a, n);
-  D.text(c, T("An inverse undoes multiplication modulo n", "وارون، ضرب به پیمانهٔ n را خنثی می‌کند"), 40, 40, {size:22, weight:"800", color:COL.ink});
+  const pack = inverseHopPack(a, n);
+  const u = storyFail ? 1 : invJumpU(t, live, b);
+  D.text(c, T("An inverse undoes multiplication modulo n", "وارون، ضرب به پیمانهٔ n را خنثی می‌کند"), 40, 36, {size:22, weight:"800", color:COL.ink});
 
-  if(!live && b===2){
-    const steps = MathNT.euclidSteps(11, 7).steps;
-    const u = beatProgress(t, 2, 2);
-    const shown = Math.max(1, Math.round(u * (steps.length + 2)));
-    const lines = [];
-    steps.forEach((s,i)=>{ if(shown>i) lines.push(s.a + " = " + s.q + "·" + s.b + " + " + s.r); });
-    if(shown>steps.length) lines.push("1 = 4 − 1·3 = 4 − 1·(7 − 1·4) = 2·4 − 1·7");
-    if(shown>steps.length+1) lines.push("1 = 2·(11 − 1·7) − 1·7 = 7(−3) + 11(2)");
-    formulaCard(c, 60, 80, 700, lines);
-    formulaCard(c, 790, 80, 350, ["7⁻¹ ≡ −3 ≡ 8 (mod 11)", "7 × 8 = 56 ≡ 1 (mod 11)"], "#eefaf1");
-    drawClock(c, {n:11, cx:320, cy:470, r:140, current:8, target:1, highlight:[8], match:true, label:"inverse seat 8"});
-    const perm = [];
-    for(let k=0;k<11;k++) perm.push(MathNT.mod(7*k, 11));
-    D.text(c, T("×7 permutes seats", "×۷ جایگاه‌ها را جابه‌جا می‌کند"), 560, 430, {size:16, weight:"800", color:COL.ink});
-    perm.forEach((v,i)=> D.text(c, N(i)+"→"+N(v), 560 + (i%6)*100, 470 + Math.floor(i/6)*28, {size:14, weight:"800"}));
-    return;
-  }
+  const st = hopProgress(pack.path, u);
+  const landedOn1 = pack.ok && st.done;
+  const shownRows = st.k;
+  const hopText = st.k <= 0
+    ? T("Start at 0", "شروع از ۰")
+    : T("Jump ","پرش ") + st.k + ": " + a + "×" + st.k + " ≡ " + (st.hopU>=0.999 ? st.to : st.from);
 
-  const showInv = inv;
-  drawClock(c, {
-    n:n, cx:300, cy:390, r:165,
-    current: showInv==null ? 0 : MathNT.mod(a * showInv, n),
-    target: 1,
-    highlight: showInv==null ? [] : [showInv],
-    match: showInv!=null,
-    conflict: showInv==null,
+  drawJumpClock(c, {
+    n:n, cx: 286, cy: 400, r: 148,
+    path: pack.path, u:u, t:t,
+    goal: 1, pulseGoal: landedOn1,
+    showMiss: !pack.ok, match: landedOn1,
     label: N(a) + " · x ≡ 1 (mod " + N(n) + ")",
-    sub: showInv==null ? T("no inverse","بدون وارون") : T("inverse ","وارون ") + N(showInv)
+    sub: landedOn1 ? T("Goal: 1  ·  landed","هدف: ۱  ·  رسید") : T("Goal: 1","هدف: ۱")
   });
+  D.text(c, hopText, 286, 590, {size:15, weight:"800", align:"center", color:COL.ink});
+
+  const tableH = drawInvTable(c, 560, 70, 600, pack, Math.max(shownRows, (isSlides()||reduced()) ? pack.hops.length : shownRows), landedOn1, a, n);
 
   const lines = [
     a + "x ≡ 1 (mod " + n + ")",
     "gcd(" + a + ", " + n + ") = " + g
   ];
-  if(showInv==null) lines.push("no inverse, because gcd ≠ 1");
-  else {
-    lines.push(a + " × " + showInv + " ≡ 1 (mod " + n + ")");
-    if(!live && b>=3) lines.push("7x ≡ 3  ⇒  x ≡ 8 × 3 ≡ 2 (mod 11)");
+  if(landedOn1){
+    lines.push(pack.inv + T(" jumps of "," پرش از ") + a + T(" land on 1"," به ۱ می‌رسند"));
+    lines.push(a + "⁻¹ ≡ " + pack.inv + " (mod " + n + ")");
+  } else if(!pack.ok && st.done){
+    lines.push(T("cycled back to 0 without hitting 1","بدون رسیدن به ۱ به ۰ برگشت"));
+    lines.push(T("no inverse, because gcd ≠ 1","وارون ندارد، چون ب‌م‌م ≠ ۱"));
+  } else {
+    lines.push(T("Watch the jumps land, then read k.","فرود پرش‌ها را ببینید، سپس k را بخوانید."));
   }
-  if(!live && b>=3) lines.push("4 mod 10: gcd(4, 10) = 2, no inverse");
-  formulaCard(c, 580, 180, 560, lines, showInv==null ? "#fdecec" : "#fffdf8");
+  let cardY = 70 + tableH + 10;
+  if(!live && b===2){
+    const steps = MathNT.euclidSteps(11, 7).steps;
+    const eu = beatProgress(t, 2, 2);
+    const shown = Math.max(1, Math.round(eu * (steps.length + 2)));
+    const elines = [];
+    steps.forEach((s,i)=>{ if(shown>i) elines.push(s.a + " = " + s.q + "·" + s.b + " + " + s.r); });
+    if(shown>steps.length) elines.push("1 = 2·4 − 1·7");
+    if(shown>steps.length+1) elines.push("7(−3) + 11(2) = 1");
+    cardY += formulaCard(c, 560, cardY, 600, elines, "#f8fbff", 13) + 8;
+  }
+  formulaCard(c, 560, cardY, 600, lines, landedOn1 ? "#eefaf1" : (!pack.ok && st.done ? "#fdecec" : "#fffdf8"), 14);
 
   if(!live && b>=3){
-    drawClock(c, {n:10, cx:860, cy:520, r:90, current:4, conflict:true, label:"4 mod 10"});
+    const fail = inverseHopPack(4, 10);
+    const fu = (isSlides() || reduced()) ? 1 : beatProgress(t, 2, 3);
+    drawJumpClock(c, {
+      n:10, cx: 980, cy: 560, r: 78,
+      path: fail.path, u: fu, t:t,
+      goal: 1, showMiss: true, match: false,
+      label: T("4 mod 10: skips 1","۴ پیمانهٔ ۱۰: از ۱ می‌گذرد")
+    });
+    D.text(c, T("×7 permutes seats; ×8 reverses. 7x ≡ 3 ⇒ x ≡ 2", "×۷ جایگاه‌ها را جابه‌جا می‌کند؛ ×۸ برمی‌گرداند. ۷x ≡ ۳ ⇒ x ≡ ۲"), 40, 668, {size:14, weight:"800", color:COL.ink});
   }
 }
 
@@ -773,15 +1161,40 @@ function liveBuildBeat(html, i){
   return html;
 }
 
+function stageFirstOn(){
+  return !isMobile() && !isSlides();
+}
+function beatHtml(i){
+  const s = scenes[sceneIndex];
+  let html = lang==="fa" ? FA_BEATS[sceneIndex][i] : isolateEn(s.beats[i].html);
+  if(sceneIndex===5) html = liveBuildBeat(html, i);
+  return html;
+}
+function syncStageCaption(){
+  const cap = document.getElementById("stageCap");
+  const body = document.getElementById("stageCapBody");
+  if(!cap || !body) return;
+  const on = stageFirstOn();
+  document.body.classList.toggle("stage-first", on);
+  cap.hidden = !on;
+  if(!on) return;
+  const i = currentBeatIndex();
+  const key = sceneIndex + ":" + i + ":" + lang;
+  if(cap.dataset.key !== key){
+    cap.dataset.key = key;
+    body.innerHTML = beatHtml(i);
+    cap.classList.remove("in");
+    void cap.offsetWidth;
+    cap.classList.add("in");
+  }
+}
 function renderNotes(){
   const s = scenes[sceneIndex];
   document.documentElement.style.setProperty("--accent", COLORS[sceneIndex % COLORS.length]);
   document.getElementById("kicker").textContent = U().sceneOf(sceneIndex+1) + " · " + U().groups[s.group];
   document.getElementById("sceneTitle").textContent = lang==="fa" ? FA_TITLE[sceneIndex] : s.title;
   beatsEl.innerHTML = s.beats.map((b,i)=>{
-    let html = lang==="fa" ? FA_BEATS[sceneIndex][i] : isolateEn(b.html);
-    if(sceneIndex===5) html = liveBuildBeat(html, i);
-    return '<div class="beat '+(b.cls||"")+'" data-i="'+i+'">'+html+'</div>';
+    return '<div class="beat '+(b.cls||"")+'" data-i="'+i+'">'+beatHtml(i)+'</div>';
   }).join("");
   updateBeats();
   renderParams();
@@ -791,16 +1204,50 @@ function renderNotes(){
 
 function updateBeats(){
   const s = scenes[sceneIndex];
+  const stage = stageFirstOn();
+  const cur = currentBeatIndex();
   let latest = null;
+  let loggedCount = 0;
   beatsEl.querySelectorAll(".beat").forEach((node,i)=>{
-    const on = sceneTime >= s.beats[i].at;
-    node.classList.toggle("on", on);
-    if(on) latest = node;
+    if(stage){
+      const logged = i < cur;
+      node.classList.toggle("on", logged);
+      node.classList.toggle("logged", logged);
+      node.classList.toggle("stage-hidden", !logged);
+      if(logged){
+        loggedCount += 1;
+        latest = node;
+        if(node.dataset.logged !== "1"){
+          node.dataset.logged = "1";
+          node.classList.remove("just-logged");
+          void node.offsetWidth;
+          node.classList.add("just-logged");
+        }
+      }
+    } else {
+      node.classList.remove("stage-hidden", "logged", "just-logged");
+      const on = sceneTime >= s.beats[i].at;
+      node.classList.toggle("on", on);
+      if(on) latest = node;
+    }
   });
+  let empty = document.getElementById("recapEmpty");
+  if(stage && loggedCount === 0){
+    if(!empty){
+      empty = document.createElement("p");
+      empty.id = "recapEmpty";
+      empty.className = "recap-empty";
+      beatsEl.appendChild(empty);
+    }
+    empty.textContent = T("Earlier notes settle here as the stage advances.", "با پیشروی صحنه، یادداشت‌های قبلی اینجا جمع می‌شوند.");
+  } else if(empty){
+    empty.remove();
+  }
   if(latest && latest.dataset.seen !== "1"){
     latest.dataset.seen = "1";
     if(!isMobile()) latest.scrollIntoView({block:"nearest"});
   }
+  syncStageCaption();
   mSyncCaption();
 }
 
@@ -858,7 +1305,7 @@ function renderParams(){
     html += '<div class="ctrl-bar"><div class="num-row">'+field("c1a", T("Integer a","عدد صحیح a"), state.c1a)+field("c1n", T("Modulus n","پیمانه n"), state.c1n)+'</div>';
     html += '<div class="picks"><button type="button" id="c1Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
     const p = divmodSigned(state.c1a, state.c1n);
-    html += '<p class="live math" dir="ltr">'+signed(state.c1a)+' ≡ '+p.r+' (mod '+state.c1n+')</p>';
+    html += '<p class="live math" dir="ltr">'+classChainText(p.r, state.c1n, 3)+'</p>';
   } else if(sid==="arith"){
     html += '<div class="ctrl-bar"><div class="num-row">'+field("c2a", T("Step a","گام a"), state.c2a)+field("c2n", T("Modulus n","پیمانه n"), state.c2n)+'</div>';
     html += '<div class="picks"><button type="button" id="c2Reset">'+T("Reset","بازنشانی")+'</button></div></div>';
@@ -1113,11 +1560,15 @@ function drawScene(){
   const dpr = canvas._dpr || 1;
   const cssW = canvas._cssW || canvas.clientWidth;
   const cssH = canvas._cssH || canvas.clientHeight;
+  syncStageCaption();
+  const cap = document.getElementById("stageCap");
+  const capH = (stageFirstOn() && cap && !cap.hidden) ? Math.ceil(cap.getBoundingClientRect().height) + 18 : 0;
+  const availH = Math.max(120, cssH - capH);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
   if(v === "full"){
-    const s = Math.min(cssW / W, cssH / H);
-    const ox = (cssW - W*s)/2, oy = (cssH - H*s)/2;
+    const s = Math.min(cssW / W, availH / H);
+    const ox = (cssW - W*s)/2, oy = (availH - H*s)/2;
     ctx.setTransform(dpr*s, 0, 0, dpr*s, dpr*ox, dpr*oy);
     paintStage();
   } else {
@@ -1171,6 +1622,8 @@ function goScene(i, autoplay){
   sceneIndex = (i + scenes.length) % scenes.length;
   sceneTime = 0; prevTime = 0; playing = !!autoplay;
   clearInvalid();
+  const cap = document.getElementById("stageCap");
+  if(cap) cap.dataset.key = "";
   renderNotes(); updatePlayBtn(); Snd.reveal(); drawScene();
 }
 function goSlide(si, bi){
@@ -1212,6 +1665,8 @@ function setLang(next){
 }
 function setViewMode(next){
   viewMode = next === "slides" ? "slides" : "animate";
+  const cap = document.getElementById("stageCap");
+  if(cap) cap.dataset.key = "";
   if(isSlides()){ playing = false; stopLoop(); goSlide(sceneIndex, currentBeatIndex()); }
   else { stopLoop(); sceneTime = 0; prevTime = 0; playing = false; renderNotes(); updatePlayBtn(); startLoop(); drawScene(); }
 }

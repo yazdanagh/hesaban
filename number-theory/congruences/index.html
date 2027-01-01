@@ -78,30 +78,107 @@
   padding:7px 9px;font-size:12.5px;font-weight:800;color:#7a4b00;line-height:1.35;
 }
 .beats, .beat, .beat p, .beat h3, .beat li{overflow-wrap:break-word;max-width:100%}
-.notes-head{padding:6px 10px 5px}
-.notes h2{font-size:17px;margin:2px 0 0}
-.beats{padding:5px 8px 4px;gap:3px;overflow:hidden}
-.beat{padding:4px 7px;border-radius:9px}
-.beat h3{font-size:12.5px;margin:0 0 1px}
-.beat p{font-size:12.5px;line-height:1.28}
-html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.32}
-.handoff{align-items:center}
-.handoff p{margin:0;font-size:12px;font-weight:800;color:#334155;flex:1 1 140px}
-.controls-side, .notes .controls-side{
-  overflow:hidden;padding:5px 8px 6px;gap:5px;
+.stage-controls{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  min-height:42px;padding:5px 10px;border-top:1px solid var(--line);
+  background:#fffdf8;overflow-x:auto;overflow-y:hidden;
 }
-.ctrl-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
-.ctrl-bar .num-row{flex:1 1 160px;min-width:0}
-.ctrl-bar .picks, .ctrl-bar .side-actions{flex:0 1 auto}
-.side-actions{display:flex;gap:6px;flex-wrap:wrap}
-.side-actions .btn, .picks button{min-height:32px}
-#nextLessonBtn{align-self:flex-start;text-decoration:none}
-html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .legend-mini, html[lang="fa"] .err, html[lang="fa"] .live, html[lang="fa"] .note-warn{
+.stage-controls.is-empty{display:none}
+.stage-controls .ctrl-bar, .stage-controls .picks, .stage-controls .num-row{
+  display:flex;align-items:center;gap:6px;flex:0 0 auto;
+}
+.stage-controls .num-row, .stage-controls .num-row.three, .stage-controls .num-row.four{
+  display:flex;grid-template-columns:none;
+}
+.stage-controls .num-field{flex-direction:row;align-items:center;gap:5px}
+.stage-controls .num-field span{white-space:nowrap}
+.stage-controls .num-field input{width:52px;padding:4px 6px;font-size:14px}
+.stage-controls .reset-ico, .stage-controls .next-ico{
+  width:32px;height:32px;min-width:32px;padding:0;border-radius:10px;
+  display:inline-grid;place-items:center;flex:0 0 auto;
+}
+.stage-controls .reset-ico svg, .stage-controls .next-ico svg{width:16px;height:16px;display:block}
+.stage-controls .param{
+  display:flex;align-items:center;gap:6px;min-width:132px;grid-template-columns:none;
+  font-size:12px;
+}
+.stage-controls .param input[type=range]{width:88px}
+.stage-controls .picks button{min-height:30px;padding:4px 8px}
+.stage-controls .err{flex:1 1 auto;padding:4px 8px;font-size:12px}
+.notes-head{padding:12px 16px 8px}
+.notes h2{font-size:21px;margin:4px 0 0;line-height:1.25}
+.beat-meta{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 16px 0;
+}
+.beat-step{
+  flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  min-width:52px;padding:3px 9px;border-radius:999px;
+  background:#123056;color:#fff;font-size:12.5px;font-weight:800;
+  font-variant-numeric:tabular-nums;
+}
+.beat-dots{display:inline-flex;align-items:center;gap:7px}
+.beat-dots button{
+  width:11px;height:11px;border-radius:50%;border:0;padding:0;background:#d8cfbf;cursor:pointer;
+}
+.beat-dots button.seen{background:color-mix(in srgb, var(--accent,#1d4e89) 45%, #fff)}
+.beat-dots button.cur{background:var(--accent,#1d4e89);transform:scale(1.28)}
+.beats{padding:10px 16px 14px;overflow:hidden;gap:0}
+.beat, .beat.on, html[dir="rtl"] .beat, html[dir="rtl"] .beat.on{
+  display:block;opacity:1;transform:none;clip-path:none;animation:none;
+  padding:0 0 10px;border-radius:14px;overflow:hidden;
+}
+.beat h3{
+  margin:0 0 8px;padding:10px 12px 8px;
+  font-family:"Fraunces",Georgia,serif;
+  font-size:1.2rem;line-height:1.25;font-weight:800;
+  color:var(--accent,#1d4e89);
+  background:color-mix(in srgb, var(--accent,#1d4e89) 12%, #fff);
+  border-bottom:1px solid color-mix(in srgb, var(--accent,#1d4e89) 30%, #efe6d6);
+  border-inline-start:4px solid var(--accent,#1d4e89);
+}
+.beat p, .beat li{font-size:1.08rem;line-height:1.55;font-weight:700;color:#1d2733;margin:0;padding:0 12px}
+.beat .math{font-weight:800}
+.beat .work{
+  margin:8px 12px 0;padding-top:8px;border-top:1px solid #efe6d6;
+  display:flex;flex-direction:column;gap:3px;
+}
+.beat .work .math{
+  display:block;font-family:"Fraunces",Georgia,serif;
+  font-size:1.02rem;line-height:1.4;font-weight:800;color:#123056;
+}
+html[lang="fa"] .beat-step, html[lang="fa"] .beat h3, html[lang="fa"] .beat p, html[lang="fa"] .beat li, html[lang="fa"] .stage-controls{
+  font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+}
+html[lang="fa"] .beat h3{letter-spacing:0;line-height:1.45;font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.7}
+.notes .m-capbar{display:none !important}
+html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
 @media (max-width:768px){
-  .notes .controls-side{padding:8px 10px;gap:8px}
-  .side-actions .btn, .picks button{min-height:40px}
+  .canvas-wrap, .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{
+    max-height:34dvh;aspect-ratio:5/3;
+  }
+  .stage-controls{min-height:36px;padding:3px 6px;gap:4px}
+  .stage-controls .ctrl-bar, .stage-controls .picks, .stage-controls .num-row{gap:3px}
+  .stage-controls .num-field{gap:2px;font-size:11px}
+  .stage-controls .num-field input{width:34px;min-width:34px;padding:3px 2px;font-size:13px}
+  .stage-controls .picks button{min-height:28px;padding:3px 6px;font-size:11px}
+  .stage-controls .reset-ico, .stage-controls .next-ico{width:30px;height:30px;min-width:30px}
+  .stage-controls .param{min-width:0;gap:3px}
+  .stage-controls .param input[type=range]{width:52px}
+  .notes-head{display:block !important;padding:8px 10px 4px}
+  .notes h2{font-size:16px}
+  .beat-meta{padding:4px 10px 0}
+  .beats{display:flex !important;padding:6px 10px 8px;overflow:auto}
+  .beats .beat, html[dir="rtl"] .beats .beat{display:block !important;flex:0 0 auto;min-height:min-content}
+  .beat h3{font-size:1.02rem}
+  .beat p, .beat li{font-size:1.02rem;line-height:1.5}
+  html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.6}
+  .canvas-wrap, .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{
+    max-height:26dvh;
+  }
 }
 </style>
 </head>
@@ -127,7 +204,10 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .legend-mini
 
   <main class="stage">
     <section class="canvas-card" aria-label="Animation stage">
-      <div class="canvas-wrap"><canvas id="cv"></canvas></div>
+      <div class="canvas-wrap">
+        <canvas id="cv"></canvas>
+      </div>
+      <div class="stage-controls" id="params"></div>
       <div class="scene-progress" aria-hidden="true"><i id="prog"></i></div>
     </section>
     <aside class="notes" id="notes">
@@ -135,8 +215,11 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .legend-mini
         <div class="kicker"><i></i><span id="kicker">Scene 1 of 7</span></div>
         <h2 id="sceneTitle">Congruence &amp; Equivalence Classes</h2>
       </div>
-      <div class="beats" id="beats"></div>
-      <div class="controls-side" id="params"></div>
+      <div class="beat-meta">
+        <span class="beat-step" id="beatStep">1 / 4</span>
+        <div class="beat-dots" id="beatDots"></div>
+      </div>
+      <div class="beats" id="beats" aria-live="polite"></div>
     </aside>
   </main>
 
@@ -145,9 +228,18 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .legend-mini
       <button type="button" data-mode="animate" aria-pressed="true">Animate</button>
       <button type="button" data-mode="slides" aria-pressed="false">Slides</button>
     </div>
+    <button type="button" class="icon-btn" id="modeBtn" data-mode="animate" title="Animate" aria-label="Animate" aria-pressed="true">
+      <svg class="mode-anim" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6.5v11l9-5.5-9-5.5z" fill="currentColor"/><path d="M4.5 8.2c1.4-2.4 3.2-3.4 5.2-3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19.5 15.8c-1.4 2.4-3.2 3.4-5.2 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="mode-slides" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="7" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5h11v11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
     <div class="transport">
-      <button class="btn" id="prevBtn" title="Previous scene (Left arrow)">Previous</button>
-      <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-pressed="false">
+      <button class="btn chev" id="prevSceneBtn" type="button" title="Previous scene" aria-label="Previous scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11.2 6.2 5.4 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 6.2 12.4 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn chev" id="prevBeatBtn" type="button" title="Previous sub-slide" aria-label="Previous sub-slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6.2 8.7 12l5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn play" id="playBtn" title="Play or pause (Space)" aria-label="Play or pause" aria-pressed="false">
         <svg class="play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <path class="play-tri" d="M4.6 2.7c0-.7.8-1.1 1.4-.7l7.2 4.6c.6.4.6 1.3 0 1.7L6 13.9c-.6.4-1.4 0-1.4-.7V2.7z"/>
           <g class="pause-bars">
@@ -157,17 +249,29 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .legend-mini
         </svg>
         <span class="play-label">Play</span>
       </button>
-      <button class="btn" id="replayBtn" title="Replay this scene">Replay</button>
-      <button class="btn" id="nextBtn" title="Next scene (Right arrow)">Next</button>
-      <label class="toggle"><input type="checkbox" id="autoAdv" checked> Auto-advance</label>
+      <button class="btn" id="replayBtn" type="button" title="Replay this scene" aria-label="Replay this scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 7.2A6.6 6.6 0 1 1 5.8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.4 4.6v4.2H3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn chev" id="nextBeatBtn" type="button" title="Next sub-slide" aria-label="Next sub-slide">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.2 15.3 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="btn chev" id="nextSceneBtn" type="button" title="Next scene" aria-label="Next scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.8 6.2 11.6 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8 6.2 18.6 12l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
     <div class="speed-toggle" id="speedToggle" role="group" aria-label="Animation speed">
       <button type="button" data-speed="slow" aria-pressed="false">Slow</button>
       <button type="button" data-speed="normal" aria-pressed="true">Normal</button>
       <button type="button" data-speed="fast" aria-pressed="false">Fast</button>
     </div>
+    <button type="button" class="icon-btn" id="speedBtn" title="Speed: Normal" aria-label="Speed: Normal">
+      <span class="speed-badge">1×</span>
+    </button>
+    <button type="button" class="icon-btn" id="autoAdvBtn" title="Auto-advance" aria-label="Auto-advance" aria-pressed="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7.5v9l7-4.5-7-4.5z" fill="currentColor"/><path d="M13 7.5v9l7-4.5-7-4.5z" fill="currentColor"/></svg>
+    </button>
+    <input type="checkbox" id="autoAdv" checked hidden>
     <div class="time" id="timeLabel">0:00 / 0:20</div>
-    <div class="hint">Space play/pause · ← → scenes · M mute</div>
   </footer>
 </div>
 <script src="../shared/math.js"></script>

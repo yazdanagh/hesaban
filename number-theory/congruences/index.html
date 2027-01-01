@@ -153,50 +153,6 @@ html[lang="fa"] .beat-step, html[lang="fa"] .beat h3, html[lang="fa"] .beat p, h
 html[lang="fa"] .beat h3{letter-spacing:0;line-height:1.45;font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
 html[lang="fa"] .beat p, html[lang="fa"] .beat li{line-height:1.7}
 .notes .m-capbar{display:none !important}
-footer.bar{
-  display:flex !important;flex-wrap:nowrap !important;align-items:center;
-  justify-content:center;gap:4px;padding:6px 8px;overflow:hidden;
-}
-footer.bar .hint{display:none !important}
-.mode-toggle, .speed-toggle{
-  position:absolute !important;width:1px !important;height:1px !important;
-  overflow:hidden !important;clip:rect(0 0 0 0) !important;
-  padding:0 !important;margin:-1px !important;border:0 !important;
-}
-.transport{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex:0 0 auto}
-.transport .chev, .icon-btn, #playBtn, #replayBtn{
-  width:40px;min-width:40px;height:40px;min-height:40px;padding:0;
-  justify-content:center;border-radius:12px;flex:0 0 40px;
-}
-.transport .chev svg, .icon-btn svg, #playBtn .play-icon, #replayBtn svg{
-  width:18px;height:18px;display:block;
-}
-.transport .chev:disabled{opacity:.35;cursor:default;transform:none}
-.transport .chev:disabled:hover{transform:none}
-#playBtn{background:#f0b429;color:#3a2a05;min-width:40px}
-#playBtn .play-label{
-  position:absolute !important;width:0 !important;height:0 !important;
-  overflow:hidden !important;clip:rect(0 0 0 0) !important;
-  font-size:0 !important;color:transparent !important;
-}
-.icon-btn{
-  border:1px solid var(--line);background:#fff;color:#123056;cursor:pointer;
-  display:inline-flex;align-items:center;
-}
-.icon-btn[aria-pressed="true"], #autoAdvBtn[aria-pressed="true"]{
-  background:#1d4e89;color:#fff;border-color:transparent;
-}
-#modeBtn .mode-slides, #modeBtn[data-mode="slides"] .mode-anim{display:none}
-#modeBtn[data-mode="slides"] .mode-slides{display:block}
-#speedBtn{width:46px;min-width:46px;flex-basis:46px;font-weight:800;font-size:12px;font-variant-numeric:tabular-nums}
-#speedBtn .speed-badge{line-height:1}
-.time{white-space:nowrap;min-width:0;margin-inline-start:6px}
-body.slides-mode #speedBtn, body.slides-mode #autoAdvBtn{display:none !important}
-@media (min-width:769px){
-  footer.bar{gap:6px;padding:7px 10px;justify-content:flex-start}
-  .transport{gap:5px}
-  .time{margin-inline-start:auto}
-}
 html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
   font-family:"Vazirmatn","Vazir","IRANSans","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
 }
@@ -223,13 +179,6 @@ html[lang="fa"] .num-field, html[lang="fa"] .picks, html[lang="fa"] .err{
   .canvas-wrap, .canvas-card.m-mode-anim .canvas-wrap, .canvas-card.m-mode-graph .canvas-wrap{
     max-height:26dvh;
   }
-  footer.bar{flex-wrap:nowrap !important;justify-content:center;gap:3px;padding:5px 4px}
-  .transport{flex:0 0 auto;justify-content:center;gap:3px}
-  .transport .chev, .icon-btn, #playBtn, #replayBtn{
-    width:36px;min-width:36px;height:36px;min-height:36px;flex:0 0 36px;border-radius:10px;
-  }
-  #speedBtn{width:40px;min-width:40px;flex-basis:40px;font-size:11px}
-  .time{display:none !important}
 }
 </style>
 </head>

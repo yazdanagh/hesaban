@@ -1443,6 +1443,23 @@ function stepSlide(dir){
   else if(bi < 0){ if(si <= 0) return; si -= 1; bi = scenes[si].beats.length - 1; }
   Snd.unlock(); goSlide(si, bi);
 }
+function stepBeat(dir){
+  let si = sceneIndex, bi = currentBeatIndex() + dir;
+  if(bi >= scenes[si].beats.length){ if(si >= scenes.length-1) return; si += 1; bi = 0; }
+  else if(bi < 0){ if(si <= 0) return; si -= 1; bi = scenes[si].beats.length - 1; }
+  Snd.unlock();
+  if(isSlides()){ goSlide(si, bi); return; }
+  if(si !== sceneIndex){
+    sceneIndex = si;
+    if(scenes[sceneIndex].id==="sieve"){ state.sieveAuto = true; rebuildSieveTimeline(); }
+    renderNotes();
+  }
+  sceneTime = scenes[si].beats[bi].at;
+  prevTime = sceneTime;
+  playing = false;
+  updatePlayBtn();
+  drawScene();
+}
 function restartScene(){
   if(scenes[sceneIndex].id==="sieve"){ state.sieveAuto = true; state.sieveStep = 0; rebuildSieveTimeline(); }
   if(isSlides()){ sceneTime = keyframeTime(sceneIndex, currentBeatIndex()); playing = false; updatePlayBtn(); drawScene(); return; }
@@ -1608,8 +1625,8 @@ document.getElementById("replayBtn").addEventListener("click", ()=>{
   if(scenes[sceneIndex].id==="sieve"){ state.sieveAuto = true; state.sieveStep = 0; rebuildSieveTimeline(); }
   sceneTime = 0; prevTime = 0; playing = true; updatePlayBtn();
 });
-document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(-1); else goScene(sceneIndex-1, false); });
-document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(1); else goScene(sceneIndex+1, false); });
+document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock(); goScene(sceneIndex-1, false); });
+document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); goScene(sceneIndex+1, false); });
 document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
 window.addEventListener("resize", resize);
 
@@ -1618,7 +1635,8 @@ Player.bindPage({
   onLang: function(next){ setLang(next); },
   onMode: function(next){ setViewMode(next); },
   onSpeed: function(){ drawScene(); },
-  onSound: function(){}
+  onSound: function(){},
+  onBeat: function(dir){ stepBeat(dir); }
 });
 
 window.__HESABAN_DIV = {

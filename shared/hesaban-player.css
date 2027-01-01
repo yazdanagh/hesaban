@@ -321,3 +321,79 @@ html[lang="fa"] .mode-toggle, html[lang="fa"] .speed-toggle{font-family:"Vazirma
   body.slides-mode footer.bar .time{display:block;font-size:12px}
   body.slides-mode .transport{flex:1 1 auto}
 }
+
+/* Single-row icon player. Overrides the older wrapping transport chrome. */
+footer.bar.icon-bar{
+  display:flex !important;flex-wrap:nowrap !important;align-items:center;
+  justify-content:center;gap:4px;padding:6px 8px;overflow:hidden;
+}
+footer.bar.icon-bar .hint,
+footer.bar.icon-bar .toggle,
+footer.bar.icon-bar .mode-toggle,
+footer.bar.icon-bar .speed-toggle{
+  position:absolute !important;width:1px !important;height:1px !important;
+  overflow:hidden !important;clip:rect(0 0 0 0) !important;
+  padding:0 !important;margin:-1px !important;border:0 !important;
+}
+footer.bar.icon-bar .transport{
+  display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex:0 0 auto;
+}
+footer.bar.icon-bar .transport .chev,
+footer.bar.icon-bar .icon-btn,
+footer.bar.icon-bar #playBtn,
+footer.bar.icon-bar #replayBtn{
+  width:40px;min-width:40px;height:40px;min-height:40px;padding:0;
+  justify-content:center;border-radius:12px;flex:0 0 40px;
+}
+footer.bar.icon-bar .transport .chev svg,
+footer.bar.icon-bar .icon-btn svg,
+footer.bar.icon-bar #playBtn .play-icon,
+footer.bar.icon-bar #replayBtn svg{
+  width:18px;height:18px;display:block;
+}
+footer.bar.icon-bar .transport .chev:disabled{opacity:.35;cursor:default;transform:none}
+footer.bar.icon-bar .transport .chev:disabled:hover{transform:none}
+footer.bar.icon-bar #playBtn{background:#f0b429;color:#3a2a05;min-width:40px}
+footer.bar.icon-bar #playBtn .play-label{
+  position:absolute !important;width:0 !important;height:0 !important;
+  overflow:hidden !important;clip:rect(0 0 0 0) !important;
+  font-size:0 !important;color:transparent !important;
+}
+footer.bar.icon-bar .icon-btn{
+  border:1px solid var(--line);background:#fff;color:#123056;cursor:pointer;
+  display:inline-flex;align-items:center;
+}
+footer.bar.icon-bar .icon-btn[aria-pressed="true"],
+footer.bar.icon-bar #autoAdvBtn[aria-pressed="true"]{
+  background:#1d4e89;color:#fff;border-color:transparent;
+}
+footer.bar.icon-bar #modeBtn .mode-slides,
+footer.bar.icon-bar #modeBtn[data-mode="slides"] .mode-anim{display:none}
+footer.bar.icon-bar #modeBtn[data-mode="slides"] .mode-slides{display:block}
+footer.bar.icon-bar #speedBtn{
+  width:46px;min-width:46px;flex-basis:46px;font-weight:800;font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+footer.bar.icon-bar #speedBtn .speed-badge{line-height:1}
+footer.bar.icon-bar .time{white-space:nowrap;min-width:0;margin-inline-start:6px}
+footer.bar.icon-bar .beat-nav[hidden]{display:none !important}
+body.slides-mode footer.bar.icon-bar #speedBtn,
+body.slides-mode footer.bar.icon-bar #autoAdvBtn{display:none !important}
+@media (min-width:769px){
+  footer.bar.icon-bar{gap:6px;padding:7px 10px;justify-content:flex-start}
+  footer.bar.icon-bar .transport{gap:5px}
+  footer.bar.icon-bar .time{margin-inline-start:auto}
+}
+@media (max-width:768px){
+  footer.bar.icon-bar{flex-wrap:nowrap !important;justify-content:center;gap:3px;padding:5px 4px}
+  footer.bar.icon-bar .transport{flex:0 0 auto;justify-content:center;gap:3px}
+  footer.bar.icon-bar .transport .chev,
+  footer.bar.icon-bar .icon-btn,
+  footer.bar.icon-bar #playBtn,
+  footer.bar.icon-bar #replayBtn{
+    width:36px;min-width:36px;height:36px;min-height:36px;flex:0 0 36px;border-radius:10px;
+  }
+  footer.bar.icon-bar #speedBtn{width:40px;min-width:40px;flex-basis:40px;font-size:11px}
+  footer.bar.icon-bar .time{display:none !important}
+  body.slides-mode footer.bar.icon-bar .time{display:none !important}
+}

@@ -1472,56 +1472,8 @@ function bindParams(){
   });
 }
 
-const REPLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.2 7.2A6.6 6.6 0 1 1 5.8 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.4 4.6v4.2H3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function speedBadge(speed){
-  if(speed==="slow") return "0.5×";
-  if(speed==="fast") return "1.5×";
-  return "1×";
-}
-function restoreTransportIcons(){
-  const replay = document.getElementById("replayBtn");
-  if(replay){
-    replay.innerHTML = REPLAY_SVG;
-    const replayLabel = T("Replay this scene","پخش دوبارهٔ این صحنه");
-    replay.title = replayLabel;
-    replay.setAttribute("aria-label", replayLabel);
-  }
-  const play = document.getElementById("playBtn");
-  if(play){
-    const playLabel = T("Play or pause","پخش یا توقف");
-    play.title = playLabel;
-    play.setAttribute("aria-label", playLabel);
-  }
-  const modeBtn = document.getElementById("modeBtn");
-  if(modeBtn){
-    const slides = isSlides();
-    modeBtn.dataset.mode = slides ? "slides" : "animate";
-    const modeLabel = slides ? T("Slides","اسلاید") : T("Animate","انیمیشن");
-    modeBtn.title = modeLabel;
-    modeBtn.setAttribute("aria-label", modeLabel);
-    modeBtn.setAttribute("aria-pressed", slides ? "false" : "true");
-  }
-  const speed = Player ? Player.speed : "normal";
-  const speedBtn = document.getElementById("speedBtn");
-  if(speedBtn){
-    const name = speed==="slow" ? T("Slow","آهسته") : speed==="fast" ? T("Fast","سریع") : T("Normal","عادی");
-    const label = T("Speed: ","سرعت: ") + name;
-    speedBtn.title = label;
-    speedBtn.setAttribute("aria-label", label);
-    const badge = speedBtn.querySelector(".speed-badge");
-    if(badge) badge.textContent = speedBadge(speed);
-  }
-  const autoBtn = document.getElementById("autoAdvBtn");
-  if(autoBtn){
-    const autoLabel = T("Auto-advance","حرکت خودکار");
-    autoBtn.title = autoLabel;
-    autoBtn.setAttribute("aria-label", autoLabel);
-    autoBtn.setAttribute("aria-pressed", autoAdvance ? "true" : "false");
-  }
-}
 function updatePlayBtn(){
   if(Player) Player.updatePlayBtn(playing);
-  restoreTransportIcons();
 }
 
 function resize(){
@@ -1618,8 +1570,8 @@ function atLastBeat(){
   return sceneIndex===scenes.length-1 && currentBeatIndex()===scenes[sceneIndex].beats.length-1;
 }
 function syncTransport(){
-  const prevScene = document.getElementById("prevSceneBtn");
-  const nextScene = document.getElementById("nextSceneBtn");
+  const prevScene = document.getElementById("prevBtn");
+  const nextScene = document.getElementById("nextBtn");
   const prevBeat = document.getElementById("prevBeatBtn");
   const nextBeat = document.getElementById("nextBeatBtn");
   if(prevScene) prevScene.disabled = sceneIndex<=0;
@@ -1674,16 +1626,6 @@ function applyPageChrome(){
     el.querySelector(".tag").textContent = u.groups[scenes[i].group];
   });
   mChrome();
-  const labels = lang==="fa"
-    ? {prevScene:"صحنهٔ قبلی", nextScene:"صحنهٔ بعدی", prevBeat:"زیر‌اسلاید قبلی", nextBeat:"زیر‌اسلاید بعدی"}
-    : {prevScene:"Previous scene", nextScene:"Next scene", prevBeat:"Previous sub-slide", nextBeat:"Next sub-slide"};
-  [["prevSceneBtn", labels.prevScene], ["nextSceneBtn", labels.nextScene], ["prevBeatBtn", labels.prevBeat], ["nextBeatBtn", labels.nextBeat]].forEach(([id, text])=>{
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.title = text;
-    el.setAttribute("aria-label", text);
-  });
-  restoreTransportIcons();
   syncTransport();
 }
 
@@ -1785,9 +1727,6 @@ window.addEventListener("keydown", (e)=>{
   if(e.key === "Escape" && mExpanded) mSetExpanded(false);
   const tag = e.target && e.target.tagName;
   if(tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-  if(e.code === "ArrowRight"){ e.preventDefault(); stepBeat(1); }
-  else if(e.code === "ArrowLeft"){ e.preventDefault(); stepBeat(-1); }
-  else if(e.code === "Space" && isSlides()){ e.preventDefault(); stepBeat(1); }
 });
 if(mMQ.addEventListener) mMQ.addEventListener("change", ()=>{ if(!isMobile() && mExpanded) mSetExpanded(false); mApplyView(); mSyncCaption(); mScrollPill(); });
 if(window.ResizeObserver){ new ResizeObserver(()=>{ resize(); }).observe(canvasWrap); }
@@ -1814,33 +1753,17 @@ document.getElementById("replayBtn").addEventListener("click", ()=>{
   Snd.unlock();
   sceneTime = 0; prevTime = 0; playing = true; updatePlayBtn();
 });
-document.getElementById("prevSceneBtn").addEventListener("click", ()=> jumpScene(-1));
-document.getElementById("nextSceneBtn").addEventListener("click", ()=> jumpScene(1));
-document.getElementById("prevBeatBtn").addEventListener("click", ()=> stepBeat(-1));
-document.getElementById("nextBeatBtn").addEventListener("click", ()=> stepBeat(1));
-document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; restoreTransportIcons(); });
-document.getElementById("modeBtn").addEventListener("click", ()=>{
-  if(Player) Player.setViewMode(isSlides() ? "animate" : "slides", true);
-});
-document.getElementById("speedBtn").addEventListener("click", ()=>{
-  if(!Player) return;
-  const order = ["slow","normal","fast"];
-  const next = order[(order.indexOf(Player.speed) + 1) % order.length];
-  Player.setAnimSpeed(next, true);
-});
-document.getElementById("autoAdvBtn").addEventListener("click", ()=>{
-  autoAdvance = !autoAdvance;
-  const box = document.getElementById("autoAdv");
-  if(box) box.checked = autoAdvance;
-  restoreTransportIcons();
-});
+document.getElementById("prevBtn").addEventListener("click", ()=> jumpScene(-1));
+document.getElementById("nextBtn").addEventListener("click", ()=> jumpScene(1));
+document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
 window.addEventListener("resize", resize);
 
 Player.bindPage({
   sound: Snd,
   onLang: function(next){ setLang(next); },
   onMode: function(next){ setViewMode(next); },
-  onSpeed: function(){ restoreTransportIcons(); drawScene(); },
+  onSpeed: function(){ drawScene(); },
+  onBeat: function(dir){ stepBeat(dir); },
   onSound: function(){}
 });
 

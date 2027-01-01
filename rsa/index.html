@@ -1598,15 +1598,36 @@ function stepSlide(dir){
   Snd.unlock();
   goSlide(si, bi);
 }
+function stepBeat(dir){
+  let si = sceneIndex;
+  let bi = currentBeatIndex() + dir;
+  if(bi >= scenes[si].beats.length){
+    if(si >= scenes.length - 1) return;
+    si += 1; bi = 0;
+  } else if(bi < 0){
+    if(si <= 0) return;
+    si -= 1; bi = scenes[si].beats.length - 1;
+  }
+  Snd.unlock();
+  if(isSlides()){ goSlide(si, bi); return; }
+  if(si !== sceneIndex){
+    sceneIndex = si;
+    renderNotes();
+  }
+  sceneTime = scenes[si].beats[bi].at;
+  prevTime = sceneTime;
+  playing = false;
+  updatePlayBtn();
+  draw();
+}
 function applyModeChrome(){
   const u = U();
   viewMode = isSlides() ? "slides" : "animate";
   if(window.HesabanPlayer) HesabanPlayer.applyModeChrome();
   document.body.classList.toggle("slides-mode", isSlides());
   if(isSlides()){
-    document.getElementById("prevBtn").title = u.prevSlide;
-    document.getElementById("nextBtn").title = u.nextSlide;
-    document.querySelector(".hint").textContent = u.hintSlides;
+    const hint = document.querySelector(".hint");
+    if(hint) hint.textContent = u.hintSlides;
     timeLabel.textContent = u.slideOf(slideNumber(), totalSlides());
   }
 }
@@ -1701,8 +1722,8 @@ document.getElementById("playBtn").addEventListener("click", ()=>{
 document.getElementById("replayBtn").addEventListener("click", ()=>{
   Snd.unlock(); sceneTime = 0; prevTime = 0; playing = true; started = true; updatePlayBtn();
 });
-document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(-1); else goScene(sceneIndex-1, false); });
-document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); if(isSlides()) stepSlide(1); else goScene(sceneIndex+1, false); });
+document.getElementById("prevBtn").addEventListener("click", ()=>{ Snd.unlock(); goScene(sceneIndex-1, false); });
+document.getElementById("nextBtn").addEventListener("click", ()=>{ Snd.unlock(); goScene(sceneIndex+1, false); });
 document.getElementById("autoAdv").addEventListener("change", (e)=>{ autoAdvance = e.target.checked; });
 window.addEventListener("resize", resize);
 
@@ -1716,15 +1737,9 @@ function applyChrome(){
   document.querySelector(".eyebrow").textContent = u.eyebrow;
   document.querySelector("h1").textContent = u.h1;
   document.querySelector(".sub").textContent = u.sub;
-  document.getElementById("prevBtn").textContent = u.prev;
-  document.getElementById("prevBtn").title = isSlides() ? u.prevSlide : u.prevTitle;
   document.getElementById("playBtn").title = u.playTitle;
-  document.getElementById("replayBtn").textContent = u.replay;
-  document.getElementById("replayBtn").title = u.replayTitle;
-  document.getElementById("nextBtn").textContent = u.next;
-  document.getElementById("nextBtn").title = isSlides() ? u.nextSlide : u.nextTitle;
-  document.querySelector(".toggle span, .toggle").lastChild.textContent = " " + u.auto;
-  document.querySelector(".hint").textContent = isSlides() ? u.hintSlides : u.hint;
+  const hint = document.querySelector(".hint");
+  if(hint) hint.textContent = isSlides() ? u.hintSlides : u.hint;
   applyModeChrome();
   if(window.HesabanPlayer) HesabanPlayer.applySpeedChrome();
   soundBtn.title = u.soundTitle;
@@ -1985,7 +2000,8 @@ if(window.HesabanPlayer){
     sound: Snd,
     onLang: function(next){ setLang(next, false); },
     onMode: function(next){ setViewMode(next, false); },
-    onSound: function(){ applyChrome(); }
+    onSound: function(){ applyChrome(); },
+    onBeat: function(dir){ stepBeat(dir); }
   });
 }
 lang = initialLang();

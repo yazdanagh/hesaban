@@ -130,6 +130,37 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
 }
 .ip{font-variant-numeric:tabular-nums;font-weight:800}
 .muted{color:var(--muted)}
+.geo-section-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;
+  margin:0 0 12px;
+}
+.geo-section-head h2{
+  margin:0;font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--navy);
+}
+.geo-section-head .meta{margin:0}
+.geo-fallback{margin:0;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.geo-fallback.is-hidden,.geo-grid.is-hidden{display:none}
+.geo-bars{display:flex;flex-direction:column;gap:10px}
+.geo-row{
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.5fr) auto;
+  gap:8px;align-items:center;min-width:0;
+}
+.geo-label{display:flex;align-items:center;gap:8px;min-width:0}
+.geo-flag{flex:0 0 auto;font-size:16px;line-height:1}
+.geo-name{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geo-stats{text-align:right;min-width:0}
+.geo-stats strong{display:block;font-size:12px;font-weight:800;color:var(--navy);white-space:nowrap}
+.geo-stats span{display:block;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.geo-table-wrap{width:100%;min-width:0;overflow:hidden}
+.geo-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.geo-table th,.geo-table td{padding:8px 6px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-size:13px}
+.geo-table th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.geo-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:4.4em}
+.geo-table .rank{width:1.8em;color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+.geo-city,.geo-country{min-width:0;overflow-wrap:anywhere}
+.geo-city strong{display:block;font-weight:800}
+.geo-city span{display:block;margin-top:2px;font-size:12px;color:var(--muted);font-weight:700}
+.geo-country{display:flex;align-items:flex-start;gap:6px}
 .session-cards{display:none;flex-direction:column;gap:10px}
 .session-card{
   border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;
@@ -152,6 +183,12 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
   .bar-label{grid-area:label}
   .bar-value{grid-area:value}
   .bar-track{grid-area:track}
+  .geo-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label stats" "track track"}
+  .geo-label{grid-area:label}
+  .geo-stats{grid-area:stats}
+  .geo-row .bar-track{grid-area:track}
+  .geo-table th,.geo-table td{padding:8px 4px;font-size:12px}
+  .geo-table .num{width:3.6em}
 }
 </style>
 </head>
@@ -237,6 +274,37 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
       <div class="card-head"><h2>Top Sources</h2></div>
       <div class="bars" id="sourceBars"></div>
     </article>
+  </section>
+
+  <section class="section" id="geoSection" aria-labelledby="geoTitle">
+    <div class="geo-section-head">
+      <h2 id="geoTitle">Visitors by Location</h2>
+      <p class="meta" id="geoMeta"></p>
+    </div>
+    <p class="empty geo-fallback" id="geoFallback">Waiting for the server aggregator to populate location data.</p>
+    <div class="grid-2 geo-grid is-hidden" id="geoGrid">
+      <article class="card">
+        <div class="card-head"><h2>Countries</h2></div>
+        <div class="geo-bars" id="countryBars"></div>
+      </article>
+      <article class="card">
+        <div class="card-head"><h2>Top Cities</h2></div>
+        <div class="geo-table-wrap">
+          <table class="geo-table">
+            <thead>
+              <tr>
+                <th class="rank">#</th>
+                <th>City</th>
+                <th>Country</th>
+                <th class="num">Visitors</th>
+                <th class="num">Views</th>
+              </tr>
+            </thead>
+            <tbody id="cityBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
   </section>
 
   <section class="section card">
@@ -338,6 +406,23 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
       { source: "chatgpt.com", human_views: 6 },
       { source: "google.com", human_views: 4 }
     ],
+    geo: {
+      resolvedVisitors: 8,
+      unresolvedVisitors: 0,
+      countries: [
+        { code: "US", name: "United States", visitors: 4, views: 12 },
+        { code: "IR", name: "Iran", visitors: 2, views: 6 },
+        { code: "DE", name: "Germany", visitors: 1, views: 3 },
+        { code: "CA", name: "Canada", visitors: 1, views: 1 }
+      ],
+      cities: [
+        { city: "San Francisco", region: "California", country: "United States", code: "US", visitors: 2, views: 7 },
+        { city: "Tehran", region: "Tehran", country: "Iran", code: "IR", visitors: 2, views: 6 },
+        { city: "Austin", region: "Texas", country: "United States", code: "US", visitors: 2, views: 5 },
+        { city: "Berlin", region: "Berlin", country: "Germany", code: "DE", visitors: 1, views: 3 },
+        { city: "Toronto", region: "Ontario", country: "Canada", code: "CA", visitors: 1, views: 1 }
+      ]
+    },
     recent_sessions: [
       {
         ip: "23.126.178.24",
@@ -442,6 +527,27 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
   }
   function looksLikeSchema(data){
     return !!(data && data.summary && Array.isArray(data.by_day) && Array.isArray(data.recent_sessions));
+  }
+  function flagEmoji(code){
+    var c = String(code || "").trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(c) || c === "XX" || c === "ZZ" || c === "UN") return "🌐";
+    return String.fromCodePoint(
+      0x1F1E6 + c.charCodeAt(0) - 65,
+      0x1F1E6 + c.charCodeAt(1) - 65
+    );
+  }
+  function geoLists(geo){
+    var countries = geo && Array.isArray(geo.countries) ? geo.countries.filter(Boolean) : [];
+    var cities = geo && Array.isArray(geo.cities) ? geo.cities.filter(Boolean) : [];
+    return { countries: countries, cities: cities };
+  }
+  function geoHasData(geo){
+    var lists = geoLists(geo);
+    return lists.countries.length > 0 || lists.cities.length > 0;
+  }
+  function visitorShare(visitors, total){
+    if(!total) return "0%";
+    return Math.round((num(visitors) / total) * 100) + "%";
   }
 
   function setBanner(kind, text){
@@ -605,6 +711,81 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
     renderBars($("sourceBars"), data.sources || [], function(r){ return r.source || "direct"; }, function(r){ return r.human_views; }, true);
   }
 
+  function renderGeo(data){
+    var fallback = $("geoFallback");
+    var grid = $("geoGrid");
+    var meta = $("geoMeta");
+    var geo = data && data.geo;
+    var lists = geoLists(geo);
+    if(!geoHasData(geo)){
+      fallback.className = "empty geo-fallback";
+      fallback.textContent = "Waiting for the server aggregator to populate location data.";
+      grid.className = "grid-2 geo-grid is-hidden";
+      meta.textContent = "";
+      $("countryBars").innerHTML = "";
+      $("cityBody").innerHTML = "";
+      return;
+    }
+
+    fallback.className = "empty geo-fallback is-hidden";
+    grid.className = "grid-2 geo-grid";
+
+    var resolved = num(geo && geo.resolvedVisitors);
+    var unresolved = num(geo && geo.unresolvedVisitors);
+    var countryTotal = lists.countries.reduce(function(sum, row){ return sum + num(row.visitors); }, 0);
+    var shareBase = resolved || countryTotal;
+    meta.textContent = formatInt(resolved || countryTotal) + " located visitors" +
+      (unresolved ? " · " + formatInt(unresolved) + " unresolved" : "");
+
+    var countries = lists.countries.slice().sort(function(a, b){
+      return num(b.visitors) - num(a.visitors) || num(b.views) - num(a.views) ||
+        String(a.name || "").localeCompare(String(b.name || ""));
+    });
+    if(!countries.length){
+      $("countryBars").innerHTML = '<p class="empty">No country data in this window.</p>';
+    }else{
+      var max = 1;
+      countries.forEach(function(row){ max = Math.max(max, num(row.visitors)); });
+      $("countryBars").innerHTML = countries.map(function(row){
+        var visitors = num(row.visitors);
+        var pct = Math.max(4, Math.round((visitors / max) * 100));
+        var name = row.name || row.code || "Unknown";
+        return '<div class="geo-row">' +
+          '<span class="geo-label" title="' + esc(name) + '">' +
+            '<span class="geo-flag" aria-hidden="true">' + flagEmoji(row.code) + "</span>" +
+            '<span class="geo-name">' + esc(name) + "</span>" +
+          "</span>" +
+          '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span>' +
+          '<span class="geo-stats"><strong>' + formatInt(visitors) + " · " + visitorShare(visitors, shareBase) +
+            "</strong><span>" + formatInt(row.views) + " views</span></span>" +
+          "</div>";
+      }).join("");
+    }
+
+    var cities = lists.cities.slice().sort(function(a, b){
+      return num(b.visitors) - num(a.visitors) || num(b.views) - num(a.views) ||
+        String(a.city || "").localeCompare(String(b.city || ""));
+    });
+    if(!cities.length){
+      $("cityBody").innerHTML = '<tr><td colspan="5" class="muted">No city data in this window.</td></tr>';
+    }else{
+      $("cityBody").innerHTML = cities.map(function(row, i){
+        var city = row.city || "Unknown";
+        var region = row.region ? String(row.region) : "";
+        var country = row.country || row.code || "Unknown";
+        return "<tr>" +
+          '<td class="rank">' + (i + 1) + "</td>" +
+          '<td class="geo-city"><strong>' + esc(city) + "</strong>" +
+            (region ? "<span>" + esc(region) + "</span>" : "") + "</td>" +
+          '<td><span class="geo-country"><span class="geo-flag" aria-hidden="true">' + flagEmoji(row.code) +
+            "</span><span>" + esc(country) + "</span></span></td>" +
+          '<td class="num">' + formatInt(row.visitors) + "</td>" +
+          '<td class="num">' + formatInt(row.views) + "</td>" +
+          "</tr>";
+      }).join("");
+    }
+  }
+
   function sessionMatches(session, q){
     if(!q) return true;
     var hay = [
@@ -670,6 +851,7 @@ th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute
     renderKpis(state.data);
     renderChart(state.data);
     renderBreakdowns(state.data);
+    renderGeo(state.data);
     renderSessions(state.data);
     $("humansBtn").setAttribute("aria-pressed", state.humansOnly ? "true" : "false");
     $("allBtn").setAttribute("aria-pressed", state.humansOnly ? "false" : "true");
